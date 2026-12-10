@@ -1262,16 +1262,28 @@
     .season-quad-cap { padding: 4px 5px !important; font-size: 0.7rem !important; }
     table th, table td { padding: 6px 7px !important; font-size: 0.78rem !important; line-height: 1.45 !important; }
     .star-medallion-bar { flex-direction: row !important; text-align: left !important; }
-    .cmp-pair-grid { grid-template-columns: 1fr 1fr !important; }
+    .cmp-sec-title { break-after: avoid; page-break-after: avoid; margin: 11px 0 6px !important; }
+    .compat-chapter-keep { break-inside: avoid; page-break-inside: avoid; }
+    .compat-score-box { flex-wrap: nowrap !important; padding: 9px 12px !important; margin-bottom: 8px !important; }
+    .compat-principle-box { padding: 8px 11px !important; margin-bottom: 8px !important; font-size: 0.78rem !important; line-height: 1.5 !important; }
+    .compat-tongguan-card { break-before: page; page-break-before: always; padding: 10px 12px !important; margin-bottom: 10px !important; }
     .compat-tongguan-grid { grid-template-columns: 1fr 1fr !important; gap: 6px !important; font-size: 0.77rem !important; }
-    .cmp-dim-grid { grid-template-columns: repeat(3, 1fr) !important; }
-    .compat-sync-grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .cmp-pair-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 8px !important; }
+    .cmp-person-card { padding: 8px 10px !important; font-size: 0.77rem !important; line-height: 1.48 !important; }
+    .cmp-dim-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; margin-bottom: 8px !important; }
+    .cmp-dim-card { padding: 6px 8px !important; font-size: 0.76rem !important; }
+    .compat-sync-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
+    .compat-sync-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; }
+    .compat-sync-cell { padding: 7px 8px !important; font-size: 0.72rem !important; line-height: 1.42 !important; }
     h3, h4 { break-after: avoid; page-break-after: avoid; }
     thead { display: table-header-group; }
     body.print-mode-easy .tab-content { display: none !important; }
     body.print-mode-easy #t-easy { display: block !important; }
     body.print-mode-compat .tab-content { display: none !important; }
     body.print-mode-compat #t-compat { display: block !important; }
+    body.print-mode-compat #t-compat > .section { border: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+    body.print-mode-compat #compatOut { margin-top: 0 !important; }
+    body.print-mode-compat #compatPaintingHost .ink-frame { margin-bottom: 8px !important; }
     body.print-mode-full .tab-content { display: none !important; }
     body.print-mode-full #t-easy,
     body.print-mode-full #t-bazi,
@@ -4495,12 +4507,15 @@ function runCompat() {
 
   document.getElementById('compatOut').innerHTML = `
     <div id="compatPaintingHost">${compatPaintingHtml}</div>
-    <div class="quote-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div style="font-size:1.06rem;font-weight:700">${pA.name}（${pA.gender==='M'?'男':'女'}） × ${pB.name}（${pB.gender==='M'?'男':'女'}） ${gradePill}</div>
+    <div class="quote-box compat-score-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:1.05rem;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span>${pA.name}（${pA.gender==='M'?'男':'女'}） × ${pB.name}（${pB.gender==='M'?'男':'女'}）</span>
+          ${gradePill}
+        </div>
         <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 中州派紫微飛星四化合參</div>
       </div>
-      <div style="text-align:right">
+      <div style="flex-shrink:0;text-align:right;min-width:120px;">
         <div class="score-big">${totalScore} 分</div>
         <div class="small-note" style="margin-top:0">${scoreSubLabel}</div>
       </div>
@@ -4510,8 +4525,6 @@ function runCompat() {
       <b>📜 堪輿合盤總則（先讀再睇分）：</b>合盤分數反映嘅係兩個人嘅<b>「先天磨擦係數（出廠順滑度）」</b>，<b>絕非感情或婚姻壽命判決書</b>。高分似自動波車但唔代表唔使經營，低分似手波越野車亦大把歡喜冤家白頭到老——合盤真正價值，唔係嚇人分開，而係幫你睇清彼此出廠設定，用啱嘅規則、空間同五行通關代替硬碰硬。
       ${relType === 'married' && totalScore < 65 ? `<div style="margin-top:6px;padding:7px 10px;background:#fff8ec;border:1px dashed #c89844;border-radius:7px;color:#6c4208;"><b>💍 已婚伴侶定心丸：</b>你哋呢個組合屬於先天反差較大嘅「深度修煉型」——成日覺得對方唔同頻，好多時只係出廠設定唔一樣，<b>唔代表對方唔愛你</b>！下面已按古法《滴天髓》幫你哋配好專屬【五行通關化解藥方】同【12 個月避震表】，識轉波一樣長長久久。</div>` : ''}
     </div>
-
-    ${tongGuanHtml}
 
     <!-- 雙方命盤速覽 -->
     <div class="cmp-pair-grid">
@@ -4541,28 +4554,32 @@ function runCompat() {
       `).join('')}
     </div>
 
+    ${tongGuanHtml}
+
     <!-- 一、五行氣場與調候 -->
-    <div class="cmp-sec-title">一、🧬 五行氣場與《窮通寶鑑》寒暖調候互補（邊個旺邊個？）</div>
-    <table style="margin-bottom:10px;">
-      <thead><tr><th>五行</th><th>${pA.name} 佔比</th><th>${pB.name} 佔比</th><th>雙方互補作用</th></tr></thead>
-      <tbody>
-        ${[0,1,2,3,4].map(i => {
-          const tags = [];
-          if (bzA.favWx.includes(i) && pctB[i] >= 22) tags.push(`${pB.name}補${pA.name}喜神`);
-          if (bzB.favWx.includes(i) && pctA[i] >= 22) tags.push(`${pA.name}補${pB.name}喜神`);
-          if (bzA.avoidWx.includes(i) && pctB[i] >= 28) tags.push(`⚠️${pB.name}增${pA.name}忌神`);
-          if (bzB.avoidWx.includes(i) && pctA[i] >= 28) tags.push(`⚠️${pA.name}增${pB.name}忌神`);
-          return `<tr>
-            <td class="${WX_CLS[i]}" style="font-weight:700">${WX_NAME[i]}</td>
-            <td>${pctA[i]}% ${bzA.favWx.includes(i)?'<span class="pill p-g">喜</span>':bzA.avoidWx.includes(i)?'<span class="pill p-r">忌</span>':''}</td>
-            <td>${pctB[i]}% ${bzB.favWx.includes(i)?'<span class="pill p-g">喜</span>':bzB.avoidWx.includes(i)?'<span class="pill p-r">忌</span>':''}</td>
-            <td>${tags.length ? tags.join(' ／ ') : '<span style="color:var(--muted)">中性平穩</span>'}</td>
-          </tr>`;
-        }).join('')}
-      </tbody>
-    </table>
-    <div class="alert-card ${wxCls}">
-      ${wxVerdict}<br><div style="margin-top:6px;">${climateText}</div>
+    <div class="compat-chapter-keep">
+      <div class="cmp-sec-title">一、🧬 五行氣場與《窮通寶鑑》寒暖調候互補（邊個旺邊個？）</div>
+      <table style="margin-bottom:10px;">
+        <thead><tr><th>五行</th><th>${pA.name} 佔比</th><th>${pB.name} 佔比</th><th>雙方互補作用</th></tr></thead>
+        <tbody>
+          ${[0,1,2,3,4].map(i => {
+            const tags = [];
+            if (bzA.favWx.includes(i) && pctB[i] >= 22) tags.push(`${pB.name}補${pA.name}喜神`);
+            if (bzB.favWx.includes(i) && pctA[i] >= 22) tags.push(`${pA.name}補${pB.name}喜神`);
+            if (bzA.avoidWx.includes(i) && pctB[i] >= 28) tags.push(`⚠️${pB.name}增${pA.name}忌神`);
+            if (bzB.avoidWx.includes(i) && pctA[i] >= 28) tags.push(`⚠️${pA.name}增${pB.name}忌神`);
+            return `<tr>
+              <td class="${WX_CLS[i]}" style="font-weight:700">${WX_NAME[i]}</td>
+              <td>${pctA[i]}% ${bzA.favWx.includes(i)?'<span class="pill p-g">喜</span>':bzA.avoidWx.includes(i)?'<span class="pill p-r">忌</span>':''}</td>
+              <td>${pctB[i]}% ${bzB.favWx.includes(i)?'<span class="pill p-g">喜</span>':bzB.avoidWx.includes(i)?'<span class="pill p-r">忌</span>':''}</td>
+              <td>${tags.length ? tags.join(' ／ ') : '<span style="color:var(--muted)">中性平穩</span>'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div class="alert-card ${wxCls}">
+        ${wxVerdict}<br><div style="margin-top:6px;">${climateText}</div>
+      </div>
     </div>
 
     <!-- 二、性格溝通、權力結構與全盤刑沖 -->
@@ -4596,42 +4613,50 @@ function runCompat() {
     </div>
 
     <!-- 四、事業合作與財務風險 -->
-    <div class="cmp-sec-title">四、💼 事業合作、金錢觀與合夥風險（適唔適合夾份搵食？）</div>
-    <div class="alert-card ${scBiz >= 72 ? 'good' : scBiz <= 52 ? 'danger' : 'warn'}">
-      <b>【典籍佐證】</b>《子平真詮》財官配印與《紫微斗數全書》財帛／官祿／交友三方互參。<br>
-      ${bizPros.length ? bizPros.map(x => '✅ ' + x).join('<br>') + '<br>' : ''}
-      ${bizCons.length ? bizCons.map(x => '⚠️ ' + x).join('<br>') : '✅ 財務同事業結構冇惡性破耗信號，按制度合作可望細水長流。'}
+    <div class="compat-chapter-keep">
+      <div class="cmp-sec-title">四、💼 事業合作、金錢觀與合夥風險（適唔適合夾份搵食？）</div>
+      <div class="alert-card ${scBiz >= 72 ? 'good' : scBiz <= 52 ? 'danger' : 'warn'}">
+        <b>【典籍佐證】</b>《子平真詮》財官配印與《紫微斗數全書》財帛／官祿／交友三方互參。<br>
+        ${bizPros.length ? bizPros.map(x => '✅ ' + x).join('<br>') + '<br>' : ''}
+        ${bizCons.length ? bizCons.map(x => '⚠️ ' + x).join('<br>') : '✅ 財務同事業結構冇惡性破耗信號，按制度合作可望細水長流。'}
+      </div>
     </div>
 
     <!-- 五、家庭生活、長輩關係與社交圈 -->
-    <div class="cmp-sec-title">五、🏠 家庭生活、長輩關係與人際社交圈</div>
-    <div class="alert-card ${scHome >= 72 ? 'good' : scHome <= 54 ? 'danger' : 'warn'}">
-      ${homePros.map(x => '✅ ' + x).join('<br>')}
-      ${homeCons.length ? '<br>' + homeCons.map(x => '⚠️ ' + x).join('<br>') : ''}
+    <div class="compat-chapter-keep">
+      <div class="cmp-sec-title">五、🏠 家庭生活、長輩關係與人際社交圈</div>
+      <div class="alert-card ${scHome >= 72 ? 'good' : scHome <= 54 ? 'danger' : 'warn'}">
+        ${homePros.map(x => '✅ ' + x).join('<br>')}
+        ${homeCons.length ? '<br>' + homeCons.map(x => '⚠️ ' + x).join('<br>') : ''}
+      </div>
     </div>
 
     <!-- 六、情緒健康磁場 -->
-    <div class="cmp-sec-title">六、🩺 情緒健康影響與生活磁場</div>
-    <div class="alert-card">
-      ${healthNotes.join('<br>')}
+    <div class="compat-chapter-keep">
+      <div class="cmp-sec-title">六、🩺 情緒健康影響與生活磁場</div>
+      <div class="alert-card">
+        ${healthNotes.join('<br>')}
+      </div>
     </div>
 
     <!-- 七、大運步調與指定流年同步 -->
-    <div class="cmp-sec-title">七、⏳ 十年大運同步度 × ${flowYear}（${stA.gz}）年雙人走勢與避坑鐵律</div>
-    <div class="alert-list">
-      <div class="alert-card ${scSync >= 72 ? 'good' : scSync <= 52 ? 'danger' : 'warn'}">
-        ${dySyncTxt}<br>
-        <div style="margin-top:6px;">
-          • <b>${pA.name} ${flowYear} 年走勢</b>：${stA.yrTag}（${stA.pts}分）${stA.badRels.length ? ` — 留意：${stA.badRels.map(r=>r.txt).join('、')}` : ' — 流年地支較平和'}<br>
-          • <b>${pB.name} ${flowYear} 年走勢</b>：${stB.yrTag}（${stB.pts}分）${stB.badRels.length ? ` — 留意：${stB.badRels.map(r=>r.txt).join('、')}` : ' — 流年地支較平和'}
+    <div class="compat-chapter-keep">
+      <div class="cmp-sec-title">七、⏳ 十年大運同步度 × ${flowYear}（${stA.gz}）年雙人走勢與避坑鐵律</div>
+      <div class="alert-list">
+        <div class="alert-card ${scSync >= 72 ? 'good' : scSync <= 52 ? 'danger' : 'warn'}">
+          ${dySyncTxt}<br>
+          <div style="margin-top:6px;">
+            • <b>${pA.name} ${flowYear} 年走勢</b>：${stA.yrTag}（${stA.pts}分）${stA.badRels.length ? ` — 留意：${stA.badRels.map(r=>r.txt).join('、')}` : ' — 流年地支較平和'}<br>
+            • <b>${pB.name} ${flowYear} 年走勢</b>：${stB.yrTag}（${stB.pts}分）${stB.badRels.length ? ` — 留意：${stB.badRels.map(r=>r.txt).join('、')}` : ' — 流年地支較平和'}
+          </div>
+          ${triWarnings.length ? '<div style="margin-top:6px;color:var(--red);font-weight:600">' + triWarnings.join('<br>') + '</div>' : ''}
         </div>
-        ${triWarnings.length ? '<div style="margin-top:6px;color:var(--red);font-weight:600">' + triWarnings.join('<br>') + '</div>' : ''}
-      </div>
-      <div class="alert-card good">
-        <b>🧭 針對【${relLabelMap[relType]}】嘅 3 條實戰相處鐵律：</b><br>
-        1. ${adviceByRel[0]}<br>
-        2. ${adviceByRel[1]}<br>
-        3. ${adviceByRel[2]}
+        <div class="alert-card good">
+          <b>🧭 針對【${relLabelMap[relType]}】嘅 3 條實戰相處鐵律：</b><br>
+          1. ${adviceByRel[0]}<br>
+          2. ${adviceByRel[1]}<br>
+          3. ${adviceByRel[2]}
+        </div>
       </div>
     </div>
 
@@ -6094,13 +6119,10 @@ function resolveCompatArtworkMeta(pA, pB, bzA, bzB, relType, totalScore, dims, f
 }
 
 function buildCompatPaintingHtml(meta, pA, pB, totalScore) {
-  const artPills = Object.entries(COMPAT_ARTWORKS).map(([k, v]) =>
-    `<button type="button" class="compat-art-pill ${k === meta.key ? 'active' : ''}" onclick="switchCompatArtwork('${k}')">${v.title.replace('圖','')}</button>`
-  ).join('');
   return `
     <div class="ink-frame" style="margin-bottom:14px;">
       <div class="ink-gallery-stage" data-ink-src="${meta.src}">
-        <img id="compatGalleryImg" class="ink-gallery-img" src="${meta.src}" alt="${meta.fullTitle}" loading="eager" decoding="async">
+        <img id="compatGalleryImg" class="ink-gallery-img" src="${meta.src}" alt="${meta.fullTitle}" loading="eager" decoding="sync">
         <div class="ink-callig-overlay" aria-hidden="true">
           <div class="ink-vcol ink-v-title">${meta.title}</div>
           <div class="ink-vcol ink-v-poem">${meta.l1}</div>
@@ -6115,17 +6137,13 @@ function buildCompatPaintingHtml(meta, pA, pB, totalScore) {
         <div class="ink-corner-seal" aria-hidden="true">玄機<br>合參</div>
       </div>
       <div class="ink-caption">
-        <span>🖌️ <b>${pA.name} × ${pB.name} 雙人合盤國畫</b>：${meta.fullTitle}（${meta.garmentTag}・契合 ${totalScore} 分）</span>
+        <span>🖌️ <b>${pA.name} × ${pB.name} 雙人合盤專屬國畫</b>：${meta.fullTitle}（${meta.garmentTag}・契合 ${totalScore} 分）</span>
         <div class="pdf-toolbar no-print" style="margin-top:0;">
           <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;" onclick="downloadCompatArtPng()">🖼️ 下載雙人國畫 PNG</button>
           <button type="button" class="btn btn-poster" style="padding:5px 11px;font-size:0.76rem;" onclick="downloadCompatPosterPng()">📱 下載 9:16 雙人海報</button>
           <button type="button" class="btn btn-gold" style="width:auto;padding:5px 12px;font-size:0.76rem;" onclick="downloadPdfReport('compat')">📑 下載雙人合盤完整 PDF</button>
           <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;border-color:#2a8254;color:#16653a;font-weight:700;" onclick="copyPartnerEqSummary()">📲 複製「俾另一半睇」30秒高情商摘要</button>
         </div>
-      </div>
-      <div class="compat-art-pills no-print">
-        <span style="font-size:0.72rem;color:#6c5a37;font-weight:700;align-self:center;margin-right:2px;">🎨 自由切換封面國畫（同步海報/PDF）：</span>
-        ${artPills}
       </div>
       <div id="compatExportMsg" class="small-note" style="color:var(--green);font-weight:700;padding:0 4px;"></div>
     </div>
@@ -6322,26 +6340,28 @@ function buildCompatSync12Html(syncData, pA, pB, flowYear, relType) {
   const actionLabel = relType === 'biz' ? '簽約拓展／傾大單' : relType === 'family' ? '家庭聚會／旅行置業' : relType === 'married' ? '拍拖重溫／家庭旅行／置業升溫' : '求婚旅行／見家長／買樓升溫';
 
   return `
-    <div class="cmp-sec-title">八、🌡️ ${flowYear} 年雙方 12 個月「升溫黃金月 × 吵架預警」同步紅綠燈</div>
-    <div class="row2-stack" style="margin-bottom:10px;">
-      <div class="alert-card good" style="padding:10px 12px;">
-        <b>🟢🟢 黃金同步升溫月（最適合${actionLabel}）：</b><br>${gText}
-      </div>
-      <div class="alert-card danger" style="padding:10px 12px;">
-        <b>🔴🔴 雙紅高危摩擦月（提早約法三章・忌硬碰攤牌）：</b><br>${dText}
-      </div>
-    </div>
-    <div class="compat-sync-grid">
-      ${syncData.list.map(x => `
-        <div class="compat-sync-cell ${x.cls}">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:3px;">
-            <span>${x.lbl}（${x.dt}）</span>
-            <span style="font-size:0.71rem;color:var(--muted);">${x.gz}</span>
-          </div>
-          <div style="font-weight:800;margin-bottom:3px;">${x.badge}</div>
-          <div style="font-size:0.72rem;color:#3d4455;">${x.tip}</div>
+    <div class="compat-sync-section">
+      <div class="cmp-sec-title">八、🌡️ ${flowYear} 年雙方 12 個月「升溫黃金月 × 吵架預警」同步紅綠燈</div>
+      <div class="row2-stack" style="margin-bottom:10px;">
+        <div class="alert-card good" style="padding:10px 12px;">
+          <b>🟢🟢 黃金同步升溫月（最適合${actionLabel}）：</b><br>${gText}
         </div>
-      `).join('')}
+        <div class="alert-card danger" style="padding:10px 12px;">
+          <b>🔴🔴 雙紅高危摩擦月（提早約法三章・忌硬碰攤牌）：</b><br>${dText}
+        </div>
+      </div>
+      <div class="compat-sync-grid">
+        ${syncData.list.map(x => `
+          <div class="compat-sync-cell ${x.cls}">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:3px;">
+              <span>${x.lbl}（${x.dt}）</span>
+              <span style="font-size:0.71rem;color:var(--muted);">${x.gz}</span>
+            </div>
+            <div style="font-weight:800;margin-bottom:3px;">${x.badge}</div>
+            <div style="font-size:0.72rem;color:#3d4455;">${x.tip}</div>
+          </div>
+        `).join('')}
+      </div>
     </div>
   `;
 }
