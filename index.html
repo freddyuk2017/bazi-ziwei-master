@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>玄機合參 — 正統子平八字 × 紫微斗數專業分析系統</title>
+<title>玄機合參・宋韻命格館 — 正統子平八字 × 紫微斗數免費起盤</title>
+<meta name="description" content="30 秒免費生成專屬宋代青綠水墨人物畫、9:16 手機開運海報、4 頁新手圖解 PDF 及雙人合盤總覽。正統子平八字 × 王亭之中州派紫微斗數合參。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="玄機合參・宋韻命格館 — 正統八字 × 紫微斗數免費起盤">
+<meta property="og:description" content="30 秒免費畫出你嘅專屬宋代水墨人物畫、9:16 分享海報、4 頁新手圖解 PDF 同雙人合盤分數速覽！">
+<meta property="og:image" content="assets/ink/geng_warm_m.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23a82622'/><text x='32' y='44' font-size='32' text-anchor='middle' fill='%23fff8ec' font-family='serif' font-weight='bold'>玄</text></svg>">
 <style>
   :root {
     --bg: #f6f4ef;
@@ -1226,6 +1233,72 @@
   }
   .compat-tongguan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8rem; line-height: 1.55; color: #2d3442; }
   @media (max-width: 680px) { .compat-tongguan-grid { grid-template-columns: 1fr; } }
+
+  /* Route B Public Edition: Anti-Piracy Lock Gate, Pricing Cards & DM Order Modal */
+  .lock-gate-card {
+    background: linear-gradient(155deg, #fffdf8 0%, #f6eedb 100%);
+    border: 1.8px solid #cfa95a; border-radius: 14px; padding: 18px 20px; margin-top: 12px;
+    box-shadow: 0 8px 24px rgba(122, 84, 16, 0.08);
+  }
+  .lock-gate-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .lock-gate-title {
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    font-size: 1.08rem; font-weight: 800; color: #241b0f;
+  }
+  .lock-feature-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 14px;
+  }
+  @media (max-width: 680px) { .lock-feature-grid { grid-template-columns: 1fr; } }
+  .lock-feature-item {
+    background: rgba(255, 255, 255, 0.88); border: 1px dashed #d6bc84; border-radius: 9px;
+    padding: 9px 11px; font-size: 0.81rem; color: #363024; line-height: 1.55;
+  }
+  .lock-cta-row {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px;
+  }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 14px 0;
+  }
+  @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .price-card {
+    background: #ffffff; border: 1.5px solid #dfd3b8; border-radius: 14px; padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .price-card.featured {
+    background: linear-gradient(155deg, #fffdf7 0%, #f8eed8 100%);
+    border: 2px solid #b88b2e; box-shadow: 0 8px 22px rgba(154, 110, 20, 0.12);
+  }
+  .price-tag {
+    font-family: "Noto Serif TC", "Songti TC", serif;
+    font-size: 1.48rem; font-weight: 900; color: #8c5d0b; margin: 4px 0 8px;
+  }
+  .price-bullets {
+    list-style: none; padding: 0; margin: 0 0 14px; font-size: 0.81rem; color: #383e4c; line-height: 1.65;
+  }
+  .price-bullets li { margin-bottom: 4px; }
+  .order-modal-backdrop {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(24, 19, 12, 0.62);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+    padding: 14px; overflow-y: auto;
+  }
+  .order-modal-backdrop.open { display: flex; }
+  .order-modal-sheet {
+    background: #fcfaf4; border: 1.8px solid #c9a455; border-radius: 16px;
+    max-width: 560px; width: 100%; padding: 20px 22px; max-height: 92vh; overflow-y: auto;
+    box-shadow: 0 20px 55px rgba(20, 14, 6, 0.35); position: relative;
+  }
+  .order-modal-close {
+    position: absolute; top: 12px; right: 14px; background: #f2ead8; border: 1px solid #d7c396;
+    border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; color: #5c4619;
+  }
+  .order-msg-box {
+    width: 100%; min-height: 122px; border: 1px solid #d9c8a0; border-radius: 9px;
+    background: #ffffff; padding: 10px 12px; font-size: 0.81rem; line-height: 1.58;
+    color: #262c38; font-family: inherit; resize: vertical;
+  }
   .print-only { display: none; }
   /* Print / PDF Export Styles (Full-Color A4 Layout) */
   @media print {
@@ -1325,7 +1398,8 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sub" onclick="enterProMode('t-bazi', true)">📜 已有命盤／直接入專業版 →</button>
+        <button type="button" class="btn btn-sub" onclick="enterProMode('t-easy', true)">🎨 免費完整圖表版 →</button>
+        <button type="button" class="btn btn-gold" style="width:auto;padding:7px 14px;font-size:0.82rem;" onclick="openOrderModal('personal')">💎 完整典藏命書價目</button>
       </div>
     </div>
 
@@ -1697,26 +1771,26 @@
     <!-- Main Content Tabs -->
     <div>
       <div class="tabs">
-        <div class="tab active" onclick="switchTab('t-bazi', this)">📜 一、命格主軸與八字大運</div>
-        <div class="tab" onclick="switchTab('t-ziwei', this)">🌟 二、紫微十二宮與空劫痛點</div>
-        <div class="tab" onclick="switchTab('t-flow', this)">📅 三、流年 12 流月趨吉避凶</div>
-        <div class="tab" onclick="switchTab('t-compat', this)">⚖️ 四、雙人合盤對照</div>
-        <div class="tab" onclick="switchTab('t-ai', this)">✨ 五、AI 大師故事化命書</div>
-        <div class="tab" onclick="switchTab('t-easy', this)">🎨 六、新手圖解版（少字多圖）</div>
-        <div class="tab" onclick="switchTab('t-zeday', this)">🗓️ 七、正統擇日・攝太歲・改名</div>
+        <div class="tab" onclick="switchTab('t-bazi', this)">📜 一、八字大運詳批 🔒</div>
+        <div class="tab" onclick="switchTab('t-ziwei', this)">🌟 二、紫微十二宮全盤 🔒</div>
+        <div class="tab" onclick="switchTab('t-flow', this)">📅 三、12 流月趨吉避凶 🔒</div>
+        <div class="tab" onclick="switchTab('t-compat', this)">⚖️ 四、雙人合盤（免費速覽）</div>
+        <div class="tab" onclick="switchTab('t-ai', this)">💎 五、完整命書價目・下單</div>
+        <div class="tab active" onclick="switchTab('t-easy', this)">🎨 六、新手圖解版（免費・含PDF）</div>
+        <div class="tab" onclick="switchTab('t-zeday', this)">🗓️ 七、正統擇日・起名 🔒</div>
       </div>
 
-      <!-- Placed first in DOM so Full PDF Page 1 opens directly with Ink Painting + Overview Cover (screen tab order unchanged) -->
-      <div id="t-easy" class="tab-content">
+      <!-- Placed first in DOM so Beginner Free PDF Page 1 opens directly with Ink Painting + Overview Cover -->
+      <div id="t-easy" class="tab-content active">
         <div class="section">
-          <h3>🎨 新手圖解速覽（少字多圖・全人話版本）</h3>
-          <p class="small-note">請先喺左邊輸入出生資料並按「立即排盤」，呢度會自動生成 4 張專屬視覺圖表（能力雷達圖、五行甜甜圈、一生 80 年運勢曲線、今年 12 個月紅綠燈）＋ 全人話一句講晒卡片！</p>
+          <h3>🎨 新手圖解速覽（免費體驗・含專屬宋畫與 4 頁免費 PDF）</h3>
+          <p class="small-note">請先喺左邊輸入出生資料並按「立即排盤」，呢度會免費生成專屬宋代青綠人物畫、4 張視覺圖表（能力雷達圖、五行甜甜圈、一生 80 年運勢曲線、今年 12 個月紅綠燈）、紅綠燈快篩、未來 90 日行動卡，仲可以免費下載 4 頁新手圖解 PDF 同 9:16 手機海報！</p>
         </div>
       </div>
-      <div id="t-bazi" class="tab-content active">
+      <div id="t-bazi" class="tab-content">
         <div class="section">
-          <h3>請喺左邊輸入出生資料並撳「立即排盤」</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">本系統內置 1900–2100 精準天文二十四節氣與農曆算法、《窮通寶鑑》120 局調候資料庫、《子平真詮》格局規則、以及《紫微斗數全書》全星曜（含火鈴空劫羊陀＋三層四化）排盤引擎。所有批斷採銳利直接風格，絕不報喜不報憂。</p>
+          <h3>📜 八字大運詳批與藥神全書（完整典藏命書專享 🔒）</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">先喺左邊輸入生辰免費排盤，即可睇到你嘅四柱八字、格局定性同第一藥神；升級 18 頁完整專業典藏命書 PDF 即可解鎖古籍《窮通寶鑑》調候全批、藥神異性／貴人實戰全書及一生 8 步十年大運逐一詳批。</p>
         </div>
       </div>
       <div id="t-ziwei" class="tab-content"></div>
@@ -1814,121 +1888,247 @@
         </div>
       </div>
       <div id="t-ai" class="tab-content">
-        <div class="section">
-          <h3>✨ AI 堪輿大師故事化命書（貫通八字 × 紫微 × 際遇校準）</h3>
-          <p class="small-note" style="margin-bottom:12px;">網頁本機已做好 100% 精準天文排盤、正統三層用神（調候＋通關＋扶抑）同 12 宮紫微四化計算。想生成一篇<strong>如真人老派堪輿大師執筆、上文下理貫通、帶故事感</strong>嘅長篇命書，可揀以下任一方式：</p>
-          <div class="alert-list">
-            <!-- 方式一：VIP 親友通行碼（無須申請 API Key！） -->
-            <div class="vip-hero">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-                <strong style="font-size:0.98rem;color:#1a1f2b;">🔑 方式一（親友專屬・免申請 API）：VIP 通行碼一鍵直出長文</strong>
-                <span class="pill p-gg">🇭🇰 香港免 VPN</span>
-              </div>
-              <div class="small-note" style="margin-bottom:10px;">完全唔使註冊任何 API Key！只要輸入站主提供嘅 VIP 通行碼（輸入一次瀏覽器會自動記住），即可直連加密中轉站生成大師故事化長文。</div>
-              <div class="row2-stack">
-                <div class="field" style="margin-bottom:0">
-                  <label>VIP 通行碼</label>
-                  <input id="vipCode" type="password" placeholder="輸入站主提供之 VIP 通行碼" oninput="saveVipConfig()">
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>撰文對象</label>
-                  <select id="vipTargetMode">
-                    <option value="single">目前單人命盤完整故事化命書</option>
-                    <option value="compat">Tab 4 已選 A＋B 雙人合盤故事化詳批</option>
-                  </select>
-                </div>
-              </div>
-              <details style="margin-top:8px;font-size:0.78rem;color:var(--muted);">
-                <summary style="cursor:pointer;font-weight:600;color:var(--gold);">⚙️ VIP 中轉站網址設定（站主設定一次後，可預填進網頁免朋友手動輸入）</summary>
-                <div class="field" style="margin-top:6px;margin-bottom:0;">
-                  <label>Cloudflare Worker 網址（例如 https://bazi-vip-proxy.xxxx.workers.dev）</label>
-                  <input id="vipWorkerUrl" placeholder="https://bazi-vip-proxy.你的帳號.workers.dev" oninput="saveVipConfig()">
-                </div>
-              </details>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                <button class="btn btn-gold" style="width:auto;padding:9px 18px;" onclick="generateVipStory()">✨ VIP 一鍵生成大師故事化命書</button>
-                <button id="btnCopyStory" class="btn btn-sub" style="display:none;" onclick="copyGeneratedStory()">📋 複製整篇命書</button>
-                <button class="btn btn-danger" onclick="clearVipConfig()">清除通行碼</button>
-              </div>
-              <div id="vipGenStatus" class="small-note" style="margin-top:8px;"></div>
-              <div id="vipStoryOut" class="ai-output" style="display:none;white-space:normal;"></div>
-            </div>
-
-            <!-- 方式二：免費複製大師 Prompt -->
-            <div class="alert-card good">
-              <strong>📋 方式二（零設定・永久免費）：一鍵複製「大師級結構化命盤 Prompt」</strong><br>
-              <span class="small-note">冇 VIP 通行碼亦完全免費！已自動打包四柱、三層用神、8 步大運、紫微 12 宮四化及 5 題際遇定盤，直接貼入你平時用緊嘅 AI（DeepSeek / Poe / ChatGPT / Gemini）即出長文。</span>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
-                <button class="btn btn-gold" style="width:auto;padding:8px 16px;" onclick="copyMasterPrompt('single')">📋 複製「單人全盤故事化」大師 Prompt</button>
-                <button class="btn btn-sub" onclick="copyMasterPrompt('compat')">📋 複製「雙人合盤故事化」大師 Prompt</button>
-                <span id="copyStatus" style="font-size:0.82rem;color:var(--green);align-self:center;font-weight:700;"></span>
-              </div>
-              <textarea id="aiPromptPreview" class="prompt-preview" readonly placeholder="先喺左邊按「立即排盤」，系統會自動生成結構化大師 Prompt 喺度供你預覽或一鍵複製……"></textarea>
-            </div>
-
-            <!-- 方式三：進階玩家自備 API Key (BYOK) -->
-            <details class="alert-card" style="cursor:default;">
-              <summary style="cursor:pointer;font-weight:700;color:var(--text);">🤖 方式三（進階玩家 BYOK）：自備 OpenRouter / DeepSeek / Qwen / Gemini API Key ▾</summary>
-              <div style="margin-top:8px;">
-                <span class="small-note">🔒 你的 API Key 只儲存於你自己瀏覽器 LocalStorage，絕不寫入 GitHub。香港免 VPN 推薦去 <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--gold);font-weight:700">OpenRouter</a> 或 <a href="https://platform.deepseek.com/api_keys" target="_blank" style="color:var(--gold);font-weight:700">DeepSeek 官方</a> 拎 Key。</span>
-                <div class="row3-stack" style="margin-top:10px;">
-                  <div class="field" style="margin-bottom:0">
-                    <label>AI 服務商（香港免 VPN 優先）</label>
-                    <select id="aiProvider" onchange="onAiProviderChange(true)">
-                      <option value="openrouter">🇭🇰 OpenRouter（香港免 VPN 推薦・全模型）</option>
-                      <option value="deepseek">🇭🇰 DeepSeek 官方 API（香港免 VPN・中文極強）</option>
-                      <option value="qwen">🇭🇰 阿里雲 Qwen 通義千問（香港免 VPN）</option>
-                      <option value="gemini">🌐 Google Gemini API（需 VPN／海外）</option>
-                      <option value="openai">⚙️ 自訂 OpenAI 兼容／中轉網址</option>
-                    </select>
-                  </div>
-                  <div class="field" style="margin-bottom:0">
-                    <label>模型名稱</label>
-                    <input id="aiModel" value="google/gemini-2.5-flash" placeholder="例如 google/gemini-2.5-flash">
-                  </div>
-                  <div class="field" style="margin-bottom:0">
-                    <label>API Endpoint（自動填入／可自訂）</label>
-                    <input id="aiEndpoint" value="https://openrouter.ai/api/v1/chat/completions" placeholder="API 網址">
-                  </div>
-                </div>
-                <div id="aiQuickModels" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:0.74rem;align-items:center;">
-                  <span style="color:var(--muted)">快捷模型：</span>
-                  <button type="button" class="btn btn-sub" style="padding:3px 8px;font-size:0.74rem;" onclick="pickAiModel('openrouter','openrouter/free')">🆓 免費試跑 (openrouter/free)</button>
-                  <button type="button" class="btn btn-sub" style="padding:3px 8px;font-size:0.74rem;" onclick="pickAiModel('openrouter','google/gemini-2.5-flash')">Gemini 2.5 Flash</button>
-                  <button type="button" class="btn btn-sub" style="padding:3px 8px;font-size:0.74rem;" onclick="pickAiModel('openrouter','google/gemini-2.5-pro')">Gemini 2.5 Pro</button>
-                  <button type="button" class="btn btn-sub" style="padding:3px 8px;font-size:0.74rem;" onclick="pickAiModel('openrouter','deepseek/deepseek-chat')">DeepSeek V3 (OR)</button>
-                  <button type="button" class="btn btn-sub" style="padding:3px 8px;font-size:0.74rem;" onclick="pickAiModel('deepseek','deepseek-chat')">DeepSeek 官方直連</button>
-                </div>
-                <div class="row2-stack" style="margin-top:8px;">
-                  <div class="field" style="margin-bottom:0">
-                    <label>API Key（僅存本機）</label>
-                    <input id="aiApiKey" type="password" placeholder="貼上 sk-or-... / sk-... Key（可隨時按清空）">
-                  </div>
-                  <div class="field" style="margin-bottom:0">
-                    <label>撰文對象</label>
-                    <select id="aiTargetMode">
-                      <option value="single">目前單人命盤完整故事化命書</option>
-                      <option value="compat">Tab 4 已選 A＋B 雙人合盤故事化詳批</option>
-                    </select>
-                  </div>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                  <button class="btn btn-gold" style="width:auto;padding:9px 18px;" onclick="generateAiStory()">✨ 自備 Key 生成大師故事化命書</button>
-                  <button class="btn btn-sub" onclick="saveAiConfig()">💾 記住本機 Key</button>
-                  <button class="btn btn-danger" onclick="clearAiConfig()">清空 Key</button>
-                </div>
-                <div id="aiGenStatus" class="small-note" style="margin-top:8px;"></div>
-                <div id="aiStoryOut" class="ai-output" style="display:none;white-space:normal;"></div>
-              </div>
-            </details>
-          </div>
-        </div>
+        <div class="section" id="publicPricingTabHost"></div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- Order & Payment Modal (Route B Commercial Ordering) -->
+<div id="orderModalRoot" class="order-modal-backdrop no-print" onclick="if(event.target===this) closeOrderModal()">
+  <div class="order-modal-sheet" role="dialog" aria-modal="true" aria-label="預約完整典藏命書 PDF">
+    <button type="button" class="order-modal-close" onclick="closeOrderModal()" aria-label="關閉">✕</button>
+    <div id="orderModalBody"></div>
+  </div>
+</div>
+
 <script>
+// ============================================================================
+// 0. PUBLIC EDITION SHOP & ORDERING CONFIG (站主只需改呢 10 行即可接駁 IG / FB!)
+// ============================================================================
+const PUBLIC_EDITION_MODE = true;
+const PUBLIC_SHOP_CONFIG = {
+  brandName: '玄機合參・宋韻命格館',
+  igHandle: '',          // 開好 IG 後填寫帳號名（不含 @），例如 'songyun.destiny'
+  igDmUrl: '',           // 開好 IG 後填寫直連 DM 網址，例如 'https://ig.me/m/songyun.destiny'
+  fbInboxUrl: '',        // 開好 FB Page 後填寫 Messenger 網址，例如 'https://m.me/yourpageid'
+  payMethods: 'PayMe ／ 轉數快 FPS ／ AlipayHK',
+  deliveryHours: '核實付款後 24 小時內經 IG DM／Facebook Inbox 發送全彩高清 A4 PDF',
+  prices: {
+    personal: { key:'personal', name:'📜 個人 18 頁專業典藏命書 PDF', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
+    compat:   { key:'compat',   name:'💞 雙人全方位合盤典藏命書 PDF', price:'HK$188', orig:'原價 HK$288', badge:'💍 情侶／已婚必睇' },
+    family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' },
+    zeday:    { key:'zeday',    name:'🗓️ 正統通勝擇日／起名方向精批', price:'HK$88',  orig:'原價 HK$138', badge:'✨ 實戰工具' }
+  }
+};
+
+function buildPricingTabHtml() {
+  const pr = PUBLIC_SHOP_CONFIG.prices;
+  return `
+    <h3>💎 完整典藏命書價目與預約下單（100% 匿名保密・24 小時內發送高清 PDF）</h3>
+    <div class="quote-box" style="margin-bottom:14px;">
+      <b>🆓 網站免費體驗已包含：</b>專屬宋代青綠水墨人物畫（含 PNG／9:16 IG 分享海報／手機開運鎖屏）、<b>4 頁免費新手圖解 PDF</b>、未來 90 日行動卡、以及雙人合盤國畫與六維分數速覽。<br>
+      <b>🔒 付費完整典藏 PDF 升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 王亭之中州派紫微斗數深度合參生成，<b>有一說一、絕唔擦鞋</b>，全彩 A4 精裝排版，方便永久收藏！
+    </div>
+
+    <div class="pricing-grid">
+      <div class="price-card featured">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:1.02rem;color:#1e170e;">${pr.personal.name}</strong>
+            <span class="pill p-gg">${pr.personal.badge}</span>
+          </div>
+          <div class="price-tag">${pr.personal.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.personal.orig}</span></div>
+          <ul class="price-bullets">
+            <li>✅ <b>全彩 18 頁 A4 典藏 PDF</b>（封面宋畫＋圖表＋專業全批）</li>
+            <li>✅ <b>八字三層用神＋藥神五行實戰全書</b>（異性範圍、天乙貴人、行業方位數字）</li>
+            <li>✅ <b>一生 8 步十年大運逐一詳批</b>（按人生階段直斷好壞，絕無 9 歲講事業）</li>
+            <li>✅ <b>紫微斗數 12 宮全盤＋空劫煞星痛點掃描</b></li>
+            <li>✅ <b>指定流年六大範疇直斷 × 12 個月趨吉避凶詳表</b></li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="openOrderModal('personal')">📩 立即預約個人 18 頁命書（${pr.personal.price}）</button>
+      </div>
+
+      <div class="price-card featured">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:1.02rem;color:#1e170e;">${pr.compat.name}</strong>
+            <span class="pill p-gg">${pr.compat.badge}</span>
+          </div>
+          <div class="price-tag">${pr.compat.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.compat.orig}</span></div>
+          <ul class="price-bullets">
+            <li>✅ <b>拍拖評估 ／ 已婚保養說明書</b> 雙模式（絕不武斷勸離！）</li>
+            <li>✅ <b>古法《滴天髓》專屬五行通關化解藥方</b>（溝通、家居、空間距離實戰拆彈）</li>
+            <li>✅ <b>雙方四柱刑沖掃描 ＋ 紫微雙向飛星四化</b>（睇清邊個掛心邊個、邊個易傷對方）</li>
+            <li>✅ <b>財富合夥紅旗、原生家庭防火牆、十年大運同步度</b></li>
+            <li>✅ <b>全年 12 個月「黃金升溫月 × 雙紅吵架預警」同步紅綠燈全表</b></li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="openOrderModal('compat')">📩 立即預約雙人合盤典藏版（${pr.compat.price}）</button>
+      </div>
+
+      <div class="price-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:1.02rem;color:#1e170e;">${pr.family.name}</strong>
+            <span class="pill p-y">${pr.family.badge}</span>
+          </div>
+          <div class="price-tag">${pr.family.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.family.orig}</span></div>
+          <ul class="price-bullets">
+            <li>✅ <b>兩人各一份 18 頁個人專業命書 PDF</b>（合共 36 頁）</li>
+            <li>✅ <b>一份雙人全方位合盤典藏 PDF</b>（含通關藥方＋12 個月紅綠燈）</li>
+            <li>✅ <b>免費附送 1 項：</b>雙方雙重避沖擇日（嫁娶／搬屋／還神）或 BB 合參父母起名方向指南！</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-sub" style="width:100%;font-weight:700;border-color:#b88b2e;color:#6e4a0d;" onclick="openOrderModal('family')">👑 預約情侶／家庭尊尚套裝（${pr.family.price}）</button>
+      </div>
+
+      <div class="price-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:1.02rem;color:#1e170e;">${pr.zeday.name}</strong>
+            <span class="pill p-g">${pr.zeday.badge}</span>
+          </div>
+          <div class="price-tag">${pr.zeday.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.zeday.orig}</span></div>
+          <ul class="price-bullets">
+            <li>✅ <b>香港正統通勝個人擇日</b>（《協紀辨方書》《真步堂通勝》建除十二神＋十二黃道）</li>
+            <li>✅ 支援 9 大場景（還神／攝太歲／嫁娶／開市／搬屋／簽約／見工），自動雙重避沖同行伴侶生肖</li>
+            <li>✅ 或揀 <b>正統五行起名方向指南</b>（成人改名／英文名・或 BB 合參父母生肖避沖＋三口共贏五行）</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-sub" style="width:100%;font-weight:700;" onclick="openOrderModal('zeday')">🗓️ 預約正統擇日／起名精批（${pr.zeday.price}）</button>
+      </div>
+    </div>
+
+    <div class="alert-card good" style="margin-top:8px;">
+      <b>💳 付款方式：</b>${PUBLIC_SHOP_CONFIG.payMethods}　｜　<b>⏱️ 交貨時間：</b>${PUBLIC_SHOP_CONFIG.deliveryHours}<br>
+      <b>🔒 匿名私隱承諾：</b>全程 100% 線上交付，無須露面、無須提供真實全名（可用花名／英文字母）；所有生辰資料只用於排盤出書，交付後絕不留底或作任何公開用途。
+    </div>
+  `;
+}
+
+function buildPublicLockCardHtml({ title, subtitle, pkgKey = 'personal', items = [], teaserNote = '' }) {
+  const pkg = PUBLIC_SHOP_CONFIG.prices[pkgKey] || PUBLIC_SHOP_CONFIG.prices.personal;
+  return `
+    <div class="lock-gate-card no-print">
+      <div class="lock-gate-head">
+        <div class="lock-gate-title">🔒 ${title}</div>
+        <span class="pill p-gg">${pkg.name.replace(/^[^\s]+\s/, '')} ・ ${pkg.price}</span>
+      </div>
+      <div style="font-size:0.84rem;color:#4a4030;line-height:1.6;">${subtitle}</div>
+      ${teaserNote ? `<div style="margin-top:8px;padding:8px 11px;background:#fff8eb;border-left:3px solid #b88b2e;border-radius:0 8px 8px 0;font-size:0.82rem;color:#5c3d0c;"><b>✨ 你的專屬命盤偵測摘要：</b>${teaserNote}</div>` : ''}
+      <div class="lock-feature-grid">
+        ${items.map(it => `<div class="lock-feature-item">${it}</div>`).join('')}
+      </div>
+      <div class="lock-cta-row">
+        <button type="button" class="btn btn-gold" style="width:auto;padding:10px 18px;font-size:0.88rem;" onclick="openOrderModal('${pkgKey}')">🔓 立即預約解鎖高清 PDF（${pkg.price}）→</button>
+        <button type="button" class="btn btn-sub" style="padding:9px 14px;font-size:0.82rem;" onclick="enterProMode('t-ai', false)">💎 查看全部套餐價目</button>
+        <span style="font-size:0.76rem;color:var(--muted);">支援 ${PUBLIC_SHOP_CONFIG.payMethods}・24 小時內交付</span>
+      </div>
+    </div>
+  `;
+}
+
+function buildOrderDmMessage(pkgKey) {
+  const pkg = PUBLIC_SHOP_CONFIG.prices[pkgKey] || PUBLIC_SHOP_CONFIG.prices.personal;
+  const lines = [
+    `你好！我想預約【${pkg.name}】（${pkg.price}）🙏`,
+    ``
+  ];
+  if ((pkgKey === 'compat' || pkgKey === 'family') && lastCompatReportData) {
+    const { pA, pB, relLabel, flowYear } = lastCompatReportData;
+    lines.push(`【雙人合盤資料】`);
+    lines.push(`• 甲方：${pA.name}（${pA.gender==='M'?'男':'女'}）｜ 陽曆 ${pA.y}-${String(pA.m).padStart(2,'0')}-${String(pA.d).padStart(2,'0')} ${String(pA.hr).padStart(2,'0')}:${String(pA.mn).padStart(2,'0')}`);
+    lines.push(`• 乙方：${pB.name}（${pB.gender==='M'?'男':'女'}）｜ 陽曆 ${pB.y}-${String(pB.m).padStart(2,'0')}-${String(pB.d).padStart(2,'0')} ${String(pB.hr).padStart(2,'0')}:${String(pB.mn).padStart(2,'0')}`);
+    lines.push(`• 關係場景：${relLabel} ｜ 流年：${flowYear}`);
+  } else if (currentResult && currentResult.p) {
+    const p = currentResult.p;
+    lines.push(`【個人生辰資料】`);
+    lines.push(`• 稱呼：${p.name}（${p.gender==='M'?'男':'女'}）`);
+    lines.push(`• 陽曆生日：${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')} ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')}${p.timeMode==='shichen'?'（時辰）':''}`);
+    lines.push(`• 想睇流年：${p.flowYear} 年`);
+    if (p.intake?.qFocus && p.intake.qFocus !== 'all') lines.push(`• 最想了解方向：${INTAKE_LABELS?.qFocus?.[p.intake.qFocus] || p.intake.qFocus}`);
+  } else {
+    lines.push(`【生辰資料】`);
+    lines.push(`• 稱呼／性別：`);
+    lines.push(`• 出生年月日同時辰（請註明陽曆／農曆）：`);
+    lines.push(`• 最想重點睇嘅方向：`);
+  }
+  lines.push(``);
+  lines.push(`請問點樣用 PayMe / FPS / AlipayHK 過數？謝謝！`);
+  return lines.join('\n');
+}
+
+function openOrderModal(pkgKey = 'personal') {
+  const root = document.getElementById('orderModalRoot');
+  const body = document.getElementById('orderModalBody');
+  if (!root || !body) return;
+  const pkg = PUBLIC_SHOP_CONFIG.prices[pkgKey] || PUBLIC_SHOP_CONFIG.prices.personal;
+  const dmText = buildOrderDmMessage(pkgKey);
+  const pkgOpts = Object.values(PUBLIC_SHOP_CONFIG.prices).map(it =>
+    `<option value="${it.key}" ${it.key===pkgKey?'selected':''}>${it.name}（${it.price}）</option>`
+  ).join('');
+  const igBtn = PUBLIC_SHOP_CONFIG.igDmUrl
+    ? `<a class="btn btn-gold" style="text-decoration:none;width:auto;padding:9px 15px;font-size:0.84rem;" href="${PUBLIC_SHOP_CONFIG.igDmUrl}" target="_blank" rel="noopener">📩 打開 IG DM 下單</a>`
+    : '';
+  const fbBtn = PUBLIC_SHOP_CONFIG.fbInboxUrl
+    ? `<a class="btn btn-sub" style="text-decoration:none;padding:9px 15px;font-size:0.84rem;border-color:#1877f2;color:#145dbf;font-weight:700;" href="${PUBLIC_SHOP_CONFIG.fbInboxUrl}" target="_blank" rel="noopener">💬 打開 FB Inbox 下單</a>`
+    : '';
+
+  body.innerHTML = `
+    <div style="font-size:0.76rem;font-weight:700;color:#9a6e14;letter-spacing:1px;">🏛️ ${PUBLIC_SHOP_CONFIG.brandName}・典藏命書預約</div>
+    <h3 style="margin:4px 0 6px;font-family:'Noto Serif TC','Songti TC',serif;font-size:1.18rem;color:#221b11;">預約領取完整全彩高清 PDF</h3>
+    <div class="small-note" style="margin-bottom:10px;">
+      💳 支援 <b>${PUBLIC_SHOP_CONFIG.payMethods}</b>　｜　⏱️ ${PUBLIC_SHOP_CONFIG.deliveryHours}
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>選擇套餐方案</label>
+      <select id="orderModalPkgSel" onchange="refreshOrderModalMsg(this.value)">${pkgOpts}</select>
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <label>已自動幫你填好下單訊息（複製貼去 IG DM 或 Facebook Inbox 即可！）</label>
+      <textarea id="orderModalMsgTxt" class="order-msg-box">${dmText}</textarea>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+      <button type="button" class="btn btn-gold" style="width:auto;padding:9px 16px;font-size:0.85rem;" onclick="copyOrderDmText()">📋 一鍵複製下單資料</button>
+      ${igBtn}
+      ${fbBtn}
+    </div>
+    <div id="orderCopyStatus" class="small-note" style="color:var(--green);font-weight:700;min-height:18px;"></div>
+    ${(!igBtn && !fbBtn) ? `<div class="small-note" style="background:#f7f2e4;padding:8px 10px;border-radius:8px;margin-top:4px;">💡 複製上面訊息後，直接貼去你搵到我哋嘅 <b>官方 IG DM 或 Facebook 專頁 Inbox</b>，我哋會發送 PayMe／FPS 收款碼並於 24 小時內交付專屬全彩 PDF！</div>` : ''}
+    <div class="small-note" style="margin-top:8px;color:#6c5c3d;">🔒 私隱保證：全程線上無須露面，所有生辰資料交付 PDF 後絕不作任何公開或留底用途。</div>
+  `;
+  root.classList.add('open');
+}
+
+function refreshOrderModalMsg(pkgKey) {
+  const ta = document.getElementById('orderModalMsgTxt');
+  if (ta) ta.value = buildOrderDmMessage(pkgKey);
+}
+
+function closeOrderModal() {
+  document.getElementById('orderModalRoot')?.classList.remove('open');
+}
+
+function copyOrderDmText() {
+  const ta = document.getElementById('orderModalMsgTxt');
+  const st = document.getElementById('orderCopyStatus');
+  if (!ta) return;
+  const txt = ta.value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      if (st) st.textContent = '✅ 已複製下單資料！直接貼去官方 IG DM／FB Inbox 就完成預約啦！';
+    }).catch(() => {
+      ta.select(); document.execCommand('copy');
+      if (st) st.textContent = '✅ 已複製下單資料！直接貼去官方 IG DM／FB Inbox 即可！';
+    });
+  } else {
+    ta.select(); document.execCommand('copy');
+    if (st) st.textContent = '✅ 已複製下單資料！直接貼去官方 IG DM／FB Inbox 即可！';
+  }
+}
+
 // ============================================================================
 // 1. ASTRONOMICAL SOLAR TERMS & CHINESE LUNAR CALENDAR ENGINE (1900-2100)
 //    Based on Jean Meeus "Astronomical Algorithms" (UTC+8 Hong Kong/Beijing)
@@ -3435,8 +3635,6 @@ function runAnalysis(customPayload = null) {
 
 function renderBaZiTab(p, bz, zw, thesis) {
   const wxTot = bz.wxScore.reduce((a, b) => a + b, 0);
-  const diag = buildBaZiDiagnosis(bz, zw, p, thesis);
-  const dyReviews = buildDaYunReviews(bz, zw, p);
 
   const pillarsHtml = bz.pillars.map((pl, idx) => {
     const cgs = CANG_GAN[pl.z].map(([cg]) => `${GAN[cg]}(${getShiShen(bz.dg, cg)})`).join(' ');
@@ -3457,6 +3655,44 @@ function renderBaZiTab(p, bz, zw, thesis) {
       <div class="track"><div class="fill" style="width:${Math.min(100, pct*1.8)}%;background:${WX_COL[i]}"></div></div>
     </div>`;
   }).join('');
+
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
+    document.getElementById('t-bazi').innerHTML = `
+      <div class="section">
+        <h3>📜 四柱八字命盤（${p.name}・${p.gender === 'M' ? '乾造男命' : '坤造女命'}・屬${SHENGXIAO[bz.yz]}）</h3>
+        <div class="small-note" style="margin-bottom:12px;">
+          陽曆：${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')} ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')} ｜
+          ${p.useTrueSolar ? `真太陽時：${String(bz.eff.hr).padStart(2,'0')}:${String(bz.eff.mn).padStart(2,'0')}（校正 ${bz.eff.offsetMin.toFixed(1)} 分）` : '鐘錶時間'} ｜
+          農曆：${bz.lunar.lYear}年 ${bz.lunar.isLeap ? '閏' : ''}${bz.lunar.lMonth}月${bz.lunar.lDay}日 ${ZHI[bz.hz]}時
+        </div>
+        <div class="pillars-grid">${pillarsHtml}</div>
+        <div class="wx-bars">${wxHtml}</div>
+        <div class="quote-box">
+          <strong>格局定性：</strong>【${bz.pattern}】 ｜ <strong>體用強弱：</strong>${bz.strength}（生扶黨佔 ${bz.selfPct.toFixed(1)}%）<br>
+          <strong>🎯 正統三層定用神：</strong>
+          第一藥神 <span class="pill p-gg">${WX_NAME[bz.primaryWx]}</span> ｜
+          全部喜用 <span style="color:var(--green);font-weight:700">${bz.favWx.map(i=>WX_NAME[i]).join('・')}</span> ｜
+          真正忌神 <span style="color:var(--red);font-weight:700">${bz.avoidWx.map(i=>WX_NAME[i]).join('・')}</span>
+        </div>
+        ${buildPublicLockCardHtml({
+          title: '解鎖完整 18 頁專業典藏命書 PDF（古籍調候 × 藥神全書 × 8 步十年大運）',
+          subtitle: '公開體驗版已幫你免費排好精準四柱與三層用神；想睇晒貫通全文嘅深層詳批與一生 80 年大運吉凶，可預約領取全彩 18 頁典藏 PDF！',
+          pkgKey: 'personal',
+          teaserNote: `已鎖定你嘅主軸格調【${thesis.styleTitle}】與第一急用藥神【${WX_NAME[bz.primaryWx]}】，完整命書包含針對你個人嘅 8 步十年大運逐一實話評語！`,
+          items: [
+            '📖 <b>《窮通寶鑑》原典調候＋五大範疇直斷</b>（事業定位、感情地雷、家庭長輩、守財習慣、先天體質）',
+            '🧭 <b>藥神【' + WX_NAME[bz.primaryWx] + '】五行實戰落地全書</b>（異性外貌生辰範圍、個人天乙貴人生肖、旺財行業與河圖方位）',
+            '⏳ <b>一生 8 步十年大運逐一詳批</b>（按童年／青春／打拼／中年／晚年分齡直斷，絕無罐頭套話）',
+            '📑 <b>附送全彩 18 頁 A4 高清典藏 PDF</b>（連紫微 12 宮全盤＋全年 12 流月趨吉避凶詳表）'
+          ]
+        })}
+      </div>
+    `;
+    return;
+  }
+
+  const diag = buildBaZiDiagnosis(bz, zw, p, thesis);
+  const dyReviews = buildDaYunReviews(bz, zw, p);
 
   const dyStripHtml = dyReviews.map((rv, i) => {
     const d = rv.d;
@@ -3543,6 +3779,28 @@ function renderBaZiTab(p, bz, zw, thesis) {
 }
 
 function renderZiWeiTab(p, bz, zw) {
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
+    const mingPal = zw.palaces[zw.ming];
+    document.getElementById('t-ziwei').innerHTML = `
+      <div class="section">
+        <h3>🌟 紫微斗數本命主星圖鑑（${zw.juName}・命宮 ${mingPal.gz}・虛歲 ${zw.vAge} 歲）</h3>
+        ${buildStarEmblemBarHtml(zw, false)}
+        ${buildPublicLockCardHtml({
+          title: '解鎖紫微斗數 12 宮全盤 × 中州派銳利痛點掃描',
+          subtitle: '公開體驗版已展示你嘅本命故宮主星團扇圖鑑；完整 12 宮命盤圖、三層飛星四化（生年／大限／流年）同空劫疊忌直斷收錄於 18 頁完整專業命書 PDF 內。',
+          pkgKey: 'personal',
+          teaserNote: `你的紫微命宮落【${mingPal.gz}】（${zw.juName}），現大限【${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}】，完整版已備齊 12 宮全盤與所有疊忌煞星防禦對策！`,
+          items: [
+            '🏛️ <b>傳統 4×4 紫微 12 宮全盤圖</b>（含生年四化、大限四化、流年四化完整標註）',
+            '🔪 <b>中州派六大痛點直斷</b>（命遷線、官祿、夫妻、交友田宅、財帛空劫露庫、疾厄體質）',
+            '🔥 <b>疊忌重災宮位即時掃描</b>（點出今年雙化忌最易爆雷嘅範疇與止損招數）',
+            '📑 <b>連同八字大運＋12 流月一次收錄於 18 頁全彩典藏 PDF</b>'
+          ]
+        })}
+      </div>
+    `;
+    return;
+  }
   // Traditional 4x4 layout map: zhi -> (col, row) [1-based CSS grid]
   // Row1: 巳5(1,1) 午6(2,1) 未7(3,1) 申8(4,1)
   // Row2: 辰4(1,2) [center] [center] 酉9(4,2)
@@ -3725,6 +3983,34 @@ function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
 function renderFlowTab(p, bz, zw) {
   const fy = p.flowYear;
   const fg = zw.fyGan, fz = zw.fyZhi;
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
+    document.getElementById('t-flow').innerHTML = `
+      <div class="section">
+        <h3>📅 ${fy} 年（${GAN[fg]}${ZHI[fz]}年・虛歲 ${zw.vAge} 歲）全方位流年與 12 流月趨吉避凶 🔒</h3>
+        <div class="season-quad-strip">
+          ${SEASON_BANNERS.map(s => `
+            <div class="season-quad-item">
+              <img src="${s.file}" alt="${s.title}" loading="eager" decoding="sync">
+              <div class="season-quad-cap">${s.icon} ${s.shortCap}</div>
+            </div>
+          `).join('')}
+        </div>
+        ${buildPublicLockCardHtml({
+          title: `解鎖 ${fy}（${GAN[fg]}${ZHI[fz]}）年六大範疇直斷 × 12 個流月逐月避坑表`,
+          subtitle: '免費新手圖解版已幫你標示今年最旺 3 個月與忍手 3 個月；想拎足全年工作、財富、愛情、家庭、人際、健康逐月具體部署與雙忌預警，請預約 18 頁完整專業命書 PDF！',
+          pkgKey: 'personal',
+          teaserNote: `${fy} 年（${GAN[fg]}${ZHI[fz]}年）流年命宮落【${zw.palaces[fz].gz}】，完整命書逐月標示精確西曆節氣日期、紫微月祿月忌落宮及必避事項！`,
+          items: [
+            '🎯 <b>全年六大範疇全方位直斷</b>（工作事業、財富開支、愛情婚姻、家庭長輩、交友人際、身體健康）',
+            '🗓️ <b>農 1 月至農 12 月精準西曆節氣全表</b>（逐月綜合吉凶評級＋只列本月真正觸動嘅範疇）',
+            '⚠️ <b>月四化「疊忌引爆點」預警</b>（提早知道邊幾個月最忌簽約、轉工、借錢或拗撬）',
+            '📑 <b>附於 18 頁全彩 A4 典藏 PDF</b>（排版清晰，全年隨時翻查）'
+          ]
+        })}
+      </div>
+    `;
+    return;
+  }
   const curDY = bz.dayun.find(d => fy >= d.year && fy <= d.year + 9) || bz.dayun[0];
   const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz]);
   const fgSS = getShiShen(bz.dg, fg);
@@ -4504,6 +4790,70 @@ function runCompat() {
   const sync12Html = buildCompatSync12Html(sync12, pA, pB, flowYear, relType);
   const bridgesHtml = buildCompatFamilyBridgesHtml(pA, bzA, pB, bzB, relType);
   const scoreSubLabel = relType === 'married' ? '先天順滑指數（非婚姻壽命）' : isCoupleMode ? '先天契合指數（順滑參考）' : '綜合契合指數';
+
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
+    document.getElementById('compatOut').innerHTML = `
+      <div id="compatPaintingHost">${compatPaintingHtml}</div>
+      <div class="quote-box compat-score-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:1.05rem;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>${pA.name}（${pA.gender==='M'?'男':'女'}） × ${pB.name}（${pB.gender==='M'?'男':'女'}）</span>
+            ${gradePill}
+          </div>
+          <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 中州派紫微飛星四化合參</div>
+        </div>
+        <div style="flex-shrink:0;text-align:right;min-width:120px;">
+          <div class="score-big">${totalScore} 分</div>
+          <div class="small-note" style="margin-top:0">${scoreSubLabel}</div>
+        </div>
+      </div>
+
+      <div class="compat-principle-box" style="background:#fbf8ef;border:1px solid #dec998;border-left:4px solid #9a6e14;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:0.82rem;line-height:1.62;color:#3d3527;">
+        <b>📜 堪輿合盤總則（先讀再睇分）：</b>合盤分數反映嘅係兩個人嘅<b>「先天磨擦係數（出廠順滑度）」</b>，<b>絕非感情或婚姻壽命判決書</b>。高分似自動波車但唔代表唔使經營，低分似手波越野車亦大把歡喜冤家白頭到老——合盤真正價值，唔係嚇人分開，而係幫你睇清彼此出廠設定，用啱嘅規則、空間同五行通關代替硬碰硬。
+        ${relType === 'married' && totalScore < 65 ? `<div style="margin-top:6px;padding:7px 10px;background:#fff8ec;border:1px dashed #c89844;border-radius:7px;color:#6c4208;"><b>💍 已婚伴侶定心丸：</b>你哋屬於先天反差較大嘅「深度修煉型」——好多時唔同頻只係出廠設定唔一樣，<b>唔代表對方唔愛你</b>！完整雙人典藏 PDF 已為你哋配好古法《滴天髓》【五行通關化解藥方】同【${flowYear} 年 12 個月避震表】。</div>` : ''}
+      </div>
+
+      <!-- 雙方命盤速覽（免費公開） -->
+      <div class="cmp-pair-grid">
+        <div class="cmp-person-card">
+          <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">甲方：${pA.name}（${bzA.pillars.map(x=>x.gz).join(' ')}）</div>
+          <div>八字：<b>${GAN[bzA.dg]}日主・${bzA.strength}・${bzA.pattern}</b></div>
+          <div>喜用：<span style="color:var(--green);font-weight:700">${bzA.favWx.map(i=>WX_NAME[i]).join('・')}</span> ｜ 忌神：<span style="color:var(--red);font-weight:700">${bzA.avoidWx.map(i=>WX_NAME[i]).join('・')}</span></div>
+          <div>紫微：命宮【${getZwMainText(zwA,'命宮')}】｜夫妻【${getZwMainText(zwA,'夫妻')}】｜財帛【${getZwMainText(zwA,'財帛')}】</div>
+        </div>
+        <div class="cmp-person-card">
+          <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">乙方：${pB.name}（${bzB.pillars.map(x=>x.gz).join(' ')}）</div>
+          <div>八字：<b>${GAN[bzB.dg]}日主・${bzB.strength}・${bzB.pattern}</b></div>
+          <div>喜用：<span style="color:var(--green);font-weight:700">${bzB.favWx.map(i=>WX_NAME[i]).join('・')}</span> ｜ 忌神：<span style="color:var(--red);font-weight:700">${bzB.avoidWx.map(i=>WX_NAME[i]).join('・')}</span></div>
+          <div>紫微：命宮【${getZwMainText(zwB,'命宮')}】｜夫妻【${getZwMainText(zwB,'夫妻')}】｜財帛【${getZwMainText(zwB,'財帛')}】</div>
+        </div>
+      </div>
+
+      <!-- 六維評分儀表板（免費公開） -->
+      <div class="cmp-dim-grid">
+        ${dims.map(d => `
+          <div class="cmp-dim-card">
+            <div class="cmp-dim-top"><span>${d.icon} ${d.name}</span><span style="color:${barCol(d.sc)}">${d.sc} 分</span></div>
+            <div class="cmp-bar"><div class="cmp-bar-fill" style="width:${d.sc}%;background:${barCol(d.sc)}"></div></div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${buildPublicLockCardHtml({
+        title: `解鎖 ${pA.name} × ${pB.name} 完整雙人全方位合盤典藏 PDF（全 8 章＋12 個月紅綠燈）`,
+        subtitle: '免費版已提供專屬雙人宋畫、9:16 分享海報、30 秒高情商摘要及六維評分；完整深度拆解、紫微雙向飛星四化、《滴天髓》通關藥方及全年逐月紅綠燈表收錄於雙人典藏 PDF！',
+        pkgKey: 'compat',
+        teaserNote: `已為你們偵測到：專屬《滴天髓》【五行通關化解藥方】、${badAllRels.length ? badAllRels.length + ' 組四柱地支刑沖細項' : '全盤地支互動細項'}，以及 ${flowYear} 年 ${sync12.golden.length} 個黃金升溫月與 ${sync12.danger.length} 個雙紅高危摩擦月！`,
+        items: [
+          '☯️ <b>古法《滴天髓》專屬五行通關藥方</b>（溝通拆彈、家居旅遊、空間距離、家庭黏合劑 4 大落地法）',
+          '🧬 <b>五行互補表＋四柱地支刑沖掃描＋權力結構</b>（直講邊個旺邊個、邊個食住邊個、吵架死穴）',
+          '❤️ <b>紫微交叉飛星雙向四化</b>（睇清邊個真心疼惜付出、邊個飛化權管束、邊個飛化忌傷到對方）',
+          '🌡️ <b>' + flowYear + ' 年 12 個月「黃金升溫 × 雙紅吵架預警 × 託底月」同步紅綠燈全表</b> ＋ 3 條實戰相處鐵律'
+        ]
+      })}
+    `;
+    return;
+  }
 
   document.getElementById('compatOut').innerHTML = `
     <div id="compatPaintingHost">${compatPaintingHtml}</div>
@@ -6141,7 +6491,7 @@ function buildCompatPaintingHtml(meta, pA, pB, totalScore) {
         <div class="pdf-toolbar no-print" style="margin-top:0;">
           <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;" onclick="downloadCompatArtPng()">🖼️ 下載雙人國畫 PNG</button>
           <button type="button" class="btn btn-poster" style="padding:5px 11px;font-size:0.76rem;" onclick="downloadCompatPosterPng()">📱 下載 9:16 雙人海報</button>
-          <button type="button" class="btn btn-gold" style="width:auto;padding:5px 12px;font-size:0.76rem;" onclick="downloadPdfReport('compat')">📑 下載雙人合盤完整 PDF</button>
+          <button type="button" class="btn btn-gold" style="width:auto;padding:5px 12px;font-size:0.76rem;" onclick="downloadPdfReport('compat')">🔓 預約雙人合盤完整典藏 PDF</button>
           <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;border-color:#2a8254;color:#16653a;font-weight:700;" onclick="copyPartnerEqSummary()">📲 複製「俾另一半睇」30秒高情商摘要</button>
         </div>
       </div>
@@ -6880,6 +7230,10 @@ async function waitForPrintImages(tabIds, timeoutMs = 2500) {
 }
 
 async function downloadPdfReport(mode = 'easy') {
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && mode !== 'easy') {
+    openOrderModal(mode === 'compat' ? 'compat' : 'personal');
+    return;
+  }
   if (mode === 'compat') {
     if (!lastCompatReportData) {
       alert('請先執行「雙人合盤直斷」再匯出雙人 PDF！');
@@ -7208,8 +7562,8 @@ function renderBeginnerTab(p, bz, zw, thesis) {
           <button class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;" onclick="downloadInkPng()">🖼️ 下載高清國畫 PNG</button>
           <button class="btn btn-poster" style="padding:5px 11px;font-size:0.76rem;" onclick="downloadMobilePosterPng()">📱 一鍵下載 9:16 手機分享海報（IG Story / WhatsApp）</button>
           <button class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;border-color:#b89242;color:#7a5410;font-weight:700;" onclick="downloadLuckWallpaperPng(${bz.primaryWx})">📲 下載補${WX_NAME[bz.primaryWx]}開運鎖屏</button>
-          <button class="btn btn-gold" style="width:auto;padding:6px 12px;font-size:0.78rem;" onclick="downloadPdfReport('easy')">📄 下載新手圖解 PDF</button>
-          <button class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;" onclick="downloadPdfReport('full')">📑 下載完整專業 PDF</button>
+          <button class="btn btn-gold" style="width:auto;padding:6px 12px;font-size:0.78rem;" onclick="downloadPdfReport('easy')">📄 免費下載新手圖解 PDF (4頁)</button>
+          <button class="btn btn-sub" style="padding:5px 11px;font-size:0.76rem;border-color:#b88b2e;color:#7a5410;font-weight:700;" onclick="openOrderModal('personal')">🔓 升級 18 頁完整專業命書 PDF</button>
         </div>
       </div>
     </div>
@@ -7318,7 +7672,8 @@ function renderBeginnerTab(p, bz, zw, thesis) {
         `).join('')}
       </div>
       <div class="small-note no-print" style="margin-top:12px;text-align:center;">
-        想睇完整古籍佐證、紫微 12 宮命盤同逐月細節？隨時按上面 <b>Tab 1 – Tab 7 專業版</b>！
+        想解鎖 <b>18 頁全彩典藏命書 PDF</b>（八字 8 步大運、紫微 12 宮全盤、全年 12 流月詳表與藥神異性／貴人全書）？
+        <a href="javascript:void(0)" onclick="openOrderModal('personal')" style="color:var(--gold);font-weight:800;text-decoration:underline;margin-left:4px;">按此查看價目及預約下單 →</a>
       </div>
     </div>
   `;
@@ -7602,8 +7957,9 @@ function renderRitualOverview() {
     <div id="ritualAction90Host">${a90Html}</div>
 
     <div class="ritual-portal-bar no-print">
-      <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false)">🎨 展開新手完整圖表報告（雷達圖・80年曲線・12月）</button>
-      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="enterProMode('t-bazi', true)">📜 進入專業版全功能（Tabs 1–6 古籍＋紫微＋合盤＋AI）</button>
+      <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false)">🎨 展開免費完整圖表＋下載 4 頁新手 PDF</button>
+      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">💎 預約 18 頁完整典藏命書 PDF（HK$128）</button>
+      <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="openDirectCompatEntry()">💞 免費試玩雙人合盤</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="goRitualStep(1)">🔄 幫親友再起一盤</button>
     </div>
   `;
@@ -8201,6 +8557,34 @@ function renderZeDayNamingTab(p, bz, zw) {
     </div>`;
   }).join('');
 
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
+    host.innerHTML = `
+      <div class="section">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <h3 style="margin:0;">🏮 ${tsInfo.year} ${tsInfo.gz}年（${tsInfo.animal}年）犯太歲免費速查（免費提供）</h3>
+          <span class="pill ${tsInfo.userHits.length ? 'p-rr' : 'p-gg'}">
+            ${tsInfo.userHits.length ? `⚠️ 你屬${SHENGXIAO[bz.yz]}：${tsInfo.userHits.join('＋')}（建議攝太歲）` : `✅ 你屬${SHENGXIAO[bz.yz]}：${tsInfo.year} 年無犯太歲`}
+          </span>
+        </div>
+        <div class="small-note">依據《協紀辨方書》《玉匣記》及香港《真步堂通勝》傳統：<strong>${tsInfo.year} 年立春為 ${tsInfo.lichunStr}</strong>（攝太歲起點），<strong>冬至為 ${tsInfo.dongzhiStr}</strong>（年底還神正統死線）。</div>
+        <div class="taisui-grid">${taisuiCardsHtml}</div>
+        ${buildPublicLockCardHtml({
+          title: '解鎖香港正統通勝個人擇日掃描器 × 正統五行起名方向指南',
+          subtitle: '系統已按你屬' + SHENGXIAO[bz.yz] + '（日支' + ZHI[bz.dz] + '・第一藥神【' + WX_NAME[bz.primaryWx] + '】）準備好雙重避沖擇日與起名方向精批服務！',
+          pkgKey: 'zeday',
+          teaserNote: `可按你同同行伴侶／家人生肖自動踢走歲破、月破、受死、楊公忌及正沖日，精選 Top 3 燙金上吉日；亦可為成人改英文名／花名或 BB 合參父母生肖避沖起名！`,
+          items: [
+            '🗓️ <b>香港正統通勝 9 大場景個人擇日</b>（還神／攝太歲／嫁娶／開市／搬屋／簽約／見工／置業／祈福）',
+            '💑 <b>同行家人／伴侶生肖雙重避沖</b>（確保當日唔沖自己亦唔沖另一半）',
+            '🧑 <b>成人補運改名／花名・英文名・品牌名指南</b>（正統五行部首、精選雅字庫、英文名與品牌方向）',
+            '👶 <b>BB 合參父母八字起名方向</b>（支援未出世按預產月調候＋避沖父母生肖字根＋三口共贏五行）'
+          ]
+        })}
+      </div>
+    `;
+    return;
+  }
+
   const zhiOpts = '<option value="-1">（無／只按本人八字避沖）</option>' +
     SHENGXIAO.map((an, idx) => `<option value="${idx}">屬${an}（${ZHI[idx]}）</option>`).join('');
 
@@ -8552,6 +8936,8 @@ function runZeDayScan() {
 }
 
 (function initLuxuryRitual() {
+  const ptHost = document.getElementById('publicPricingTabHost');
+  if (ptHost && typeof buildPricingTabHtml === 'function') ptHost.innerHTML = buildPricingTabHtml();
   renderRitualSavedStrip();
   const pref = localStorage.getItem(RITUAL_MODE_KEY);
   if (pref !== 'pro') {
