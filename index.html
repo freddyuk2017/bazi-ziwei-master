@@ -5224,10 +5224,13 @@ function pickAiModel(prov, model) {
 }
 
 function onAiProviderChange(forcePreset = false) {
-  const prov = document.getElementById('aiProvider').value;
+  const provEl = document.getElementById('aiProvider');
+  if (!provEl) return;
+  const prov = provEl.value;
   const preset = AI_PRESETS[prov] || AI_PRESETS.openrouter;
   const mEl = document.getElementById('aiModel');
   const eEl = document.getElementById('aiEndpoint');
+  if (!mEl || !eEl) return;
   if (forcePreset || !mEl.value) mEl.value = preset.model;
   if (prov === 'gemini') {
     eEl.value = preset.endpoint;
@@ -5268,6 +5271,7 @@ function clearAiConfig() {
 }
 
 function loadAiConfig() {
+  if (!document.getElementById('aiProvider')) return;
   let loaded = false;
   try {
     const cfg = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
