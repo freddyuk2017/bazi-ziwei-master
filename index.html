@@ -134,18 +134,63 @@
   .db-item:hover { border-color: var(--gold); }
   .db-item .name { font-weight: 600; font-size: 0.88rem; }
   .db-item .meta { font-size: 0.74rem; color: var(--muted); }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+    background: #efeae0;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
   .tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 10px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.55); }
+  .tab.active {
+    background: #ffffff;
+    border-color: #d6bc84;
+    color: var(--gold);
+    box-shadow: 0 2px 8px rgba(122, 84, 16, 0.10);
+  }
+  .locked-subbar {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .locked-subbar.show { display: grid; }
+  .locked-subpill {
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--muted);
-    padding: 9px 16px;
-    border-radius: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
     cursor: pointer;
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.15s ease;
   }
-  .tab.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  .locked-subpill:hover { border-color: #cbb07a; color: var(--text); }
+  .locked-subpill.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  @media (max-width: 720px) {
+    .tabs, .locked-subbar { grid-template-columns: repeat(2, 1fr); }
+    .tab, .locked-subpill { font-size: 0.81rem; padding: 8px 6px; }
+  }
   .tab-content { display: none; }
   .tab-content.active { display: block; }
   .section {
@@ -1688,10 +1733,10 @@
           <input id="inFlowYear" type="number" value="2027" min="1950" max="2060">
         </div>
 
-        <details class="intake-box" open>
+        <details class="intake-box">
           <summary>
-            <span>🎯 起盤前 5 題際遇定盤（建議先填，可留空跳過）</span>
-            <span style="font-size:0.72rem;color:var(--muted)">收合 ▴</span>
+            <span>🎯 起盤前 5 題際遇定盤（可選填・點擊展開）</span>
+            <span style="font-size:0.72rem;color:var(--muted)">展開 ▾</span>
           </summary>
           <div class="small-note" style="margin-top:4px;">同八字不同命——花 20 秒答幾題現況，系統會將你真實際遇融入命格主軸，並用近 2 年順逆反向校準喜用神！</div>
           <div class="intake-body">
@@ -1770,14 +1815,17 @@
 
     <!-- Main Content Tabs -->
     <div>
-      <div class="tabs">
-        <div class="tab" onclick="switchTab('t-bazi', this)">📜 一、八字大運詳批 🔒</div>
-        <div class="tab" onclick="switchTab('t-ziwei', this)">🌟 二、紫微十二宮全盤 🔒</div>
-        <div class="tab" onclick="switchTab('t-flow', this)">📅 三、12 流月趨吉避凶 🔒</div>
-        <div class="tab" onclick="switchTab('t-compat', this)">⚖️ 四、雙人合盤（免費速覽）</div>
-        <div class="tab" onclick="switchTab('t-ai', this)">💎 五、完整命書價目・下單</div>
-        <div class="tab active" onclick="switchTab('t-easy', this)">🎨 六、新手圖解版（免費・含PDF）</div>
-        <div class="tab" onclick="switchTab('t-zeday', this)">🗓️ 七、正統擇日・起名 🔒</div>
+      <div class="tabs no-print">
+        <div class="tab active" data-tab="t-easy" onclick="switchTab('t-easy', this)">🎨 免費命盤圖解</div>
+        <div class="tab" data-tab="t-compat" onclick="switchTab('t-compat', this)">💞 雙人合盤</div>
+        <div class="tab" data-tab="t-bazi" onclick="switchTab('t-bazi', this)">📜 完整詳批預覽 🔒</div>
+        <div class="tab" data-tab="t-ai" onclick="switchTab('t-ai', this)">💎 價目・下單</div>
+      </div>
+      <div id="lockedSubBar" class="locked-subbar no-print">
+        <button type="button" class="locked-subpill active" data-subtab="t-bazi" onclick="switchTab('t-bazi')">📜 八字四柱・大運 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-ziwei" onclick="switchTab('t-ziwei')">🌟 紫微主星・12宮 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-flow" onclick="switchTab('t-flow')">📅 流年・12流月 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-zeday" onclick="switchTab('t-zeday')">🗓️ 犯太歲・擇日起名 🔒</button>
       </div>
 
       <!-- Placed first in DOM so Beginner Free PDF Page 1 opens directly with Ink Painting + Overview Cover -->
@@ -3584,10 +3632,24 @@ const SHICHEN_LABEL = {
 };
 
 function switchTab(id, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const lockedIds = ['t-bazi', 't-ziwei', 't-flow', 't-zeday'];
+  const isLocked = lockedIds.includes(id);
+  const mainId = isLocked ? 't-bazi' : id;
+  document.querySelectorAll('.tab').forEach(t => {
+    const dt = t.getAttribute ? t.getAttribute('data-tab') : '';
+    t.classList.toggle('active', dt ? dt === mainId : t === el);
+  });
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  document.getElementById(id).classList.add('active');
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  const subBar = document.getElementById('lockedSubBar');
+  if (subBar) {
+    subBar.classList.toggle('show', isLocked);
+    subBar.querySelectorAll('.locked-subpill').forEach(b => {
+      const st = b.getAttribute ? b.getAttribute('data-subtab') : '';
+      b.classList.toggle('active', st === id);
+    });
+  }
 }
 
 function getInputPayload() {
@@ -7990,13 +8052,10 @@ function quickLoadRitualProfile(idx) {
   goRitualStep(3);
 }
 
-function enterProMode(tabId = 't-bazi', rememberPro = false) {
+function enterProMode(tabId = 't-easy', rememberPro = false) {
   document.body.classList.remove('ritual-active');
   if (rememberPro) localStorage.setItem(RITUAL_MODE_KEY, 'pro');
-  const tabOrder = ['t-bazi','t-ziwei','t-flow','t-compat','t-ai','t-easy','t-zeday'];
-  const idx = tabOrder.indexOf(tabId);
-  const tabs = document.querySelectorAll('.tab');
-  if (idx >= 0 && tabs[idx]) switchTab(tabId, tabs[idx]);
+  switchTab(tabId || 't-easy');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
