@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>玄機合參 · 命盤盲測 Backtest 實驗室（出生至 2026）</title>
+<meta name="description" content="正統子平八字 × 紫微斗數雙軌盲測工具：零劇透推算出生至 2026 人生轉折關鍵年份，即場拍板計分統計命中率。">
+<style>
+  :root {
+    --bg: #f6f1e6;
+    --bg-deep: #ede4d1;
+    --card: #fffdf8;
+    --card-soft: #faf5ea;
+    --ink: #1e293b;
+    --ink-soft: #525b68;
+    --muted: #7c7568;
+    --gold: #8c6222;
+    --gold-bright: #b48230;
+    --gold-bg: #f7eed9;
+    --jade: #1b6347;
+    --jade-bg: #eaf6f0;
+    --red: #a32a2a;
+    --red-bg: #fdf0ef;
+    --amber: #a8640b;
+    --amber-bg: #fef7e6;
+    --border: #dfd4be;
+    --border-strong: #c9b896;
+    --shadow: 0 6px 20px rgba(68, 48, 18, 0.07);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(180,130,48,0.08), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(27,99,71,0.06), transparent 45%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  .serif {
+    font-family: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
+  }
+
+  /* Sticky Top Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 253, 248, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .topbar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .seal {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--red);
+    color: #fffdf8;
+    font-size: 12px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    line-height: 1.05;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1.5px rgba(255,253,248,0.45);
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .nav-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .nav-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-pill.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fffdf8;
+  }
+  .nav-pill .badge-cnt {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.22);
+    font-size: 11px;
+  }
+  .nav-pill:not(.active) .badge-cnt {
+    background: var(--gold-bg);
+    color: var(--gold);
+  }
+
+  /* Main Container */
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 14px 64px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .card-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* Protocol Pill Strip */
+  .proto-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .proto-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gold-bg);
+    color: var(--gold);
+    border: 1px solid #e6d3ad;
+  }
+
+  /* Form Controls */
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .form-hint {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  input[type="text"], input[type="number"], input[type="time"], select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 11px 10px;
+    font-size: 15px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 11px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(140, 98, 34, 0.12);
+  }
+
+  .seg-row {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .seg-row > * { min-width: 0; }
+  .seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .seg-btn {
+    border: 1.5px solid var(--border-strong);
+    background: var(--card-soft);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 11px 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .seg-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fffdf8;
+    box-shadow: 0 3px 10px rgba(140,98,34,0.22);
+  }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .date-cell { min-width: 0; }
+  .date-cell label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    cursor: pointer;
+  }
+  .check-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--gold);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #8c6222, #b48230);
+    color: #fffdf8;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(140,98,34,0.28);
+    transition: transform 0.12s ease, opacity 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.985); }
+
+  .btn-secondary {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-jade {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 11px;
+    background: var(--jade);
+    color: #fffdf8;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-danger-outline {
+    padding: 9px 13px;
+    border: 1.5px solid #e2b8b8;
+    border-radius: 10px;
+    background: var(--red-bg);
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Lock Header Banner */
+  .lock-banner {
+    background: linear-gradient(135deg, #273242, #1e293b);
+    color: #fffdf8;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .lock-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lock-name {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 3px;
+  }
+  .lock-meta {
+    font-size: 12.5px;
+    color: #d6cbb5;
+  }
+  .lock-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(180,130,48,0.25);
+    border: 1px solid rgba(226,184,104,0.45);
+    color: #f8dfa6;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .lock-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .lock-actions button {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  /* Collapsible Chart Summary */
+  details.chart-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  details.chart-box summary {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--gold);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.chart-box summary::-webkit-details-marker { display: none; }
+  .pillars-mini {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .pillar-cell {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .pillar-cell .p-lbl { font-size: 11px; color: var(--muted); }
+  .pillar-cell .p-gz { font-size: 19px; font-weight: 800; color: var(--ink); margin: 2px 0; }
+  .pillar-cell .p-ss { font-size: 11px; color: var(--gold); font-weight: 700; }
+
+  /* Live Scorecard */
+  .score-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .score-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 8px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(68,48,18,0.04);
+  }
+  .score-box.highlight {
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, #fffdf8, #fbf4e4);
+  }
+  .score-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .score-val {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 2px 0;
+    line-height: 1.15;
+  }
+  .score-sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  /* Track Switcher */
+  .track-tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    background: var(--bg-deep);
+    padding: 5px;
+    border-radius: 13px;
+    margin-bottom: 14px;
+  }
+  .track-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 9px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.25;
+  }
+  .track-tab.active {
+    background: var(--card);
+    color: var(--gold);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  /* Turning Point Card */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .section-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .tp-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(68,48,18,0.05);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .tp-card.rated-hit { border-color: var(--jade); background: #f6fcf9; }
+  .tp-card.rated-half { border-color: #d49b27; background: #fffcf2; }
+  .tp-card.rated-miss { border-color: #d6a4a4; background: #fef9f9; opacity: 0.88; }
+
+  .tp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .tp-year-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .tp-year {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .tp-gz {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .tp-age {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .dir-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .dir-up { background: var(--jade-bg); color: var(--jade); border: 1px solid #b5decb; }
+  .dir-shock { background: var(--red-bg); color: var(--red); border: 1px solid #ecc0bc; }
+  .dir-pivot { background: var(--amber-bg); color: var(--amber); border: 1px solid #ebd09b; }
+
+  .domain-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .dom-chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  .tp-pred {
+    font-size: 14.5px;
+    color: var(--ink);
+    margin: 0 0 10px;
+    line-height: 1.6;
+  }
+
+  details.tp-why {
+    background: var(--card-soft);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  details.tp-why summary {
+    font-weight: 700;
+    color: var(--gold);
+    cursor: pointer;
+  }
+  details.tp-why ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+  details.tp-why li { margin-bottom: 3px; }
+
+  /* Rating Buttons */
+  .rate-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .rate-btn {
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: center;
+  }
+  .rate-btn.sel-hit { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .rate-btn.sel-half { background: #c58416; border-color: #c58416; color: #fff; }
+  .rate-btn.sel-miss { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .sub-rate {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .dom-check-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .mini-pill {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-pill.active-yes { background: var(--jade-bg); border-color: var(--jade); color: var(--jade); }
+  .mini-pill.active-no { background: var(--amber-bg); border-color: #c58416; color: var(--amber); }
+
+  .note-input {
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
+  }
+
+  /* Curve Container */
+  .curve-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .curve-wrap svg {
+    display: block;
+    width: 100%;
+    min-width: 480px;
+    height: auto;
+  }
+
+  /* Missed / X-Ray Panel */
+  .xray-box {
+    background: var(--card-soft);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 13px;
+    padding: 13px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .missed-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    margin-top: 8px;
+  }
+
+  /* Scoreboard Friend Rows */
+  .friend-row {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 13px;
+    margin-bottom: 10px;
+  }
+  .friend-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .friend-metrics {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .friend-metrics strong { color: var(--ink); }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1e293b;
+    color: #fffdf8;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    z-index: 999;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 420px) {
+    .tp-year { font-size: 20px; }
+    .score-val { font-size: 19px; }
+    .track-tab { font-size: 11.5px; padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="seal serif">盲測<br>驗盤</div>
+      <div>
+        <div class="brand-title serif">命盤 Backtest 實驗室</div>
+        <div class="brand-sub">出生至 2026 轉折年雙軌驗證 · 100% 離線不洩漏私隱</div>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <button class="nav-pill active" id="navTestBtn" onclick="switchView('test')">🔮 盲測</button>
+      <button class="nav-pill" id="navBoardBtn" onclick="switchView('board')">🏆 總戰績 <span class="badge-cnt" id="savedCountBadge">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== VIEW 1: TEST / INPUT + RESULT ===================== -->
+  <section id="viewTest">
+
+    <!-- STEP 1: INPUT CARD -->
+    <div class="card" id="inputCard">
+      <h1 class="card-title serif">🔮 新增朋友盲測（零劇透起盤）</h1>
+      <p class="card-desc">千祈唔好劇透佢發生過咩事！只輸入出生資料，系統即刻「買定離手」鎖死出生至 2026 年最關鍵轉折年份，再遞部手機俾朋友即場拍板打分。</p>
+
+      <div class="proto-strip">
+        <span class="proto-tag">🎯 軌道 B：八字沖刑＋紫微雙化忌深度推演</span>
+        <span class="proto-tag">🤖 軌道 A：主站現有分數演算法對照</span>
+        <span class="proto-tag">📐 精準同年 1.0｜±1年 0.5｜記漏報計 Recall</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inName">朋友代號 / 花名 <span class="form-hint">（留空自動填 Friend A/B/C...）</span></label>
+        <input type="text" id="inName" placeholder="例如：Friend A / 阿明 / Wing">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">性別 <span class="form-hint">（排十年大運順逆必須）</span></label>
+        <div class="seg-row seg-2">
+          <button type="button" class="seg-btn active" id="btnGenderM" onclick="setGender('M')">👨 男（乾造）</button>
+          <button type="button" class="seg-btn" id="btnGenderF" onclick="setGender('F')">👩 女（坤造）</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">曆法</label>
+        <div class="seg-row seg-2">
+          <button type="button" class="seg-btn active" id="btnCalSolar" onclick="setCal('solar')">西曆（公曆）</button>
+          <button type="button" class="seg-btn" id="btnCalLunar" onclick="setCal('lunar')">農曆（陰曆）</button>
+        </div>
+        <label class="check-row hidden" id="leapWrap">
+          <input type="checkbox" id="inLeap"> 農曆閏月出生（如無確定請唔好剔）
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">出生日期</label>
+        <div class="date-grid">
+          <div class="date-cell">
+            <label for="inYear">年份 (1940–2015)</label>
+            <input type="number" id="inYear" value="1992" min="1920" max="2022" inputmode="numeric">
+          </div>
+          <div class="date-cell">
+            <label for="inMonth">月</label>
+            <input type="number" id="inMonth" value="6" min="1" max="12" inputmode="numeric">
+          </div>
+          <div class="date-cell">
+            <label for="inDay">日</label>
+            <input type="number" id="inDay" value="15" min="1" max="31" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">出生時間</label>
+        <div class="seg-row seg-3" style="margin-bottom:10px;">
+          <button type="button" class="seg-btn active" id="btnTmExact" onclick="setTimeMode('exact')">精準時分</button>
+          <button type="button" class="seg-btn" id="btnTmShichen" onclick="setTimeMode('shichen')">只知時辰</button>
+          <button type="button" class="seg-btn" id="btnTmUnknown" onclick="setTimeMode('unknown')">唔知時間</button>
+        </div>
+
+        <div id="exactTimeWrap">
+          <div class="seg-row seg-2">
+            <div>
+              <label class="form-hint" for="inTime">出生時間 (24小時制)</label>
+              <input type="time" id="inTime" value="12:00">
+            </div>
+            <div>
+              <label class="form-hint" for="inCity">出生地（真太陽時）</label>
+              <select id="inCity">
+                <option value="114.17" selected>香港 (114.17°E)</option>
+                <option value="113.54">澳門 (113.54°E)</option>
+                <option value="113.26">廣州 / 深圳 (113.3°E)</option>
+                <option value="121.56">台北 (121.56°E)</option>
+                <option value="121.47">上海 (121.47°E)</option>
+                <option value="116.40">北京 (116.40°E)</option>
+                <option value="103.82">新加坡 / 馬來西亞</option>
+                <option value="-0.12">英國倫敦 (需留意時區)</option>
+                <option value="151.21">澳洲雪梨</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="inTrueSolar" checked> 啟用天文真太陽時校正（香港／大中華出生建議開啟）
+          </label>
+        </div>
+
+        <div id="shichenWrap" class="hidden">
+          <select id="inShichen">
+            <option value="0:30">早子時 (00:00 – 00:59)</option>
+            <option value="2:00">丑時 (01:00 – 02:59)</option>
+            <option value="4:00">寅時 (03:00 – 04:59)</option>
+            <option value="6:00">卯時 (05:00 – 06:59)</option>
+            <option value="8:00">辰時 (07:00 – 08:59)</option>
+            <option value="10:00">巳時 (09:00 – 10:59)</option>
+            <option value="12:00" selected>午時 (11:00 – 12:59)</option>
+            <option value="14:00">未時 (13:00 – 14:59)</option>
+            <option value="16:00">申時 (15:00 – 16:59)</option>
+            <option value="18:00">酉時 (17:00 – 18:59)</option>
+            <option value="20:00">戌時 (19:00 – 20:59)</option>
+            <option value="22:00">亥時 (21:00 – 22:59)</option>
+            <option value="23:30">晚子時 (23:00 – 23:59，計次日日柱)</option>
+          </select>
+        </div>
+
+        <div id="unknownTimeWrap" class="hidden" style="background:var(--amber-bg);border:1px solid #ebd09b;border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--amber);">
+          ⚠️ <strong>三柱盲測模式</strong>：Gathering 好多朋友唔記得幾點出世！系統會自動以「年・月・日」三柱八字＋十年大運推算關鍵年份，並略過需要精確時辰嘅紫微斗數，絕不夾硬亂估時柱。
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="runBacktest()">🔒 鎖死盲測結果（出生 → 2026）</button>
+    </div>
+
+    <!-- STEP 2: RESULT AREA -->
+    <div id="resultArea" class="hidden">
+
+      <!-- Locked Banner -->
+      <div class="lock-banner">
+        <div class="lock-top">
+          <div>
+            <div class="lock-name serif" id="resName">Friend A</div>
+            <div class="lock-meta" id="resMeta">1992-06-15 · 男 · 精準時分</div>
+            <div class="lock-stamp" id="resStamp">🔒 預測已於 00:00:00 鎖死 · 買定離手</div>
+          </div>
+        </div>
+        <div class="lock-actions">
+          <button type="button" class="btn-jade" onclick="saveCurrentResult()">💾 儲存此人戰績</button>
+          <button type="button" class="btn-secondary" onclick="startNewFriend()">➕ 測下一位朋友</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Chart Summary -->
+      <details class="chart-box" id="chartSummaryBox">
+        <summary>
+          <span>📜 底盤摘要（八字・格局喜用・紫微命宮）</span>
+          <span style="font-size:12px;color:var(--muted);">點擊展開 ▾</span>
+        </summary>
+        <div id="chartSummaryBody" style="margin-top:10px;"></div>
+      </details>
+
+      <!-- Life Curve SVG -->
+      <div class="card" style="padding:14px 14px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <div style="font-size:14px;font-weight:800;color:var(--ink);">📈 出生 → 2026 流年能量與轉折波形圖</div>
+          <div style="font-size:11px;color:var(--muted);">金點＝軌道 B 鎖定轉折年｜綠升紅跌</div>
+        </div>
+        <div class="curve-wrap" id="curveHost"></div>
+      </div>
+
+      <!-- Live Scorecard -->
+      <div class="score-strip">
+        <div class="score-box highlight">
+          <div class="score-lbl">🎯 軌道 B 精確率</div>
+          <div class="score-val" id="scTrackB">—</div>
+          <div class="score-sub" id="scTrackBSub">未評分</div>
+        </div>
+        <div class="score-box">
+          <div class="score-lbl">🤖 軌道 A 原版</div>
+          <div class="score-val" id="scTrackA">—</div>
+          <div class="score-sub" id="scTrackASub">未評分</div>
+        </div>
+        <div class="score-box">
+          <div class="score-lbl">🧭 大事覆蓋率</div>
+          <div class="score-val" id="scRecall">—</div>
+          <div class="score-sub" id="scRecallSub">含漏報計算</div>
+        </div>
+      </div>
+
+      <!-- Track Switcher -->
+      <div class="track-tabs">
+        <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 軌道 B<br>深度盲測</button>
+        <button type="button" class="track-tab" id="tabTrackA" onclick="switchTrack('A')">🤖 軌道 A<br>網站原版</button>
+        <button type="button" class="track-tab" id="tabMissed" onclick="switchTrack('M')">📅 逐年反查<br>＆漏報登記</button>
+      </div>
+
+      <!-- Track B Container -->
+      <div id="panelTrackB"></div>
+
+      <!-- Track A Container -->
+      <div id="panelTrackA" class="hidden"></div>
+
+      <!-- Missed / X-Ray Container -->
+      <div id="panelMissed" class="hidden">
+        <div class="card">
+          <h2 class="card-title serif">📅 漏報大事登記 ＆ 任意年份 X-Ray 反查</h2>
+          <p class="card-desc">問朋友：「你人生入面最深刻、但我哋上面冇估到嘅 1–3 個年份係邊年？」輸入年份即刻反查嗰年八字×紫微星象，同埋計入覆蓋率（Recall）！</p>
+
+          <div class="seg-row seg-2" style="margin-bottom:10px;">
+            <div>
+              <label class="form-hint" for="xrYear">年份</label>
+              <select id="xrYear"></select>
+            </div>
+            <div>
+              <label class="form-hint" for="xrDomain">真實事件類型</label>
+              <select id="xrDomain">
+                <option value="💼 事業轉軌 / 創業">💼 事業轉軌 / 創業</option>
+                <option value="💔 感情婚姻 / 分手">💔 感情婚姻 / 分手</option>
+                <option value="💰 破財投資 / 置業買樓">💰 破財投資 / 置業買樓</option>
+                <option value="🏠 原生家庭 / 長輩變動">🏠 原生家庭 / 長輩變動</option>
+                <option value="🩺 健康 / 意外手術">🩺 健康 / 意外手術</option>
+                <option value="✈️ 移民搬遷 / 升學大考">✈️ 移民搬遷 / 升學大考</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="text" id="xrNote" placeholder="簡單記低嗰年發生咩事（例如：結婚／裸辭／買樓／移民）">
+          </div>
+
+          <div class="seg-row seg-2">
+            <button type="button" class="btn-secondary" onclick="inspectYearXray()">🔍 反查該年星象</button>
+            <button type="button" class="btn-jade" onclick="addMissedEvent()">📝 登記為漏報大事</button>
+          </div>
+
+          <div id="xrayResultHost"></div>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:4px;">已登記嘅漏報大事（<span id="missedCnt">0</span> 件）</div>
+            <div id="missedListHost" style="font-size:12.5px;color:var(--muted);">暫未登記漏報年份。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom quick save -->
+      <div class="card" style="text-align:center;background:var(--card-soft);">
+        <div style="font-size:13px;color:var(--ink-soft);margin-bottom:10px;">同朋友對完分數？記得按掣存底入「總戰績」，方便返屋企一鍵複製俾系統做覆盤優化！</div>
+        <button type="button" class="btn-primary" onclick="saveCurrentResult(true)">💾 儲存戰績並查看總排行榜</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== VIEW 2: MULTI-FRIEND SCOREBOARD ===================== -->
+  <section id="viewBoard" class="hidden">
+    <div class="card">
+      <h1 class="card-title serif">🏆 Gathering 盲測總戰績（多樣本統計）</h1>
+      <p class="card-desc">自動彙總所有朋友嘅實測命中率、事件領域準確率同漏報率，排除撞彩，睇清套系統真正實力。</p>
+
+      <div class="score-strip" id="boardSummaryGrid">
+        <div class="score-box highlight">
+          <div class="score-lbl">🎯 軌道 B 總精確率</div>
+          <div class="score-val" id="bdTrackB">—</div>
+          <div class="score-sub" id="bdTrackBSub">0 條評分</div>
+        </div>
+        <div class="score-box">
+          <div class="score-lbl">🤖 軌道 A 總精確率</div>
+          <div class="score-val" id="bdTrackA">—</div>
+          <div class="score-sub" id="bdTrackASub">0 條評分</div>
+        </div>
+        <div class="score-box">
+          <div class="score-lbl">🧭 總覆蓋率 Recall</div>
+          <div class="score-val" id="bdRecall">—</div>
+          <div class="score-sub" id="bdRecallSub">0 件大事</div>
+        </div>
+      </div>
+
+      <div id="bdExtraStats" style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:13px;color:var(--ink-soft);margin-bottom:14px;">
+        尚未有已儲存嘅盲測紀錄。去「🔮 盲測」頁同第一位朋友試玩先！
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <button type="button" class="btn-primary" style="flex:2;min-width:190px;padding:12px 14px;font-size:14.5px;" onclick="copyBacktestReport()">📋 一鍵複製覆盤報告（貼返俾 AI 調校）</button>
+        <button type="button" class="btn-danger-outline" style="flex:1;min-width:110px;" onclick="clearAllSessions()">🗑️ 清空紀錄</button>
+      </div>
+
+      <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px;">已測試朋友清單</div>
+      <div id="boardFriendList"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toastEl">已複製！</div>
+
+<script>
+// ============================================================================
+// 1. ASTRONOMICAL SOLAR TERMS & CHINESE LUNAR CALENDAR ENGINE (1900-2100)
+//    100% Identical to BaZi_ZiWei_Master.html
+// ============================================================================
+const RAD = Math.PI / 180;
+const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const SHENGXIAO = ['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
+const GAN_WX = [0,0,1,1,2,2,3,3,4,4]; // 0木 1火 2土 3金 4水
+const ZHI_WX = [4,2,0,0,2,1,1,2,3,3,2,4];
+const WX_NAME = ['木','火','土','金','水'];
+const CANG_GAN = [
+  [[9,10]], [[5,6],[9,3],[7,1]], [[0,6],[2,3],[4,1]], [[1,10]],
+  [[4,6],[1,3],[9,1]], [[2,6],[6,3],[4,1]], [[3,7],[5,3]], [[5,6],[3,3],[1,1]],
+  [[6,6],[8,3],[4,1]], [[7,10]], [[4,6],[7,3],[3,1]], [[8,7],[0,3]]
+];
+
+function toJD(y, m, d, h = 0) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + h / 24 + B - 1524.5;
+}
+function jdToDate(jd) {
+  const z = Math.floor(jd + 0.5), f = jd + 0.5 - z;
+  const a = Math.floor((z - 1867216.25) / 36524.25);
+  const A = z + 1 + a - Math.floor(a / 4);
+  const B = A + 1524, C = Math.floor((B - 122.1) / 365.25), D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
+  const day = B - D - Math.floor(30.6001 * E);
+  const month = E < 14 ? E - 1 : E - 13;
+  const year = month > 2 ? C - 4716 : C - 4715;
+  const mins = Math.round(f * 1440);
+  return { year, month, day, hour: Math.floor(mins / 60), min: mins % 60 };
+}
+function sunLon(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  let L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+  if (L0 < 0) L0 += 360;
+  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+  const omega = (125.04 - 1934.136 * T) * RAD;
+  let lam = L0 + C - 0.00569 - 0.00478 * Math.sin(omega);
+  return ((lam % 360) + 360) % 360;
+}
+function findSolarTerm(year, deg) {
+  let approxDay = ((deg + 80) % 360) * 365.2422 / 360;
+  let jd = toJD(year, 1, 1) + approxDay - 1;
+  for (let i = 0; i < 8; i++) {
+    let diff = sunLon(jd) - deg;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    jd -= diff / 0.9856;
+  }
+  return jd;
+}
+function newMoonJD(k) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+  let JDE = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
+  const E = 1 - 0.002516 * T - 0.0000074 * T2;
+  const M = (2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3) * RAD;
+  const Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4) * RAD;
+  const F = (160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4) * RAD;
+  const Om = (124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3) * RAD;
+  JDE += -0.40720 * Math.sin(Mp) + 0.17241 * E * Math.sin(M) + 0.01608 * Math.sin(2 * Mp) + 0.01039 * Math.sin(2 * F)
+       + 0.00739 * E * Math.sin(Mp - M) - 0.00514 * E * Math.sin(Mp + M) + 0.00208 * E * E * Math.sin(2 * M)
+       - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M)
+       - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F) + 0.00038 * E * Math.sin(M - 2 * F)
+       - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om) - 0.00007 * Math.sin(Mp + 2 * M)
+       + 0.00004 * Math.sin(2 * Mp - 2 * F) + 0.00004 * Math.sin(3 * M) + 0.00003 * Math.sin(Mp + M - 2 * F)
+       + 0.00003 * Math.sin(2 * Mp + 2 * F) - 0.00003 * Math.sin(Mp + M + 2 * F) + 0.00003 * Math.sin(Mp - M + 2 * F)
+       - 0.00002 * Math.sin(Mp - M - 2 * F) - 0.00002 * Math.sin(3 * Mp + M) + 0.00002 * Math.sin(4 * Mp);
+  return JDE - 64 / 86400;
+}
+function jdToCSTDay(jd) { return Math.floor(jd + 0.5 + 8 / 24); }
+function solarToLunar(y, m, d) {
+  const targetDay = jdToCSTDay(toJD(y, m, d, 0) - 8 / 24);
+  function wsNewMoon(yr) {
+    const wsDay = jdToCSTDay(findSolarTerm(yr, 270));
+    let k = Math.floor((findSolarTerm(yr, 270) - 2451550.09766) / 29.530588861) + 1;
+    while (jdToCSTDay(newMoonJD(k)) > wsDay) k--;
+    return k;
+  }
+  let baseYr = y - 1, k0 = wsNewMoon(y - 1), k1 = wsNewMoon(y);
+  if (targetDay >= jdToCSTDay(newMoonJD(k1))) { baseYr = y; k0 = k1; k1 = wsNewMoon(y + 1); }
+  const moons = [];
+  for (let k = k0; k <= k1; k++) moons.push({ k, day: jdToCSTDay(newMoonJD(k)) });
+  const hasLeap = (k1 - k0 === 13);
+  let leapIdx = -1;
+  if (hasLeap) {
+    for (let i = 1; i < moons.length - 1; i++) {
+      const sA = Math.floor(sunLon(moons[i].day - 0.5 - 8 / 24) / 30);
+      const sB = Math.floor(sunLon(moons[i + 1].day - 0.5 - 8 / 24) / 30);
+      if (sA === sB) { leapIdx = i; break; }
+    }
+  }
+  let mIdx = 0;
+  for (let i = 0; i < moons.length - 1; i++) {
+    if (targetDay >= moons[i].day && targetDay < moons[i + 1].day) { mIdx = i; break; }
+  }
+  let mNum = 11, isLeap = false, lYear = baseYr;
+  for (let i = 1; i <= mIdx; i++) {
+    if (i === leapIdx) { isLeap = true; }
+    else { isLeap = false; mNum++; if (mNum > 12) { mNum = 1; lYear++; } }
+  }
+  return { lYear, lMonth: mNum, lDay: targetDay - moons[mIdx].day + 1, isLeap };
+}
+function lunarToSolar(ly, lm, ld, isLeap = false) {
+  let jd = toJD(ly, 1, 15);
+  for (let i = 0; i < 420; i++) {
+    const dt = jdToDate(jd + i);
+    const l = solarToLunar(dt.year, dt.month, dt.day);
+    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld && l.isLeap === isLeap) {
+      return { year: dt.year, month: dt.month, day: dt.day };
+    }
+  }
+  for (let i = 0; i < 420; i++) {
+    const dt = jdToDate(jd + i);
+    const l = solarToLunar(dt.year, dt.month, dt.day);
+    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld) {
+      return { year: dt.year, month: dt.month, day: dt.day };
+    }
+  }
+  return { year: ly, month: lm, day: ld };
+}
+function getTrueSolarOffsetMin(y, m, d, lon) {
+  const doy = Math.round(toJD(y, m, d) - toJD(y, 1, 1)) + 1;
+  const B = 2 * Math.PI * (doy - 81) / 365.0;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  return (lon - 120.0) * 4.0 + eot;
+}
+
+// ============================================================================
+// 2. CORE BAZI + ZI WEI ENGINE (Synchronized with BaZi_ZiWei_Master.html)
+// ============================================================================
+function getShiShen(dayGan, otherGan) {
+  const dw = GAN_WX[dayGan], ow = GAN_WX[otherGan];
+  const samePol = (dayGan % 2) === (otherGan % 2);
+  if (dw === ow) return samePol ? '比肩' : '劫財';
+  if ((dw + 1) % 5 === ow) return samePol ? '食神' : '傷官';
+  if ((dw + 2) % 5 === ow) return samePol ? '偏財' : '正財';
+  if ((ow + 2) % 5 === dw) return samePol ? '七殺' : '正官';
+  return samePol ? '偏印' : '正印';
+}
+function getNaYin(g, z) {
+  const ny = ['海中金','爐中火','大林木','路旁土','劍鋒金','山頭火','澗下水','城頭土','白蠟金','楊柳木','泉中水','屋上土','霹靂火','松柏木','長流水','砂中金','山下火','平地木','壁上土','金箔金','覆燈火','天河水','大驛土','釵釧金','桑柘木','大溪水','沙中土','天上火','石榴木','大海水'];
+  for (let i = 0; i < 60; i++) if (i % 10 === g && i % 12 === z) return ny[Math.floor(i / 2)];
+  return '';
+}
+function getNaYinJu(g, z) {
+  const ny = getNaYin(g, z);
+  const last = ny[ny.length - 1];
+  return last === '水' ? 2 : last === '木' ? 3 : last === '金' ? 4 : last === '土' ? 5 : 6;
+}
+
+function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
+  let effMin = hr * 60 + mn;
+  let offsetMin = 0;
+  let dayShift = 0;
+  if (useTrueSolar && hasTime) {
+    offsetMin = getTrueSolarOffsetMin(y, m, d, lon);
+    effMin += offsetMin;
+    if (effMin < 0) { effMin += 1440; dayShift = -1; }
+    else if (effMin >= 1440) { effMin -= 1440; dayShift = 1; }
+  }
+  const effH = Math.floor(effMin / 60), effM = Math.round(effMin % 60);
+  const baseJD = toJD(y, m, d, 0) + dayShift;
+  const effDate = jdToDate(baseJD);
+  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - 8 / 24;
+
+  const lichunJD = findSolarTerm(y, 315);
+  const baziYear = birthJD_UTC < lichunJD ? y - 1 : y;
+  const yg = ((baziYear - 4) % 10 + 10) % 10;
+  const yz = ((baziYear - 4) % 12 + 12) % 12;
+
+  const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285];
+  const jieList = [];
+  for (let yr = baziYear; yr <= baziYear + 1; yr++) {
+    for (let i = 0; i < 12; i++) {
+      const deg = jieDegs[i];
+      const termYr = (deg === 285) ? yr + 1 : yr;
+      const jd = findSolarTerm(termYr, deg);
+      jieList.push({ jd, mIdx: i, zhi: (i + 2) % 12, yr });
+    }
+  }
+  jieList.sort((a, b) => a.jd - b.jd);
+  let curJieIdx = 0;
+  for (let i = 0; i < jieList.length; i++) {
+    if (birthJD_UTC >= jieList[i].jd) curJieIdx = i;
+  }
+  const mz = jieList[curJieIdx].zhi;
+  const mOffset = (mz - 2 + 12) % 12;
+  const mg = ((yg % 5) * 2 + 2 + mOffset) % 10;
+
+  let dayJD_for_pillar = baseJD;
+  if (hasTime && effH >= 23) dayJD_for_pillar += 1;
+  const refJD = toJD(2000, 1, 1, 0);
+  const dayIdx = (54 + Math.round(dayJD_for_pillar - refJD) % 60 + 60) % 60;
+  const dg = dayIdx % 10, dz = dayIdx % 12;
+
+  const hz = Math.floor(((effH + 1) % 24) / 2);
+  const hg = ((dg % 5) * 2 + hz) % 10;
+
+  const isYangYear = (yg % 2 === 0);
+  const forward = (isYangYear && gender === 'M') || (!isYangYear && gender === 'F');
+  let diffDays = 0;
+  if (forward) {
+    const nextJie = jieList[curJieIdx + 1];
+    diffDays = nextJie ? (nextJie.jd - birthJD_UTC) : 15;
+  } else {
+    diffDays = birthJD_UTC - jieList[curJieIdx].jd;
+  }
+  const startAgeExact = Math.max(1, Math.round(diffDays / 3));
+  const startYear = y + startAgeExact;
+  const dayun = [];
+  for (let k = 1; k <= 8; k++) {
+    const g = forward ? (mg + k) % 10 : ((mg - k) % 10 + 10) % 10;
+    const z = forward ? (mz + k) % 12 : ((mz - k) % 12 + 12) % 12;
+    dayun.push({ g, z, gz: GAN[g] + ZHI[z], age: startAgeExact + (k - 1) * 10, year: startYear + (k - 1) * 10 });
+  }
+
+  const wxScore = [0, 0, 0, 0, 0];
+  wxScore[GAN_WX[yg]] += 10;
+  wxScore[GAN_WX[mg]] += 12;
+  wxScore[GAN_WX[dg]] += 10;
+  if (hasTime) wxScore[GAN_WX[hg]] += 12;
+
+  const brW = hasTime
+    ? [[yz, 14], [mz, 40], [dz, 20], [hz, 16]]
+    : [[yz, 16], [mz, 46], [dz, 24]];
+  for (const [z, w] of brW) {
+    for (const [cg, ratio] of CANG_GAN[z]) wxScore[GAN_WX[cg]] += w * (ratio / 10);
+  }
+  const dWx = GAN_WX[dg];
+  const yinWx = (dWx + 4) % 5;
+  const shiWx = (dWx + 1) % 5;
+  const caiWx = (dWx + 2) % 5;
+  const guanWx = (dWx + 3) % 5;
+  const selfPower = wxScore[dWx] + wxScore[yinWx];
+  const totalPower = wxScore.reduce((a, b) => a + b, 0);
+  const selfPct = selfPower / totalPower * 100;
+
+  const mainMonthGan = CANG_GAN[mz][0][0];
+  let pattern = getShiShen(dg, mainMonthGan) + '格';
+  const mSS = getShiShen(dg, mg), ySS = getShiShen(dg, yg), hSS = hasTime ? getShiShen(dg, hg) : '未知';
+  const allSS = hasTime ? [ySS, mSS, hSS] : [ySS, mSS];
+  if (pattern === '傷官格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '傷官配印格';
+  else if (pattern === '七殺格' && (allSS.includes('食神') || allSS.includes('傷官'))) pattern = '食傷制殺格';
+  else if (pattern === '七殺格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '殺印相生格';
+  else if (pattern === '比肩格') pattern = '建祿格';
+  else if (pattern === '劫財格') pattern = '陽刃 / 月刃格';
+
+  let strength = '中和';
+  let baseFav = [], baseAvoid = [];
+  if (selfPct >= 52) {
+    strength = selfPct >= 66 ? '身極旺' : '身偏旺';
+    baseFav = [shiWx, caiWx, guanWx];
+    baseAvoid = [dWx, yinWx];
+  } else if (selfPct <= 44) {
+    strength = selfPct <= 30 ? '身極弱' : '身偏弱';
+    baseFav = [yinWx, dWx];
+    baseAvoid = [guanWx, caiWx, shiWx];
+  } else {
+    strength = '中和偏' + (selfPct >= 48 ? '旺' : '弱');
+    baseFav = selfPct >= 48 ? [caiWx, guanWx, shiWx] : [yinWx, dWx];
+    baseAvoid = selfPct >= 48 ? [dWx, yinWx] : [guanWx, caiWx];
+  }
+
+  const isWinter = [11, 0, 1].includes(mz);
+  const isSummer = [5, 6, 7].includes(mz);
+  const firePct = wxScore[1] / totalPower * 100;
+  const waterPct = wxScore[4] / totalPower * 100;
+  const yinPct = wxScore[yinWx] / totalPower * 100;
+
+  let primaryWx = baseFav[0];
+  let favSet = [];
+  let avoidSet = [];
+  let tiaoHouOverride = false;
+
+  if (isWinter && firePct < 28) {
+    tiaoHouOverride = true;
+    primaryWx = 1;
+    favSet.push(1);
+    const hasYinBridge = (dWx === 3 && (yinPct >= 20 || pattern.includes('印')));
+    if (hasYinBridge) {
+      if (selfPct < 52) favSet.push(dWx, 0); else favSet.push(0);
+      avoidSet.push(4);
+      if (wxScore[2] / totalPower * 100 >= 32) avoidSet.push(2);
+    } else if (dWx === 0) {
+      if (selfPct <= 48) favSet.push(0); else favSet.push(2, 3);
+      avoidSet.push(4);
+    } else if (dWx === 2) {
+      if (selfPct <= 48) favSet.push(2); else favSet.push(0);
+      avoidSet.push(4, 3);
+    } else if (dWx === 4) {
+      favSet.push(selfPct >= 48 ? 2 : 0);
+      avoidSet.push(4, 3);
+    } else {
+      favSet.push(0);
+      avoidSet.push(4, 3);
+    }
+  } else if (isSummer && waterPct < 28) {
+    tiaoHouOverride = true;
+    primaryWx = 4;
+    favSet.push(4);
+    if (dWx === 3) { favSet.push(3); avoidSet.push(1, 0); }
+    else if (dWx === 0) { favSet.push(3); avoidSet.push(1, 2); }
+    else if (dWx === 2) { favSet.push(3); avoidSet.push(1); }
+    else if (dWx === 1) { favSet.push(3, 2); avoidSet.push(1, 0); }
+    else { favSet.push(3); avoidSet.push(1, 2); }
+  }
+
+  if (!tiaoHouOverride) {
+    if (pattern === '傷官配印格') {
+      primaryWx = yinWx; favSet = [yinWx, dWx]; avoidSet = [caiWx, guanWx];
+    } else if (pattern === '殺印相生格' || (pattern.includes('印') && yinPct >= 25 && selfPct < 58)) {
+      primaryWx = selfPct >= 48 ? guanWx : yinWx;
+      favSet = selfPct >= 48 ? [guanWx, yinWx] : [yinWx, guanWx, dWx];
+      avoidSet = [caiWx];
+    } else if (pattern === '食傷制殺格') {
+      primaryWx = shiWx; favSet = [shiWx, dWx]; avoidSet = [yinWx];
+    } else {
+      primaryWx = baseFav[0];
+      favSet = [...baseFav.slice(0, 2)];
+      avoidSet = [...baseAvoid.slice(0, 2)];
+    }
+  }
+
+  const favWx = [...new Set(favSet)].slice(0, 3);
+  const avoidWx = [...new Set(avoidSet.filter(w => !favWx.includes(w)))].slice(0, 2);
+  const lunar = solarToLunar(effDate.year, effDate.month, effDate.day);
+
+  return {
+    solar: { y, m, d, hr, mn },
+    eff: { y: effDate.year, m: effDate.month, d: effDate.day, hr: effH, mn: effM, offsetMin },
+    lunar, gender, baziYear, hasTime,
+    pillars: [
+      { name: '年柱', g: yg, z: yz, gz: GAN[yg] + ZHI[yz], ss: ySS },
+      { name: '月柱', g: mg, z: mz, gz: GAN[mg] + ZHI[mz], ss: mSS },
+      { name: '日柱', g: dg, z: dz, gz: GAN[dg] + ZHI[dz], ss: '日主' },
+      { name: '時柱', g: hasTime ? hg : -1, z: hasTime ? hz : -1, gz: hasTime ? (GAN[hg] + ZHI[hz]) : '未知', ss: hSS }
+    ],
+    yg, yz, mg, mz, dg, dz, hg, hz,
+    wxScore, selfPct, strength, primaryWx, favWx, avoidWx, tiaoHouOverride, pattern,
+    dayun, forward, startAgeExact, startYear
+  };
+}
+
+function detectBranchRelations(baseZhis, addZhis) {
+  const all = [...baseZhis, ...addZhis];
+  const rels = [];
+  const CHONG = [[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
+  const CHUAN = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+  const LIUHE = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
+  const SANHE = [[[8,0,4],'申子辰水局',4],[[11,3,7],'亥卯未木局',0],[[2,6,10],'寅午戌火局',1],[[5,9,1],'巳酉丑金局',3]];
+  const SANHUI = [[[11,0,1],'亥子丑水會',4],[[2,3,4],'寅卯辰木會',0],[[5,6,7],'巳午未火會',1],[[8,9,10],'申酉戌金會',3]];
+  const has = z => all.includes(z);
+  const inAdd = z => addZhis.includes(z);
+
+  if (has(2) && has(5) && has(8) && (inAdd(2)||inAdd(5)||inAdd(8))) rels.push({ t:'bad', kind:'sanxing', txt:'寅巳申三刑（無恩之刑：防反目、勞損、突發變故）' });
+  if (has(1) && has(7) && has(10) && (inAdd(1)||inAdd(7)||inAdd(10))) rels.push({ t:'bad', kind:'sanxing', txt:'丑未戌三刑（恃勢之刑：防固執內耗、健康或財庫動盪）' });
+  for (const [a,b] of CHONG) {
+    if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
+      rels.push({ t:'bad', kind:'chong', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}相沖（動盪變革、衝擊破財或情緒起伏）` });
+    }
+  }
+  if (inAdd(baseZhis[2])) rels.push({ t:'warn', kind:'fuyin', txt:`日支${ZHI[baseZhis[2]]}伏吟（心神反覆、重大猶豫或自我內耗）` });
+  for (const [a,b] of CHUAN) {
+    if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
+      rels.push({ t:'warn', kind:'chuan', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}相穿（暗損、小人是非、內心介意）` });
+    }
+  }
+  if (((baseZhis.includes(7)&&inAdd(10))||(baseZhis.includes(10)&&inAdd(7))) && !has(1)) rels.push({ t:'bad', kind:'xing', txt:'未戌相刑（燥土刑傷、人際硬碰）' });
+  if ((baseZhis.includes(0)&&inAdd(3))||(baseZhis.includes(3)&&inAdd(0))) rels.push({ t:'warn', kind:'xing', txt:'子卯相刑（無禮之刑、桃花口舌與心煩）' });
+  if (((baseZhis.includes(2)&&inAdd(5))||(baseZhis.includes(5)&&inAdd(2))) && !has(8)) rels.push({ t:'warn', kind:'xing', txt:'寅巳相刑（折騰奔波、計劃多阻滯）' });
+  for (const [arr, nm, wx] of SANHE) if (arr.every(has) && arr.some(inAdd)) rels.push({ t:'good', kind:'sanhe', wx, txt:`成${nm}（三合匯聚能量大增）` });
+  for (const [arr, nm, wx] of SANHUI) if (arr.every(has) && arr.some(inAdd)) rels.push({ t:'good', kind:'sanhui', wx, txt:`成${nm}（三會方局氣勢極強）` });
+  for (const [a,b] of LIUHE) {
+    if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
+      rels.push({ t:'good', kind:'liuhe', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}六合（貴人／合作／感情合動）` });
+    }
+  }
+  return rels;
+}
+
+// Zi Wei Dou Shu Engine (exact match)
+const ZW_PAL = ['命宮','兄弟','夫妻','子女','財帛','疾厄','遷移','交友','官祿','田宅','福德','父母'];
+const SIHUA = {
+  '甲':['廉貞','破軍','武曲','太陽'], '乙':['天機','天梁','紫微','太陰'],
+  '丙':['天同','天機','文昌','廉貞'], '丁':['太陰','天同','天機','巨門'],
+  '戊':['貪狼','太陰','右弼','天機'], '己':['武曲','貪狼','天梁','文曲'],
+  '庚':['太陽','武曲','太陰','天同'], '辛':['巨門','太陽','文曲','文昌'],
+  '壬':['天梁','紫微','左輔','武曲'], '癸':['破軍','巨門','太陰','貪狼']
+};
+const LU_CUN = [2,3,5,6,5,6,8,9,11,0];
+const KUI_YUE = [[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[1,7],[6,2],[3,5],[3,5]];
+
+function calcZiWei(bz, flowYear) {
+  const yg = bz.yg, yz = bz.yz, lm = bz.lunar.lMonth, ld = bz.lunar.lDay, hr = bz.hz;
+  const ming = ((2 + lm - 1 - hr) % 12 + 12) % 12;
+  const shen = (2 + lm - 1 + hr) % 12;
+  const palGan = [];
+  for (let z = 0; z < 12; z++) palGan[z] = ((yg % 5) * 2 + 2 + (z - 2 + 12) % 12) % 10;
+  const ju = getNaYinJu(palGan[ming], ming);
+  const juNames = { 2:'水二局', 3:'木三局', 4:'金四局', 5:'土五局', 6:'火六局' };
+
+  const x = (ju - (ld % ju)) % ju;
+  const q = (ld + x) / ju;
+  const zw = ((2 + q - 1 + (x % 2 === 0 ? x : -x)) % 12 + 12) % 12;
+  const tf = (4 - zw + 12) % 12;
+
+  const palaces = Array.from({ length: 12 }, (_, z) => ({
+    z, gan: palGan[z], gz: GAN[palGan[z]] + ZHI[z],
+    name: ZW_PAL[(ming - z + 12) % 12],
+    isShen: z === shen,
+    main: [], ji: [], sha: [], misc: [], sihua: []
+  }));
+  const addM = (z, s) => palaces[((z % 12) + 12) % 12].main.push(s);
+  const addJ = (z, s) => palaces[((z % 12) + 12) % 12].ji.push(s);
+  const addS = (z, s) => palaces[((z % 12) + 12) % 12].sha.push(s);
+  const addX = (z, s) => palaces[((z % 12) + 12) % 12].misc.push(s);
+
+  for (const [o, s] of [[0,'紫微'],[-1,'天機'],[-3,'太陽'],[-4,'武曲'],[-5,'天同'],[-8,'廉貞']]) addM(zw + o, s);
+  for (const [o, s] of [[0,'天府'],[1,'太陰'],[2,'貪狼'],[3,'巨門'],[4,'天相'],[5,'天梁'],[6,'七殺'],[10,'破軍']]) addM(tf + o, s);
+
+  addJ(4 + lm - 1, '左輔'); addJ(10 - (lm - 1), '右弼');
+  addJ(10 - hr, '文昌'); addJ(4 + hr, '文曲');
+  addJ(KUI_YUE[yg][0], '天魁'); addJ(KUI_YUE[yg][1], '天鉞');
+
+  const lc = LU_CUN[yg];
+  addJ(lc, '祿存'); addS(lc + 1, '擎羊'); addS(lc - 1, '陀羅');
+
+  let huoStart = 2, lingStart = 10;
+  if ([2,6,10].includes(yz)) { huoStart = 1; lingStart = 3; }
+  else if ([5,9,1].includes(yz)) { huoStart = 3; lingStart = 10; }
+  else if ([11,3,7].includes(yz)) { huoStart = 9; lingStart = 10; }
+  addS(huoStart + hr, '火星'); addS(lingStart + hr, '鈴星');
+  addS(11 - hr, '地空'); addS(11 + hr, '地劫');
+
+  const maMap = { 2:8,6:8,10:8, 8:2,0:2,4:2, 5:11,9:11,1:11, 11:5,3:5,7:5 };
+  addX(maMap[yz], '天馬');
+  const hl = (3 - yz + 12) % 12;
+  addX(hl, '紅鸞'); addX((hl + 6) % 12, '天喜');
+
+  const forward = bz.forward;
+  const daxian = [];
+  for (let i = 0; i < 12; i++) {
+    const z = forward ? (ming + i) % 12 : ((ming - i) % 12 + 12) % 12;
+    const a1 = ju + i * 10, a2 = a1 + 9;
+    palaces[z].dxRange = `${a1}-${a2}`;
+    daxian.push({ z, a1, a2, gan: palGan[z], gz: palaces[z].gz, pal: palaces[z].name });
+  }
+
+  const vAge = flowYear - bz.baziYear + 1;
+  const curDX = daxian.find(d => vAge >= d.a1 && vAge <= d.a2) || daxian[0];
+  const fyGan = ((flowYear - 4) % 10 + 10) % 10;
+  const fyZhi = ((flowYear - 4) % 12 + 12) % 12;
+
+  const layers = [
+    { prefix: '生', g: GAN[yg] },
+    { prefix: '限', g: GAN[curDX.gan] },
+    { prefix: '流', g: GAN[fyGan] }
+  ];
+  const shTypes = ['祿','權','科','忌'];
+  for (const lay of layers) {
+    const list = SIHUA[lay.g];
+    list.forEach((star, idx) => {
+      for (const p of palaces) {
+        if (p.main.includes(star) || p.ji.includes(star)) {
+          p.sihua.push({ star, label: lay.prefix + shTypes[idx], type: shTypes[idx], layer: lay.prefix });
+        }
+      }
+    });
+  }
+
+  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, vAge, fyGan, fyZhi };
+}
+
+// ============================================================================
+// 3. TRACK A: VERBATIM EXISTING WEBSITE SCORE ALGORITHM (evalYearState)
+// ============================================================================
+function evalYearStateTrackA(bz, year) {
+  const fyG = ((year - 4) % 10 + 10) % 10;
+  const fyZ = ((year - 4) % 12 + 12) % 12;
+  const gz = GAN[fyG] + ZHI[fyZ];
+  const gFav = bz.favWx.includes(GAN_WX[fyG]), zFav = bz.favWx.includes(ZHI_WX[fyZ]);
+  const gAvd = bz.avoidWx.includes(GAN_WX[fyG]), zAvd = bz.avoidWx.includes(ZHI_WX[fyZ]);
+  const baseZhis = bz.hasTime ? [bz.yz, bz.mz, bz.dz, bz.hz] : [bz.yz, bz.mz, bz.dz];
+  const rels = detectBranchRelations(baseZhis, [fyZ]);
+  const badRels = rels.filter(r => r.t === 'bad' || r.t === 'warn');
+  const goodRels = rels.filter(r => r.t === 'good');
+  let pts = 60 + (gFav ? 12 : gAvd ? -10 : 0) + (zFav ? 16 : zAvd ? -12 : 0) - badRels.length * 10 + goodRels.length * 6;
+  pts = Math.max(20, Math.min(95, pts));
+  const curDY = bz.dayun.find(d => year >= d.year && year < d.year + 10) || bz.dayun[0];
+  const dyFav = bz.favWx.includes(GAN_WX[curDY.g]) || bz.favWx.includes(ZHI_WX[curDY.z]);
+  const dyAvd = bz.avoidWx.includes(GAN_WX[curDY.g]) && bz.avoidWx.includes(ZHI_WX[curDY.z]);
+  const dyStatus = dyAvd ? '偏逆水' : dyFav ? '偏順水' : '平穩過渡';
+  return { year, fyG, fyZ, gz, pts, curDY, dyStatus, dyFav, dyAvd, badRels, goodRels, gFav, zFav, gAvd, zAvd };
+}
+
+// ============================================================================
+// 4. TRACK B: DEEP CLASSICAL BAZI × ZI WEI TURNING-POINT DETECTOR
+// ============================================================================
+function isStemClash(g1, g2) {
+  // 甲庚(0,6), 乙辛(1,7), 丙壬(2,8), 丁癸(3,9) strict 天干相沖 + directional 剋
+  const pair = [Math.min(g1, g2), Math.max(g1, g2)].join(',');
+  if (['0,6','1,7','2,8','3,9'].includes(pair)) return true;
+  const w1 = GAN_WX[g1], w2 = GAN_WX[g2];
+  return ((w1 + 2) % 5 === w2 || (w2 + 2) % 5 === w1) && (g1 % 2 === g2 % 2);
+}
+function isStemCombine(g1, g2) {
+  return Math.abs(g1 - g2) === 5; // 甲己, 乙庚, 丙辛, 丁壬, 戊癸
+}
+function isZhiClash(z1, z2) { return Math.abs(z1 - z2) === 6; }
+function isZhiCombine(z1, z2) {
+  const LIUHE = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
+  return LIUHE.some(([a,b]) => (a===z1 && b===z2) || (a===z2 && b===z1));
+}
+
+function getStageInfo(age) {
+  if (age < 13) return { key: 'child', label: '童年期' };
+  if (age < 18) return { key: 'teen', label: '求學期' };
+  if (age < 24) return { key: 'youth', label: '初入社會期' };
+  return { key: 'adult', label: '成年期' };
+}
+
+function analyzeYearDeep(bz, year) {
+  const trackA = evalYearStateTrackA(bz, year);
+  const { fyG, fyZ, gz, curDY } = trackA;
+  const age = year - bz.solar.y;
+  const vAge = year - bz.baziYear + 1;
+  const stage = getStageInfo(age);
+  const fySS = getShiShen(bz.dg, fyG);
+  const baseZhis = bz.hasTime ? [bz.yz, bz.mz, bz.dz, bz.hz] : [bz.yz, bz.mz, bz.dz];
+  const allNatalAndDyZhis = [...baseZhis, curDY.z];
+
+  let intensity = 0; // total turning-point magnitude
+  let polarity = 0;  // >0 upward breakthrough, <0 shock/pressure, near 0 neutral big pivot
+  const reasons = [];
+  const domWeights = {
+    career: 0, wealth: 0, love: 0, family: 0, health: 0, move: 0, study: 0
+  };
+  const addDom = (k, w) => { domWeights[k] = (domWeights[k] || 0) + w; };
+
+  // --- BAZI SIGNAL 1: 天剋地沖 (Strongest Classical Shock / Watershed) ---
+  if (isStemClash(fyG, bz.dg) && isZhiClash(fyZ, bz.dz)) {
+    intensity += 44; polarity -= 28;
+    reasons.push(`八字【天剋地沖日柱（${GAN[bz.dg]}${ZHI[bz.dz]}）】：人生核心極強震盪，主感情／居住／自身方向大洗牌`);
+    if (age < 18) { addDom('family', 35); addDom('move', 25); addDom('health', 18); }
+    else { addDom('love', 38); addDom('move', 24); addDom('health', 18); addDom('career', 16); }
+  } else if (isZhiClash(fyZ, bz.dz)) {
+    intensity += 24; polarity -= 14;
+    reasons.push(`流年地支【${ZHI[fyZ]}沖日支${ZHI[bz.dz]}（夫妻宮／本位動盪）】`);
+    if (age < 18) { addDom('family', 22); addDom('move', 16); }
+    else { addDom('love', 28); addDom('move', 16); }
+  }
+
+  if (isStemClash(fyG, bz.mg) && isZhiClash(fyZ, bz.mz)) {
+    intensity += 40; polarity -= 24;
+    reasons.push(`八字【天剋地沖月柱（${GAN[bz.mg]}${ZHI[bz.mz]}）】：提綱受沖，主職場環境劇變或原生家庭／父母大事`);
+    if (age < 18) { addDom('family', 40); addDom('study', 22); addDom('move', 20); }
+    else { addDom('career', 40); addDom('family', 26); addDom('move', 16); }
+  } else if (isZhiClash(fyZ, bz.mz)) {
+    intensity += 21; polarity -= 11;
+    reasons.push(`流年地支【${ZHI[fyZ]}沖月支${ZHI[bz.mz]}（事業提綱／父母宮受動）】`);
+    if (age < 18) { addDom('family', 24); addDom('study', 16); }
+    else { addDom('career', 26); addDom('family', 16); }
+  }
+
+  if (isStemClash(fyG, bz.yg) && isZhiClash(fyZ, bz.yz)) {
+    intensity += 28; polarity -= 16;
+    reasons.push(`八字【天剋地沖年柱（${GAN[bz.yg]}${ZHI[bz.yz]}）】：沖太歲祖業宮，主遠行變動、長輩健康或大環境轉折`);
+    addDom('family', 24); addDom('move', 22);
+    if (age >= 18) addDom('career', 14);
+  } else if (isZhiClash(fyZ, bz.yz)) {
+    intensity += 14; polarity -= 8;
+    reasons.push(`流年【正沖年支（犯太歲）】：該年奔波變動感明顯`);
+    addDom('move', 15); addDom('family', 10);
+  }
+
+  if (bz.hasTime && isStemClash(fyG, bz.hg) && isZhiClash(fyZ, bz.hz)) {
+    intensity += 24; polarity -= 14;
+    reasons.push(`八字【天剋地沖時柱（${GAN[bz.hg]}${ZHI[bz.hz]}）】：投資落腳點／子女／下屬變動`);
+    if (age >= 18) { addDom('wealth', 22); addDom('career', 16); } else { addDom('study', 16); }
+  }
+
+  // --- BAZI SIGNAL 2: 歲運並臨 / 反吟大運 / 交脫大運換檔 ---
+  if (fyG === curDY.g && fyZ === curDY.z && age >= bz.startAgeExact) {
+    intensity += 34; polarity += (trackA.gFav && trackA.zFav) ? 16 : -22;
+    reasons.push(`八字【歲運並臨（流年與大運同為 ${gz}）】：古籍重論之大關口，吉凶倍增、非升即震`);
+    if (age < 18) { addDom('family', 24); addDom('study', 20); }
+    else { addDom('career', 24); addDom('wealth', 20); addDom('health', 14); }
+  } else if (isZhiClash(fyZ, curDY.z) && age >= bz.startAgeExact) {
+    intensity += 22; polarity -= 14;
+    reasons.push(`八字【流年沖大運（${ZHI[fyZ]}沖${ZHI[curDY.z]}，反吟大運）】：該十年內最劇烈嘅動盪分水嶺`);
+    if (age < 18) { addDom('family', 18); addDom('move', 16); }
+    else { addDom('career', 22); addDom('move', 18); addDom('wealth', 14); }
+  }
+
+  // DaYun Transition Year (交脫大運)
+  const dySwitch = bz.dayun.find(d => d.year === year && d.age >= 6);
+  if (dySwitch) {
+    const idx = bz.dayun.indexOf(dySwitch);
+    const prevDY = idx > 0 ? bz.dayun[idx - 1] : null;
+    const newGood = (bz.favWx.includes(GAN_WX[dySwitch.g]) ? 1 : 0) + (bz.favWx.includes(ZHI_WX[dySwitch.z]) ? 1 : 0)
+                  - (bz.avoidWx.includes(GAN_WX[dySwitch.g]) ? 1 : 0) - (bz.avoidWx.includes(ZHI_WX[dySwitch.z]) ? 1 : 0);
+    const oldGood = prevDY ? ((bz.favWx.includes(GAN_WX[prevDY.g]) ? 1 : 0) + (bz.favWx.includes(ZHI_WX[prevDY.z]) ? 1 : 0)
+                  - (bz.avoidWx.includes(GAN_WX[prevDY.g]) ? 1 : 0) - (bz.avoidWx.includes(ZHI_WX[prevDY.z]) ? 1 : 0)) : 0;
+    const regimeShift = newGood - oldGood;
+    if (Math.abs(regimeShift) >= 2) {
+      intensity += 26;
+      polarity += regimeShift > 0 ? 22 : -18;
+      reasons.push(`八字【大運換檔（轉入 ${dySwitch.gz} 運）】：十年氣運由${regimeShift > 0 ? '逆轉順，人生大翻身／換跑道' : '順轉壓，進入重整磨練新階段'}`);
+      if (age < 18) { addDom('study', 20); addDom('family', 20); }
+      else { addDom('career', 26); addDom('move', 16); addDom('wealth', 14); }
+    } else {
+      intensity += 13;
+      reasons.push(`八字【交脫大運首年（入 ${dySwitch.gz} 運）】：十年節奏切換點`);
+      if (age >= 18) addDom('career', 14); else addDom('study', 14);
+    }
+  }
+
+  // --- BAZI SIGNAL 3: 三刑 & 伏吟 ---
+  const relsWithDy = detectBranchRelations(allNatalAndDyZhis, [fyZ]);
+  const sanxing = relsWithDy.filter(r => r.kind === 'sanxing');
+  if (sanxing.length > 0) {
+    intensity += 26; polarity -= 20;
+    reasons.push(`八字【${sanxing[0].txt.split('（')[0]}到位】：防人際反目、健康手術或突發財庫震盪`);
+    addDom('health', 22); addDom('wealth', 18);
+    if (age >= 18) addDom('career', 16); else addDom('family', 18);
+  }
+  if (fyG === bz.dg && fyZ === bz.dz) {
+    intensity += 25; polarity -= 12;
+    reasons.push(`八字【流年伏吟日柱（${gz}）】：反覆思量重大人生決定，心神或感情考驗重`);
+    if (age >= 18) { addDom('love', 24); addDom('health', 14); } else { addDom('family', 18); }
+  } else if (fyG === bz.mg && fyZ === bz.mz) {
+    intensity += 21; polarity -= 10;
+    reasons.push(`八字【流年伏吟月柱（${gz}）】：事業軌道或原生家庭出現重演考驗`);
+    if (age >= 18) { addDom('career', 24); addDom('family', 16); } else { addDom('family', 22); }
+  }
+
+  // --- BAZI SIGNAL 4: 合動（五合日主 / 六合日支 / 三合三會成局） ---
+  if (isStemCombine(fyG, bz.dg)) {
+    const isLoveStar = (bz.gender === 'M' && (fySS === '正財' || fySS === '偏財')) ||
+                       (bz.gender === 'F' && (fySS === '正官' || fySS === '七殺'));
+    intensity += isLoveStar ? 22 : 14;
+    polarity += trackA.gFav ? 14 : 4;
+    reasons.push(`八字【流年天干${GAN[fyG]}五合日主${GAN[bz.dg]}（${fySS}合身）】：${isLoveStar ? '強正緣／感情定局／合作簽約之象' : '重要合作、羈絆或身份轉換'}`);
+    if (age >= 18) {
+      if (isLoveStar) addDom('love', 30);
+      addDom('career', 16); addDom('wealth', 14);
+    } else { addDom('study', 14); }
+  }
+  if (isZhiCombine(fyZ, bz.dz)) {
+    intensity += 17; polarity += trackA.zFav ? 14 : 6;
+    reasons.push(`八字【流年${ZHI[fyZ]}六合日支${ZHI[bz.dz]}】：合動夫妻宮與內在安穩位，易有拍拖定情、同居置業或貴人牽線`);
+    if (age >= 18) { addDom('love', 26); addDom('move', 12); } else { addDom('family', 12); }
+  }
+  const sanhe = relsWithDy.filter(r => r.kind === 'sanhe' || r.kind === 'sanhui');
+  if (sanhe.length > 0) {
+    const sh = sanhe[0];
+    const isFavBureau = bz.favWx.includes(sh.wx);
+    const isAvdBureau = bz.avoidWx.includes(sh.wx);
+    if (isFavBureau) {
+      intensity += 25; polarity += 24;
+      reasons.push(`八字【${sh.txt.split('（')[0]}且為喜用五行（${WX_NAME[sh.wx]}）】：貴人匯聚、勢頭爆發大突破年`);
+      if (age < 18) { addDom('study', 26); addDom('family', 14); }
+      else { addDom('career', 28); addDom('wealth', 26); }
+    } else if (isAvdBureau) {
+      intensity += 22; polarity -= 20;
+      reasons.push(`八字【${sh.txt.split('（')[0]}且化忌神五行（${WX_NAME[sh.wx]}）】：壓力或消耗成倍放大`);
+      if (age < 18) { addDom('family', 22); addDom('health', 16); }
+      else { addDom('wealth', 24); addDom('health', 18); addDom('career', 16); }
+    }
+  }
+
+  // --- BAZI SIGNAL 5: 藥神一柱清純 vs 雙忌壓頂 + 經典十神衝突 ---
+  const isPrimaryG = GAN_WX[fyG] === bz.primaryWx;
+  const isPrimaryZ = ZHI_WX[fyZ] === bz.primaryWx;
+  if ((isPrimaryG && trackA.zFav) || (isPrimaryZ && trackA.gFav)) {
+    intensity += 23; polarity += 26;
+    reasons.push(`八字【第一藥神「${WX_NAME[bz.primaryWx]}」到位兼干支雙喜用】：天時極順，易有升職、買樓、考運得志或突破性進帳`);
+    if (age < 18) { addDom('study', 24); addDom('family', 14); }
+    else { addDom('career', 26); addDom('wealth', 24); }
+  } else if (trackA.gFav && trackA.zFav && trackA.dyFav) {
+    intensity += 18; polarity += 20;
+    reasons.push(`八字【順運配雙喜用流年（${gz}）】：大運流年雙助力，步入明顯上升軌道`);
+    if (age < 18) addDom('study', 20); else { addDom('career', 22); addDom('wealth', 20); }
+  } else if (trackA.gAvd && trackA.zAvd && trackA.dyAvd) {
+    intensity += 22; polarity -= 24;
+    reasons.push(`八字【逆運疊雙忌流年（${gz}）】：雪上加霜低潮年，易感無力、破財或計劃受阻`);
+    if (age < 18) { addDom('family', 20); addDom('study', 18); }
+    else { addDom('wealth', 24); addDom('career', 20); addDom('health', 16); }
+  }
+
+  // 傷官見官 / 梟神奪食
+  const natalSS = [bz.pillars[0].ss, bz.pillars[1].ss, bz.hasTime ? bz.pillars[3].ss : ''];
+  if ((fySS === '傷官' && natalSS.includes('正官')) || (fySS === '正官' && natalSS.includes('傷官'))) {
+    intensity += 18; polarity -= 13;
+    reasons.push(`八字【傷官見官】：主職場反枱辭職、口舌是非${bz.gender === 'F' && age >= 18 ? '，女命亦易感情起爭執' : ''}`);
+    if (age >= 18) {
+      addDom('career', 24);
+      if (bz.gender === 'F') addDom('love', 20);
+    } else { addDom('study', 14); }
+  }
+  if (fySS === '偏印' && natalSS.includes('食神') && trackA.gAvd) {
+    intensity += 17; polarity -= 16;
+    reasons.push(`八字【梟神奪食（忌神透出）】：突發計劃腰斬、破財鬱悶或身心耗損`);
+    addDom('health', 18); if (age >= 18) addDom('wealth', 18); else addDom('study', 14);
+  }
+
+  // --- ZI WEI DOU SHU DEEP SIGNALS (when hasTime === true) ---
+  let zwSummary = null;
+  if (bz.hasTime) {
+    const zw = calcZiWei(bz, year);
+    const fyPal = zw.palaces[zw.fyZhi];
+    const fyOpp = zw.palaces[(zw.fyZhi + 6) % 12];
+    const fyFuqi = zw.palaces[(zw.fyZhi - 2 + 12) % 12]; // 流年夫妻宮
+    const fyGuan = zw.palaces[(zw.fyZhi + 4) % 12];      // 流年官祿宮
+    const fyCai  = zw.palaces[(zw.fyZhi - 4 + 12) % 12]; // 流年財帛宮
+    const fyJiE  = zw.palaces[(zw.fyZhi - 5 + 12) % 12]; // 流年疾厄宮
+    const fyTian = zw.palaces[(zw.fyZhi + 3) % 12];      // 流年田宅宮
+
+    const countType = (pal, tp) => pal.sihua.filter(s => s.type === tp);
+    const hasLayer = (arr, lay) => arr.some(s => s.layer === lay);
+
+    // 1. Check 雙化忌 (流忌 + 限忌 or 生忌) across key flow palaces & their opposites
+    const keyChecks = [
+      { label: '流年命遷線', p1: fyPal, p2: fyOpp, dom: age < 18 ? 'family' : 'move', dom2: age < 18 ? 'study' : 'career' },
+      { label: '流年夫官線', p1: fyFuqi, p2: fyGuan, dom: age < 18 ? 'study' : 'love', dom2: age < 18 ? 'family' : 'career' },
+      { label: '流年財福線', p1: fyCai, p2: zw.palaces[(zw.fyZhi + 2) % 12], dom: age < 18 ? 'family' : 'wealth', dom2: 'health' },
+      { label: '流年父疾線', p1: fyJiE, p2: zw.palaces[(zw.fyZhi + 1) % 12], dom: 'health', dom2: 'family' },
+      { label: '流年子田線', p1: fyTian, p2: zw.palaces[(zw.fyZhi - 3 + 12) % 12], dom: age < 18 ? 'family' : 'move', dom2: 'wealth' }
+    ];
+
+    const jiHits = [];
+    const luHits = [];
+    for (const kc of keyChecks) {
+      const jis = [...countType(kc.p1, '忌'), ...countType(kc.p2, '忌')];
+      if (jis.length >= 2 && hasLayer(jis, '流')) {
+        jiHits.push({ label: kc.label, jis, dom: kc.dom, dom2: kc.dom2 });
+      }
+      const lus = [...countType(kc.p1, '祿'), ...countType(kc.p2, '祿'), ...countType(kc.p1, '權')];
+      if (lus.length >= 2 && (hasLayer(lus, '流'))) {
+        luHits.push({ label: kc.label, lus, dom: kc.dom, dom2: kc.dom2 });
+      }
+    }
+
+    if (jiHits.length > 0) {
+      const topJ = jiHits[0];
+      intensity += 26; polarity -= 20;
+      const lbls = topJ.jis.map(s => `${s.star}${s.label}`).join('＋');
+      reasons.push(`紫微【雙化忌沖照${topJ.label}（${lbls}）】：中州派重級壓力引動點`);
+      addDom(topJ.dom, 24); addDom(topJ.dom2, 16);
+    }
+    if (luHits.length > 0) {
+      const topL = luHits[0];
+      intensity += 20; polarity += 20;
+      const lbls = topL.lus.slice(0, 3).map(s => `${s.star}${s.label}`).join('＋');
+      reasons.push(`紫微【祿權交會${topL.label}（${lbls}）】：升遷、進財、名氣或喜事起飛`);
+      addDom(topL.dom, 20); addDom(topL.dom2, 16);
+    }
+
+    // 2. 紅鸞 / 天喜 hit 流年命宮 or 流年夫妻宮 (Adult Romance/Marriage)
+    if (age >= 18) {
+      const romanceHit = fyPal.misc.some(x => x === '紅鸞' || x === '天喜') ||
+                         fyFuqi.misc.some(x => x === '紅鸞' || x === '天喜');
+      if (romanceHit) {
+        intensity += 14; polarity += 10;
+        reasons.push(`紫微【紅鸞／天喜入流年命或夫妻宮】：強烈桃花、定情、結婚或添丁信號`);
+        addDom('love', 28);
+      }
+    }
+
+    // 3. 流年命宮逢空劫／擎羊＋流忌
+    const fyLiuJi = countType(fyPal, '忌').some(s => s.layer === '流');
+    const fyHardSha = fyPal.sha.filter(s => ['擎羊','地空','地劫','火星','鈴星'].includes(s));
+    if (fyLiuJi && fyHardSha.length >= 1) {
+      intensity += 18; polarity -= 16;
+      reasons.push(`紫微【流年命宮（${fyPal.name}）見流忌疊${fyHardSha.join('・')}】：突發決裂、破財或心境大轉彎`);
+      if (age >= 18) { addDom('wealth', 16); addDom('career', 14); } else { addDom('family', 14); }
+    }
+
+    // 4. 大限換宮首年
+    if (vAge === zw.curDX.a1 && age >= 12) {
+      intensity += 12;
+      reasons.push(`紫微【轉入新十年大限（行「${zw.curDX.pal}」大限 ${zw.curDX.a1}-${zw.curDX.a2} 虛歲）】：十年人生主題切換`);
+      if (age < 18) addDom('study', 14); else addDom('career', 14);
+    }
+
+    zwSummary = {
+      dxPal: zw.curDX.pal, dxRange: `${zw.curDX.a1}-${zw.curDX.a2}`,
+      fyPalName: fyPal.name, fyStars: fyPal.main.join('・') || '借對宮'
+    };
+  }
+
+  // --- Resolve Direction & Top 2 Domains ---
+  let dir = 'pivot';
+  let dirLabel = '🔀 人生改道 / 大轉向';
+  if (polarity >= 14) { dir = 'up'; dirLabel = '🚀 大升 / 突破轉折'; }
+  else if (polarity <= -12) { dir = 'shock'; dirLabel = '⚡ 大震 / 壓力關口'; }
+
+  const domMeta = {
+    career: { icon: '💼', name: '事業轉軌 / 升遷辭職' },
+    wealth: { icon: '💰', name: '財富置業 / 投資大進退' },
+    love:   { icon: dir === 'up' ? '💕' : dir === 'shock' ? '💔' : '❤️', name: dir === 'up' ? '感情開花 / 正緣結婚' : dir === 'shock' ? '感情考驗 / 分合婚變' : '感情關係重大抉擇' },
+    family: { icon: '🏠', name: '原生家庭 / 父母長輩' },
+    health: { icon: '🩺', name: '健康作息 / 意外壓力' },
+    move:   { icon: '✈️', name: '搬遷異動 / 遠行換環境' },
+    study:  { icon: '🎓', name: '升學轉校 / 公開試轉折' }
+  };
+  // Filter age-inappropriate domains strictly!
+  if (age < 13) { domWeights.career = 0; domWeights.love = 0; domWeights.wealth = 0; }
+  else if (age < 18) { domWeights.career = 0; domWeights.wealth = 0; domWeights.love *= 0.35; }
+  else if (age >= 24) { domWeights.study *= 0.25; }
+
+  const sortedDoms = Object.entries(domWeights)
+    .filter(([, w]) => w > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([k]) => ({ key: k, label: `${domMeta[k].icon} ${domMeta[k].name}` }));
+
+  if (sortedDoms.length === 0) {
+    const fb = age < 18 ? 'family' : 'career';
+    sortedDoms.push({ key: fb, label: `${domMeta[fb].icon} ${domMeta[fb].name}` });
+  }
+
+  // Build crisp, specific Cantonese blind prediction (NO Barnum fluff!)
+  const predText = buildBlindPredictionText({ age, stage, dir, sortedDoms, reasons, gz, curDY });
+
+  // Energy score for visual curve (combines Track A base + Track B polarity pulse)
+  const curveVal = Math.max(15, Math.min(96, Math.round(trackA.pts + Math.max(-22, Math.min(22, polarity * 0.6)))));
+
+  return {
+    year, age, vAge, gz, stage, curDY,
+    trackA,
+    intensity, polarity, dir, dirLabel,
+    domains: sortedDoms,
+    reasons, predText, zwSummary, curveVal
+  };
+}
+
+function buildBlindPredictionText({ age, stage, dir, sortedDoms, reasons, gz }) {
+  const d1 = sortedDoms[0]?.key || 'career';
+  const d2 = sortedDoms[1]?.key || '';
+  const hasDoubleClash = reasons.some(r => r.includes('天剋地沖'));
+  const hasSuiYun = reasons.some(r => r.includes('歲運並臨'));
+  const hasDyShift = reasons.some(r => r.includes('大運換檔'));
+  const hasRomance = reasons.some(r => r.includes('紅鸞') || r.includes('六合日支') || r.includes('正緣'));
+
+  if (age < 13) {
+    if (dir === 'up') return '童年期屋企環境或家運明顯向好，可能有搬大屋、家庭資源改善或長輩事業上揚。';
+    if (dir === 'pivot') return '童年期生活環境出現重要轉換：大機會涉及搬屋、轉校、父母工作調動，或主要照顧環境改動。';
+    return '童年期原生家庭氣場有明顯震盪，大機會涉及父母關係／家事壓力較重，或自己細個有一次較深刻嘅健康／受傷經歷。';
+  }
+  if (age < 18) {
+    if (dir === 'up') return '求學階段明顯出頭或有好消息：升學考運順、入到心儀學校，或屋企狀況轉好令你壓力大減。';
+    if (d1 === 'family') return '青春期原生家庭或父母輩有較大變故／壓力，同時直接影響你嗰年嘅讀書心境、居住環境或升學決定。';
+    return '求學期重大關口年：公開試／轉校／出國留學抉擇壓力爆錶，心境同成長軌跡喺呢年出現明顯分叉。';
+  }
+
+  // Adult 18+
+  if (dir === 'up') {
+    if (d1 === 'love' || (hasRomance && d2 === 'love')) {
+      return '感情與人生喜氣交會之年：好大機會喺呢年遇到重要正緣、正式拍拖同居、求婚結婚，或者靠伴侶／貴人帶動人生上咗一級。';
+    }
+    if (d1 === 'wealth' || d2 === 'wealth') {
+      return '明顯進財或大突破年：工作收入跳升、投資獲利、創業開單，或者作出買樓置業等重要資產決定，屬於近年最順手嘅上升位。';
+    }
+    if (hasDyShift) {
+      return '大運換檔由逆轉順嘅翻身年：擺脫之前幾年嘅卡關陰霾，好大機會轉到新跑道、升職加薪或遇到改變局勢嘅貴人。';
+    }
+    return '事業與個人地位大躍升年：容易有升遷、轉入大平台、考試／專業資格過關，或者作品與能力開始被睇重。';
+  }
+
+  if (dir === 'shock') {
+    if (hasDoubleClash && d1 === 'love') {
+      return '感情同生活底盤同時受猛烈衝擊嘅一年：極易出現刻骨銘心嘅分手／婚姻危機、或者被迫離巢搬屋，成個人生節奏被打斷重洗。';
+    }
+    if (hasDoubleClash && d1 === 'career') {
+      return '職場提綱受正沖嘅劇震年：大機會裸辭、公司重組／被炒、轉行重頭嚟過，或者同期夾雜原生家庭／父母長輩嘅突發操心事。';
+    }
+    if (hasSuiYun) {
+      return '罕見「歲運並臨」重壓關口：嗰年唔係工作同財務出現硬傷，就係身心健康／家事拉響警報，係人生中非常難忘嘅低谷考驗。';
+    }
+    if (d1 === 'wealth') {
+      return '財務與安全感大考驗年：容易有大額破財、投資損手、合夥失利或突然要拎一大筆錢填坑，同時工作壓力偏重。';
+    }
+    if (d1 === 'love') {
+      return '感情關係亮紅燈或極度內耗嘅一年：容易鬧分手、冷戰、第三方介入，或者為咗另一半而身心俱疲。';
+    }
+    if (d1 === 'health') {
+      return '身心透支或長輩健康亮警號嘅一年：自己易有傷病／手術／嚴重失眠焦慮，或者要花大量精力照顧屋企長輩。';
+    }
+    return '職場與人際硬碰年：容易同上司／同事反面、工作做到灰心想轉工，計劃多阻滯兼要硬食壓力。';
+  }
+
+  // Neutral Major Pivot (🔀)
+  if (hasRomance) {
+    return '人生方向與感情同步轉向年：一邊係感情出現關鍵進展（拍拖／結婚／重大抉擇），一邊伴隨工作或居住環境轉換，生活模式徹底改版。';
+  }
+  if (hasDyShift) {
+    return '十年大運交接分水嶺：唔一定係純吉定純凶，但你喺呢年會明顯feel到舊階段結束，主動或被動切換工作跑道、圈子或居住地。';
+  }
+  return '人生重要轉捩點：該年變動密度極高（轉工、轉行、搬屋、留學／移民或重大關係抉擇），之後幾年嘅路都係由呢一年定調。';
+}
+
+// ============================================================================
+// 5. FULL LIFETIME BACKTEST SCANNER (Birth → 2026)
+// ============================================================================
+function runFullLifetimeBacktest(payload) {
+  const bz = calcBaZi(
+    payload.solarY, payload.solarM, payload.solarD,
+    payload.hr, payload.mn, payload.lon, payload.useTrueSolar,
+    payload.gender, payload.hasTime
+  );
+  const startScanYr = Math.min(2026, payload.solarY + 5);
+  const allYears = [];
+  for (let yr = startScanYr; yr <= 2026; yr++) {
+    allYears.push(analyzeYearDeep(bz, yr));
+  }
+
+  // --- Select Track B Picks (Strict Anti-Clustering: 1-2 Childhood + 5-6 Adulthood) ---
+  const childPool = allYears.filter(x => x.age >= 5 && x.age <= 17).sort((a, b) => b.intensity - a.intensity);
+  const adultPool = allYears.filter(x => x.age >= 18).sort((a, b) => b.intensity - a.intensity);
+
+  const pickNonClustered = (pool, maxCount, minGap, minIntensity) => {
+    const picked = [];
+    for (const item of pool) {
+      if (picked.length >= maxCount) break;
+      if (item.intensity < minIntensity && picked.length >= 1) break;
+      if (picked.some(p => Math.abs(p.year - item.year) < minGap)) continue;
+      picked.push(item);
+    }
+    // If strict gap yielded too few in adult pool, relax gap to 1
+    if (picked.length < Math.min(maxCount, pool.length)) {
+      for (const item of pool) {
+        if (picked.length >= maxCount) break;
+        if (picked.some(p => p.year === item.year)) continue;
+        if (picked.some(p => Math.abs(p.year - item.year) < 1)) continue;
+        picked.push(item);
+      }
+    }
+    return picked.sort((a, b) => a.year - b.year);
+  };
+
+  const trackBChild = pickNonClustered(childPool, childPool.length >= 6 ? 2 : 1, 3, 24);
+  const adultTargetCount = adultPool.length >= 14 ? 6 : Math.max(3, Math.min(5, adultPool.length));
+  const trackBAdult = pickNonClustered(adultPool, adultTargetCount, 2, 18);
+  const trackBPicks = [...trackBChild, ...trackBAdult].sort((a, b) => a.year - b.year);
+
+  // --- Select Track A Picks (Pure Existing Website Score Algorithm: Top 3 Highest + Top 3 Lowest) ---
+  const adultOrAllA = allYears.filter(x => x.age >= 14);
+  const poolA = adultOrAllA.length >= 8 ? adultOrAllA : allYears;
+  const sortedHigh = [...poolA].sort((a, b) => (b.trackA.pts - a.trackA.pts) || (b.year - a.year));
+  const sortedLow  = [...poolA].sort((a, b) => (a.trackA.pts - b.trackA.pts) || (b.year - a.year));
+
+  const trackAPicks = [];
+  const pushUniqueA = (arr, maxN, kind) => {
+    let added = 0;
+    for (const item of arr) {
+      if (added >= maxN) break;
+      if (trackAPicks.some(p => p.year === item.year)) continue;
+      if (trackAPicks.some(p => p.aKind === kind && Math.abs(p.year - item.year) < 2)) continue;
+      trackAPicks.push({ ...item, aKind: kind });
+      added++;
+    }
+  };
+  pushUniqueA(sortedHigh, 3, 'high');
+  pushUniqueA(sortedLow, 3, 'low');
+  trackAPicks.sort((a, b) => a.year - b.year);
+
+  // Compute rank maps for X-Ray reverse lookup
+  const rankBMap = {};
+  [...allYears].sort((a, b) => b.intensity - a.intensity).forEach((x, idx) => { rankBMap[x.year] = idx + 1; });
+  const rankAMap = {};
+  [...allYears].sort((a, b) => Math.abs(b.trackA.pts - 60) - Math.abs(a.trackA.pts - 60)).forEach((x, idx) => { rankAMap[x.year] = idx + 1; });
+
+  const zw2026 = bz.hasTime ? calcZiWei(bz, 2026) : null;
+
+  return {
+    bz, zw2026, allYears,
+    trackBPicks, trackAPicks,
+    rankBMap, rankAMap
+  };
+}
+
+// ============================================================================
+// 6. APP STATE, INTERACTION & LOCALSTORAGE PERSISTENCE
+// ============================================================================
+const STORAGE_KEY = 'bazi_gathering_backtest_v1';
+let formState = { gender: 'M', cal: 'solar', timeMode: 'exact' };
+let currentSession = null; // { id, lockedAt, payload, engine, ratingsB, ratingsA, missedEvents }
+let activeTrackTab = 'B';
+
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function writeSessions(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  document.getElementById('savedCountBadge').textContent = arr.length;
+}
+function showToast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function setGender(g) {
+  formState.gender = g;
+  document.getElementById('btnGenderM').classList.toggle('active', g === 'M');
+  document.getElementById('btnGenderF').classList.toggle('active', g === 'F');
+}
+function setCal(c) {
+  formState.cal = c;
+  document.getElementById('btnCalSolar').classList.toggle('active', c === 'solar');
+  document.getElementById('btnCalLunar').classList.toggle('active', c === 'lunar');
+  document.getElementById('leapWrap').classList.toggle('hidden', c !== 'lunar');
+}
+function setTimeMode(m) {
+  formState.timeMode = m;
+  document.getElementById('btnTmExact').classList.toggle('active', m === 'exact');
+  document.getElementById('btnTmShichen').classList.toggle('active', m === 'shichen');
+  document.getElementById('btnTmUnknown').classList.toggle('active', m === 'unknown');
+  document.getElementById('exactTimeWrap').classList.toggle('hidden', m !== 'exact');
+  document.getElementById('shichenWrap').classList.toggle('hidden', m !== 'shichen');
+  document.getElementById('unknownTimeWrap').classList.toggle('hidden', m !== 'unknown');
+}
+
+function switchView(view) {
+  document.getElementById('viewTest').classList.toggle('hidden', view !== 'test');
+  document.getElementById('viewBoard').classList.toggle('hidden', view !== 'board');
+  document.getElementById('navTestBtn').classList.toggle('active', view === 'test');
+  document.getElementById('navBoardBtn').classList.toggle('active', view === 'board');
+  if (view === 'board') renderScoreboard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTrack(t) {
+  activeTrackTab = t;
+  document.getElementById('tabTrackB').classList.toggle('active', t === 'B');
+  document.getElementById('tabTrackA').classList.toggle('active', t === 'A');
+  document.getElementById('tabMissed').classList.toggle('active', t === 'M');
+  document.getElementById('panelTrackB').classList.toggle('hidden', t !== 'B');
+  document.getElementById('panelTrackA').classList.toggle('hidden', t !== 'A');
+  document.getElementById('panelMissed').classList.toggle('hidden', t !== 'M');
+}
+
+function runBacktest() {
+  const y = parseInt(document.getElementById('inYear').value, 10);
+  const m = parseInt(document.getElementById('inMonth').value, 10);
+  const d = parseInt(document.getElementById('inDay').value, 10);
+  if (!y || y < 1920 || y > 2021 || !m || m < 1 || m > 12 || !d || d < 1 || d > 31) {
+    showToast('請輸入有效出生年月日（1920–2021）');
+    return;
+  }
+
+  let solarY = y, solarM = m, solarD = d;
+  const isLeap = document.getElementById('inLeap').checked;
+  if (formState.cal === 'lunar') {
+    const conv = lunarToSolar(y, m, d, isLeap);
+    solarY = conv.year; solarM = conv.month; solarD = conv.day;
+  }
+
+  let hr = 12, mn = 0, hasTime = true, useTrueSolar = false, lon = 114.17, timeLabel = '';
+  if (formState.timeMode === 'exact') {
+    const tStr = document.getElementById('inTime').value || '12:00';
+    const [hh, mm] = tStr.split(':').map(Number);
+    hr = hh || 0; mn = mm || 0;
+    lon = parseFloat(document.getElementById('inCity').value) || 114.17;
+    useTrueSolar = document.getElementById('inTrueSolar').checked;
+    timeLabel = `${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')}`;
+  } else if (formState.timeMode === 'shichen') {
+    const sc = document.getElementById('inShichen');
+    const [hh, mm] = sc.value.split(':').map(Number);
+    hr = hh || 0; mn = mm || 0;
+    useTrueSolar = false;
+    timeLabel = sc.options[sc.selectedIndex].text.split(' ')[0];
+  } else {
+    hasTime = false;
+    timeLabel = '未知時辰（三柱模式）';
+  }
+
+  const saved = loadSessions();
+  const autoName = 'Friend ' + String.fromCharCode(65 + (saved.length % 26));
+  const rawName = (document.getElementById('inName').value || '').trim();
+  const name = rawName || autoName;
+
+  const payload = {
+    name, gender: formState.gender, cal: formState.cal, isLeap,
+    inputY: y, inputM: m, inputD: d,
+    solarY, solarM, solarD,
+    hr, mn, lon, useTrueSolar, hasTime, timeMode: formState.timeMode, timeLabel
+  };
+
+  const engine = runFullLifetimeBacktest(payload);
+  const now = new Date();
+  const stamp = now.toLocaleTimeString('zh-HK', { hour12: false });
+
+  currentSession = {
+    id: 'bt_' + Date.now(),
+    lockedAt: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${stamp}`,
+    payload,
+    engine,
+    ratingsB: {}, // { [year]: { status: 'hit'|'half'|'miss', domOk: true|false|null, note: '' } }
+    ratingsA: {},
+    missedEvents: [] // [{ year, domain, note }]
+  };
+
+  renderCurrentSession();
+  document.getElementById('inputCard').classList.add('hidden');
+  document.getElementById('resultArea').classList.remove('hidden');
+  switchTrack('B');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('🔒 盲測結果已鎖死，可以遞俾朋友拍板！');
+}
+
+function startNewFriend() {
+  document.getElementById('inName').value = '';
+  document.getElementById('inputCard').classList.remove('hidden');
+  document.getElementById('resultArea').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCurrentSession() {
+  const { payload, engine, lockedAt } = currentSession;
+  const { bz, zw2026 } = engine;
+
+  document.getElementById('resName').textContent = `${payload.name}（${payload.gender === 'M' ? '男' : '女'}）`;
+  const calTxt = payload.cal === 'lunar'
+    ? `農曆 ${payload.inputY}-${payload.inputM}-${payload.inputD}（西曆 ${payload.solarY}-${payload.solarM}-${payload.solarD}）`
+    : `西曆 ${payload.solarY}-${payload.solarM}-${payload.solarD}`;
+  document.getElementById('resMeta').textContent = `${calTxt} · ${payload.timeLabel}`;
+  document.getElementById('resStamp').textContent = `🔒 預測已於 ${lockedAt} 鎖死 · 買定離手`;
+
+  // Chart summary inside collapsible box
+  const favTxt = bz.favWx.map(i => WX_NAME[i]).join('・');
+  const avdTxt = bz.avoidWx.map(i => WX_NAME[i]).join('・');
+  const zwMing = zw2026 ? (zw2026.palaces[zw2026.ming].main.join('・') || '命無正曜（借對宮）') : '需時辰排紫微（三柱略過）';
+  const dyHtml = bz.dayun.slice(0, 6).map(d => `<span style="display:inline-block;padding:3px 7px;background:var(--bg);border-radius:7px;font-size:11.5px;margin:2px;"><b>${d.gz}</b> (${d.year}/${d.age}歲)</span>`).join('');
+
+  document.getElementById('chartSummaryBody').innerHTML = `
+    <div class="pillars-mini">
+      ${bz.pillars.map(p => `
+        <div class="pillar-cell">
+          <div class="p-lbl">${p.name}</div>
+          <div class="p-gz serif">${p.gz}</div>
+          <div class="p-ss">${p.ss}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.7;">
+      <div><b>格局 / 強弱：</b>${bz.pattern} · ${bz.strength}（生扶 ${bz.selfPct.toFixed(0)}%）</div>
+      <div><b>第一藥神 / 喜忌：</b>急用【${WX_NAME[bz.primaryWx]}】｜喜【${favTxt}】｜忌【${avdTxt}】</div>
+      <div><b>紫微命宮主星：</b>${zwMing}</div>
+      <div style="margin-top:6px;"><b>十年大運：</b><br>${dyHtml}</div>
+    </div>
+  `;
+
+  // Populate X-Ray Year Select
+  const xrSel = document.getElementById('xrYear');
+  xrSel.innerHTML = '';
+  for (let yr = 2026; yr >= payload.solarY + 5; yr--) {
+    const age = yr - payload.solarY;
+    const g = GAN[((yr - 4) % 10 + 10) % 10];
+    const z = ZHI[((yr - 4) % 12 + 12) % 12];
+    const opt = document.createElement('option');
+    opt.value = yr;
+    opt.textContent = `${yr} (${g}${z}年 · ${age}歲)`;
+    xrSel.appendChild(opt);
+  }
+  document.getElementById('xrayResultHost').innerHTML = '';
+
+  renderLifeCurveSvg();
+  renderTrackBCards();
+  renderTrackACards();
+  renderMissedList();
+  updateLiveScorecard();
+}
+
+function renderLifeCurveSvg() {
+  const { allYears, trackBPicks } = currentSession.engine;
+  if (!allYears.length) return;
+  const pickSet = new Set(trackBPicks.map(p => p.year));
+  const W = Math.max(540, allYears.length * 22 + 56);
+  const H = 158;
+  const padL = 30, padR = 20, padT = 22, padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xOf = i => padL + (allYears.length === 1 ? plotW / 2 : (i / (allYears.length - 1)) * plotW);
+  const yOf = v => padT + ((100 - v) / 100) * plotH;
+
+  const pts = allYears.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.curveVal).toFixed(1)}`).join(' ');
+  const midY = yOf(55).toFixed(1);
+
+  let dots = '';
+  let labels = '';
+  allYears.forEach((d, i) => {
+    const cx = xOf(i), cy = yOf(d.curveVal);
+    const isPick = pickSet.has(d.year);
+    if (isPick) {
+      const col = d.dir === 'up' ? '#1b6347' : d.dir === 'shock' ? '#a32a2a' : '#b48230';
+      dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.2" fill="${col}" stroke="#fffdf8" stroke-width="2"/>`;
+      const lblY = cy < 48 ? cy + 16 : cy - 10;
+      dots += `<text x="${cx.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${col}" stroke="#fffdf8" stroke-width="3" paint-order="stroke">${d.year}</text>`;
+    } else {
+      dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.2" fill="#b4a790"/>`;
+    }
+    if (i === 0 || i === allYears.length - 1 || d.year % 5 === 0) {
+      labels += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#7c7568">${d.year}</text>`;
+    }
+  });
+
+  document.getElementById('curveHost').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="#dfd4be" stroke-dasharray="4 3"/>
+      <text x="4" y="${padT + 6}" font-size="9.5" fill="#1b6347">順</text>
+      <text x="4" y="${H - padB}" font-size="9.5" fill="#a32a2a">震</text>
+      <polyline fill="none" stroke="#8c6222" stroke-width="2.2" stroke-linejoin="round" points="${pts}"/>
+      ${dots}
+      ${labels}
+    </svg>
+  `;
+}
+
+function buildRatingControlsHtml(track, yr, ratingObj) {
+  const st = ratingObj?.status || '';
+  const domOk = ratingObj?.domOk;
+  const note = ratingObj?.note || '';
+  const showSub = (st === 'hit' || st === 'half');
+
+  return `
+    <div class="rate-row">
+      <button type="button" class="rate-btn ${st === 'hit' ? 'sel-hit' : ''}" onclick="setRating('${track}', ${yr}, 'hit')">✅ 準！(1.0)</button>
+      <button type="button" class="rate-btn ${st === 'half' ? 'sel-half' : ''}" onclick="setRating('${track}', ${yr}, 'half')">🟡 差1年 (0.5)</button>
+      <button type="button" class="rate-btn ${st === 'miss' ? 'sel-miss' : ''}" onclick="setRating('${track}', ${yr}, 'miss')">❌ 唔中 (0)</button>
+    </div>
+    ${showSub ? `
+      <div class="sub-rate">
+        <div class="dom-check-row">
+          <span>事件領域啱唔啱？</span>
+          <button type="button" class="mini-pill ${domOk === true ? 'active-yes' : ''}" onclick="setDomOk('${track}', ${yr}, true)">👍 領域都準</button>
+          <button type="button" class="mini-pill ${domOk === false ? 'active-no' : ''}" onclick="setDomOk('${track}', ${yr}, false)">🔄 年份中但係別件事</button>
+        </div>
+        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="朋友備註（例：嗰年轉工／分手／買樓）" oninput="setNote('${track}', ${yr}, this.value)">
+      </div>
+    ` : st === 'miss' ? `
+      <div class="sub-rate">
+        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="備註（可留空，例：嗰年好平淡冇事發生）" oninput="setNote('${track}', ${yr}, this.value)">
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderTrackBCards() {
+  const { trackBPicks } = currentSession.engine;
+  const ratings = currentSession.ratingsB;
+  const childPicks = trackBPicks.filter(p => p.age < 18);
+  const adultPicks = trackBPicks.filter(p => p.age >= 18);
+
+  const renderGroup = (list) => list.map(item => {
+    const r = ratings[item.year] || {};
+    const cls = r.status ? `rated-${r.status}` : '';
+    const dirCls = item.dir === 'up' ? 'dir-up' : item.dir === 'shock' ? 'dir-shock' : 'dir-pivot';
+    return `
+      <div class="tp-card ${cls}" id="cardB_${item.year}">
+        <div class="tp-head">
+          <div class="tp-year-wrap">
+            <span class="tp-year">${item.year}</span>
+            <span class="tp-gz">${item.gz}年</span>
+            <span class="tp-age">實歲 ${item.age}（虛 ${item.vAge}）</span>
+          </div>
+          <span class="dir-pill ${dirCls}">${item.dirLabel}</span>
+        </div>
+        <div class="domain-row">
+          ${item.domains.map(d => `<span class="dom-chip">${d.label}</span>`).join('')}
+        </div>
+        <p class="tp-pred">${item.predText}</p>
+        <details class="tp-why">
+          <summary>🔍 睇八字×紫微依據（轉折強度 ${item.intensity}｜大運 ${item.curDY.gz}）</summary>
+          <ul>
+            ${item.reasons.map(tx => `<li>${tx}</li>`).join('')}
+            ${item.zwSummary ? `<li>紫微流年命宮落【${item.zwSummary.fyPalName}（${item.zwSummary.fyStars}）】，行【${item.zwSummary.dxPal}】大限（${item.zwSummary.dxRange}虛歲）</li>` : ''}
+          </ul>
+        </details>
+        ${buildRatingControlsHtml('B', item.year, r)}
+      </div>
+    `;
+  }).join('');
+
+  let html = '';
+  if (childPicks.length) {
+    html += `<div class="section-divider">🌱 童年 / 求學期關鍵年（18 歲前 · ${childPicks.length} 個）</div>`;
+    html += renderGroup(childPicks);
+  }
+  html += `<div class="section-divider">🧭 成年後關鍵轉折年（18 歲至 2026 · ${adultPicks.length} 個）</div>`;
+  html += renderGroup(adultPicks);
+  document.getElementById('panelTrackB').innerHTML = html;
+}
+
+function renderTrackACards() {
+  const { trackAPicks } = currentSession.engine;
+  const ratings = currentSession.ratingsA;
+
+  const intro = `
+    <div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;">
+      🤖 <strong>軌道 A（純對照組）</strong>：100% 照抄主網站 <code>evalYearState()</code> 機械計分公式抽出最高 3 年 ＋ 最低 3 年（不加入天剋地沖、歲運並臨、紫微雙化忌）。用來驗證升級演算法到底拉升咗幾多命中率！
+    </div>
+  `;
+
+  const cards = trackAPicks.map(item => {
+    const r = ratings[item.year] || {};
+    const cls = r.status ? `rated-${r.status}` : '';
+    const isHigh = item.aKind === 'high';
+    const dirCls = isHigh ? 'dir-up' : 'dir-shock';
+    const dirTxt = isHigh ? `🟢 原版高分年（${item.trackA.pts} 分）` : `🔴 原版低分年（${item.trackA.pts} 分）`;
+    const relTxt = isHigh
+      ? (item.trackA.goodRels.map(x => x.txt.split('（')[0]).join('、') || '喜用五行順氣')
+      : (item.trackA.badRels.map(x => x.txt.split('（')[0]).join('、') || '忌神五行偏壓');
+
+    return `
+      <div class="tp-card ${cls}">
+        <div class="tp-head">
+          <div class="tp-year-wrap">
+            <span class="tp-year">${item.year}</span>
+            <span class="tp-gz">${item.gz}年</span>
+            <span class="tp-age">實歲 ${item.age}</span>
+          </div>
+          <span class="dir-pill ${dirCls}">${dirTxt}</span>
+        </div>
+        <p class="tp-pred" style="font-size:13.5px;">
+          網站原版引擎判為 <strong>${isHigh ? '順勢上升高峰年' : '壓力震盪低谷年'}</strong>（大運 ${item.curDY.gz}・${item.trackA.dyStatus}）。觸發原因：${relTxt}。
+        </p>
+        ${buildRatingControlsHtml('A', item.year, r)}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('panelTrackA').innerHTML = intro + cards;
+}
+
+function setRating(track, yr, status) {
+  const map = track === 'B' ? currentSession.ratingsB : currentSession.ratingsA;
+  const cur = map[yr] || { status: '', domOk: null, note: '' };
+  cur.status = (cur.status === status) ? '' : status;
+  if (cur.status === 'miss' || cur.status === '') cur.domOk = null;
+  map[yr] = cur;
+
+  if (track === 'B') renderTrackBCards(); else renderTrackACards();
+  updateLiveScorecard();
+}
+function setDomOk(track, yr, val) {
+  const map = track === 'B' ? currentSession.ratingsB : currentSession.ratingsA;
+  if (!map[yr]) map[yr] = { status: 'hit', domOk: val, note: '' };
+  else map[yr].domOk = (map[yr].domOk === val) ? null : val;
+  if (track === 'B') renderTrackBCards(); else renderTrackACards();
+  updateLiveScorecard();
+}
+function setNote(track, yr, text) {
+  const map = track === 'B' ? currentSession.ratingsB : currentSession.ratingsA;
+  if (!map[yr]) map[yr] = { status: '', domOk: null, note: text };
+  else map[yr].note = text;
+}
+
+function calcTrackMetrics(picks, ratings) {
+  let rated = 0, pts = 0, hits = 0, halves = 0, misses = 0, domChecked = 0, domRight = 0;
+  for (const p of picks) {
+    const r = ratings[p.year];
+    if (!r || !r.status) continue;
+    rated++;
+    if (r.status === 'hit') { pts += 1; hits++; }
+    else if (r.status === 'half') { pts += 0.5; halves++; }
+    else { misses++; }
+    if (r.domOk === true) { domChecked++; domRight++; }
+    else if (r.domOk === false) { domChecked++; }
+  }
+  const precision = rated > 0 ? (pts / rated) * 100 : null;
+  const domAcc = domChecked > 0 ? (domRight / domChecked) * 100 : null;
+  return { total: picks.length, rated, pts, hits, halves, misses, precision, domChecked, domRight, domAcc };
+}
+
+function updateLiveScorecard() {
+  const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB);
+  const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA);
+  const missedCnt = currentSession.missedEvents.length;
+
+  document.getElementById('scTrackB').textContent = mB.precision !== null ? `${mB.precision.toFixed(0)}%` : '—';
+  document.getElementById('scTrackBSub').textContent = mB.rated > 0 ? `${mB.pts}/${mB.rated}（已評${mB.rated}/${mB.total}）` : `0/${mB.total} 已評`;
+
+  document.getElementById('scTrackA').textContent = mA.precision !== null ? `${mA.precision.toFixed(0)}%` : '—';
+  document.getElementById('scTrackASub').textContent = mA.rated > 0 ? `${mA.pts}/${mA.rated}（已評${mA.rated}/${mA.total}）` : `0/${mA.total} 已評`;
+
+  const caughtEvents = mB.hits + mB.halves * 0.5;
+  const totalRealEvents = caughtEvents + missedCnt;
+  if (totalRealEvents > 0) {
+    const recall = (caughtEvents / totalRealEvents) * 100;
+    document.getElementById('scRecall').textContent = `${recall.toFixed(0)}%`;
+    document.getElementById('scRecallSub').textContent = `捉到 ${caughtEvents} / 漏 ${missedCnt}`;
+  } else {
+    document.getElementById('scRecall').textContent = '—';
+    document.getElementById('scRecallSub').textContent = `漏報 ${missedCnt} 件`;
+  }
+}
+
+// ============================================================================
+// 7. X-RAY YEAR LOOKUP & MISSED EVENTS LOGGER
+// ============================================================================
+function inspectYearXray() {
+  const yr = parseInt(document.getElementById('xrYear').value, 10);
+  const { allYears, rankBMap, rankAMap, trackBPicks } = currentSession.engine;
+  const item = allYears.find(x => x.year === yr);
+  if (!item) return;
+  const inTopB = trackBPicks.some(p => p.year === yr);
+  const totalY = allYears.length;
+
+  document.getElementById('xrayResultHost').innerHTML = `
+    <div class="xray-box">
+      <div style="font-weight:800;font-size:15px;color:var(--ink);margin-bottom:4px;">
+        🔍 ${yr}（${item.gz}年 · 實歲 ${item.age}）命盤 X-Ray
+      </div>
+      <div style="font-size:12.5px;color:var(--gold);font-weight:700;margin-bottom:6px;">
+        軌道 B 轉折強度：${item.intensity}（排名 #${rankBMap[yr]} / ${totalY} ${inTopB ? '✅ 已在推薦榜' : '⚠️ 未入推薦榜'}）｜原版分數：${item.trackA.pts}（偏離度 #${rankAMap[yr]}）
+      </div>
+      <div style="margin-bottom:6px;"><b>系統預估方向：</b>${item.dirLabel} ｜ ${item.domains.map(d => d.label).join(' · ')}</div>
+      <div><b>當年觸發信號：</b></div>
+      <ul style="margin:4px 0 0;padding-left:18px;color:var(--ink-soft);">
+        ${item.reasons.length ? item.reasons.map(r => `<li>${r}</li>`).join('') : '<li>當年八字與紫微無強烈沖刑合會或雙化忌信號（屬平流年）。</li>'}
+      </ul>
+    </div>
+  `;
+}
+
+function addMissedEvent() {
+  const yr = parseInt(document.getElementById('xrYear').value, 10);
+  const domain = document.getElementById('xrDomain').value;
+  const note = (document.getElementById('xrNote').value || '').trim();
+  const { allYears, rankBMap } = currentSession.engine;
+  const item = allYears.find(x => x.year === yr);
+
+  currentSession.missedEvents.push({
+    year: yr,
+    domain,
+    note,
+    intensity: item ? item.intensity : 0,
+    rankB: rankBMap[yr] || null,
+    trackAPts: item ? item.trackA.pts : null,
+    signals: item ? item.reasons.slice(0, 3) : []
+  });
+
+  document.getElementById('xrNote').value = '';
+  inspectYearXray();
+  renderMissedList();
+  updateLiveScorecard();
+  showToast(`已登記 ${yr} 年漏報大事，並更新覆蓋率！`);
+}
+
+function removeMissedEvent(idx) {
+  currentSession.missedEvents.splice(idx, 1);
+  renderMissedList();
+  updateLiveScorecard();
+}
+
+function renderMissedList() {
+  const list = currentSession.missedEvents;
+  document.getElementById('missedCnt').textContent = list.length;
+  if (!list.length) {
+    document.getElementById('missedListHost').innerHTML = '暫未登記漏報年份。';
+    return;
+  }
+  document.getElementById('missedListHost').innerHTML = list.map((ev, idx) => `
+    <div class="missed-item">
+      <div>
+        <div style="font-weight:800;color:var(--ink);font-size:14px;">${ev.year} 年 · ${ev.domain}</div>
+        ${ev.note ? `<div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">備註：${escapeHtml(ev.note)}</div>` : ''}
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
+          反查：軌道 B 強度 ${ev.intensity}（#${ev.rankB}）｜原版 ${ev.trackAPts} 分${ev.signals?.length ? '<br>信號：' + ev.signals[0] : ''}
+        </div>
+      </div>
+      <button type="button" class="mini-pill" style="color:var(--red);border-color:#e2b8b8;" onclick="removeMissedEvent(${idx})">刪</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+// 8. SAVE SESSION, MULTI-FRIEND SCOREBOARD & EXPORT REPORT
+// ============================================================================
+function saveCurrentResult(goBoard = false) {
+  if (!currentSession) return;
+  const sessions = loadSessions();
+  const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB);
+  const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA);
+
+  const record = {
+    id: currentSession.id,
+    lockedAt: currentSession.lockedAt,
+    payload: currentSession.payload,
+    summary: {
+      pillars: currentSession.engine.bz.pillars.map(p => p.gz).join(' '),
+      pattern: currentSession.engine.bz.pattern,
+      primaryWx: WX_NAME[currentSession.engine.bz.primaryWx],
+      mB, mA,
+      missedCount: currentSession.missedEvents.length
+    },
+    trackBPicks: currentSession.engine.trackBPicks.map(p => ({
+      year: p.year, age: p.age, gz: p.gz, dir: p.dir,
+      domains: p.domains.map(d => d.label),
+      intensity: p.intensity,
+      reasons: p.reasons
+    })),
+    trackAPicks: currentSession.engine.trackAPicks.map(p => ({
+      year: p.year, age: p.age, gz: p.gz, aKind: p.aKind, pts: p.trackA.pts
+    })),
+    ratingsB: currentSession.ratingsB,
+    ratingsA: currentSession.ratingsA,
+    missedEvents: currentSession.missedEvents
+  };
+
+  const existIdx = sessions.findIndex(s => s.id === record.id);
+  if (existIdx >= 0) sessions[existIdx] = record;
+  else sessions.unshift(record);
+
+  writeSessions(sessions);
+  showToast(`💾 已儲存「${record.payload.name}」戰績！`);
+  if (goBoard) switchView('board');
+}
+
+function reopenSession(id) {
+  const sessions = loadSessions();
+  const rec = sessions.find(s => s.id === id);
+  if (!rec) return;
+  const engine = runFullLifetimeBacktest(rec.payload);
+  currentSession = {
+    id: rec.id,
+    lockedAt: rec.lockedAt,
+    payload: rec.payload,
+    engine,
+    ratingsB: rec.ratingsB || {},
+    ratingsA: rec.ratingsA || {},
+    missedEvents: rec.missedEvents || []
+  };
+  renderCurrentSession();
+  document.getElementById('inputCard').classList.add('hidden');
+  document.getElementById('resultArea').classList.remove('hidden');
+  switchView('test');
+  switchTrack('B');
+}
+
+function deleteSession(id) {
+  if (!confirm('確定刪除此位朋友嘅盲測紀錄？')) return;
+  const next = loadSessions().filter(s => s.id !== id);
+  writeSessions(next);
+  renderScoreboard();
+}
+
+function clearAllSessions() {
+  if (!confirm('確定清空所有 Gathering 盲測戰績？建議先按「一鍵複製覆盤報告」備份！')) return;
+  writeSessions([]);
+  renderScoreboard();
+  showToast('已清空所有紀錄');
+}
+
+function renderScoreboard() {
+  const sessions = loadSessions();
+  document.getElementById('savedCountBadge').textContent = sessions.length;
+
+  let bRated = 0, bPts = 0, bHits = 0, bHalves = 0, bDomChk = 0, bDomOk = 0;
+  let aRated = 0, aPts = 0;
+  let totalMissed = 0;
+
+  for (const s of sessions) {
+    const mB = s.summary.mB, mA = s.summary.mA;
+    bRated += mB.rated; bPts += mB.pts; bHits += mB.hits; bHalves += mB.halves;
+    bDomChk += mB.domChecked; bDomOk += mB.domRight;
+    aRated += mA.rated; aPts += mA.pts;
+    totalMissed += s.summary.missedCount || 0;
+  }
+
+  const bPct = bRated > 0 ? (bPts / bRated) * 100 : null;
+  const aPct = aRated > 0 ? (aPts / aRated) * 100 : null;
+  const caught = bHits + bHalves * 0.5;
+  const recallPct = (caught + totalMissed) > 0 ? (caught / (caught + totalMissed)) * 100 : null;
+  const domPct = bDomChk > 0 ? (bDomOk / bDomChk) * 100 : null;
+
+  document.getElementById('bdTrackB').textContent = bPct !== null ? `${bPct.toFixed(1)}%` : '—';
+  document.getElementById('bdTrackBSub').textContent = `${bPts}/${bRated} 條已評`;
+
+  document.getElementById('bdTrackA').textContent = aPct !== null ? `${aPct.toFixed(1)}%` : '—';
+  document.getElementById('bdTrackASub').textContent = `${aPts}/${aRated} 條已評`;
+
+  document.getElementById('bdRecall').textContent = recallPct !== null ? `${recallPct.toFixed(1)}%` : '—';
+  document.getElementById('bdRecallSub').textContent = `捉到 ${caught} / 漏 ${totalMissed}`;
+
+  if (sessions.length === 0) {
+    document.getElementById('bdExtraStats').innerHTML = '尚未有已儲存嘅盲測紀錄。去「🔮 盲測」頁同第一位朋友試玩先！';
+    document.getElementById('boardFriendList').innerHTML = '<div style="font-size:13px;color:var(--muted);">暫無紀錄。</div>';
+    return;
+  }
+
+  const deltaTxt = (bPct !== null && aPct !== null)
+    ? `｜軌道 B 相對網站原版：<strong>${(bPct - aPct >= 0 ? '+' : '') + (bPct - aPct).toFixed(1)}%</strong>`
+    : '';
+  document.getElementById('bdExtraStats').innerHTML = `
+    已測樣本：<strong>${sessions.length} 位朋友</strong>
+    ｜事件領域準確率：<strong>${domPct !== null ? `${domPct.toFixed(1)}%（${bDomOk}/${bDomChk}）` : '未標記'}</strong>
+    ${deltaTxt}
+  `;
+
+  document.getElementById('boardFriendList').innerHTML = sessions.map(s => {
+    const mB = s.summary.mB, mA = s.summary.mA;
+    const bTxt = mB.precision !== null ? `${mB.precision.toFixed(0)}% (${mB.pts}/${mB.rated})` : '未評';
+    const aTxt = mA.precision !== null ? `${mA.precision.toFixed(0)}% (${mA.pts}/${mA.rated})` : '未評';
+    return `
+      <div class="friend-row">
+        <div class="friend-row-top">
+          <div>
+            <strong style="font-size:15px;">${escapeHtml(s.payload.name)}</strong>
+            <span style="font-size:12px;color:var(--muted);">（${s.payload.gender === 'M' ? '男' : '女'} · ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} · ${s.summary.pattern}）</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini-pill" onclick="reopenSession('${s.id}')">重開評分</button>
+            <button type="button" class="mini-pill" style="color:var(--red);" onclick="deleteSession('${s.id}')">刪</button>
+          </div>
+        </div>
+        <div class="friend-metrics">
+          <span>🎯 軌道 B：<strong>${bTxt}</strong></span>
+          <span>🤖 軌道 A：<strong>${aTxt}</strong></span>
+          <span>📝 漏報：<strong>${s.summary.missedCount || 0} 件</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function copyBacktestReport() {
+  const sessions = loadSessions();
+  if (!sessions.length) {
+    showToast('仲未有已儲存嘅朋友紀錄！');
+    return;
+  }
+  const lines = [];
+  lines.push('# 玄機合參 · Gathering 命盤盲測 Backtest 覆盤報告');
+  lines.push(`樣本數：${sessions.length} 位朋友`);
+  lines.push('');
+
+  sessions.forEach((s, idx) => {
+    const mB = s.summary.mB, mA = s.summary.mA;
+    lines.push(`## ${idx + 1}. ${s.payload.name}（${s.payload.gender === 'M' ? '男' : '女'}｜西曆 ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} ${s.payload.timeLabel}）`);
+    lines.push(`- 四柱：${s.summary.pillars}｜格局：${s.summary.pattern}｜第一藥神：${s.summary.primaryWx}`);
+    lines.push(`- 軌道 B 命中率：${mB.precision !== null ? mB.precision.toFixed(1) + '%' : '未評'} (${mB.pts}/${mB.rated})｜領域準確率：${mB.domAcc !== null ? mB.domAcc.toFixed(1) + '%' : '未標'}`);
+    lines.push(`- 軌道 A 命中率：${mA.precision !== null ? mA.precision.toFixed(1) + '%' : '未評'} (${mA.pts}/${mA.rated})`);
+    lines.push('- 軌道 B 逐年對答案：');
+    s.trackBPicks.forEach(p => {
+      const r = s.ratingsB?.[p.year] || {};
+      const stTxt = r.status === 'hit' ? '✅命中(1.0)' : r.status === 'half' ? '🟡差1年(0.5)' : r.status === 'miss' ? '❌唔中(0)' : '⬜未評';
+      const domTxt = r.domOk === true ? '[領域準]' : r.domOk === false ? '[領域不同]' : '';
+      lines.push(`  * ${p.year}(${p.gz}·${p.age}歲) [${p.domains.join('/')}] -> ${stTxt} ${domTxt} ${r.note ? '備註:' + r.note : ''}`);
+    });
+    if (s.missedEvents?.length) {
+      lines.push('- 漏報真實大事：');
+      s.missedEvents.forEach(ev => {
+        lines.push(`  * ${ev.year}年 [${ev.domain}] ${ev.note || ''} (反查: 軌道B強度=${ev.intensity}/#${ev.rankB}, 原版=${ev.trackAPts}分, 信號=${(ev.signals||[]).join('; ')})`);
+      });
+    }
+    lines.push('');
+  });
+
+  const text = lines.join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 已複製完整覆盤報告！返屋企直接貼返俾 AI');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('📋 已複製完整覆盤報告！');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function escapeAttr(s) {
+  return String(s || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+// Init badge count on boot
+document.getElementById('savedCountBadge').textContent = loadSessions().length;
+</script>
+</body>
+</html>
