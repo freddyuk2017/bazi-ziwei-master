@@ -3670,7 +3670,14 @@ function getInputPayload() {
   const useTrueSolar = timeMode === 'shichen' ? false : document.getElementById('inTrueSolar').checked;
   const gender = document.getElementById('inGender').value;
   const flowYear = parseInt(document.getElementById('inFlowYear').value) || 2027;
-  const name = document.getElementById('inName').value.trim() || `${y}-${m}-${d}`;
+  const nameEl = document.getElementById('inName');
+  let rawName = (nameEl?.value || '').trim();
+  const dateLabel = `${y}-${m}-${d}`;
+  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(rawName) && rawName !== dateLabel) {
+    rawName = dateLabel;
+    if (nameEl) nameEl.value = '';
+  }
+  const name = rawName || dateLabel;
   const intake = {
     qBg: (document.getElementById('qBg')||{}).value || '',
     qRole: (document.getElementById('qRole')||{}).value || '',
@@ -4271,7 +4278,7 @@ function loadProfileToForm(idx) {
   const db = loadDB();
   const p = db[idx];
   if (!p) return;
-  document.getElementById('inName').value = p.name;
+  document.getElementById('inName').value = /^\d{4}-\d{1,2}-\d{1,2}$/.test(p.name || '') ? '' : (p.name || '');
   document.getElementById('inCalType').value = 'solar';
   toggleCalType();
   document.getElementById('inGender').value = p.gender;
@@ -7639,6 +7646,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
         <div>
           <span class="thesis-badge">🎨 新手圖解速覽・全人話零術語</span>
           <div style="font-size:1.3rem;font-weight:800;color:#1a1f2b;margin-top:4px;">${p.name}：${thesis.styleTitle}</div>
+          <div class="small-note" style="margin-top:2px;">陽曆 ${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')} ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')} ｜ 農曆 ${bz.lunar.lYear}年${bz.lunar.isLeap?'閏':''}${bz.lunar.lMonth}月${bz.lunar.lDay}日 ${ZHI[bz.hz]}時（${p.gender==='M'?'乾造男命':'坤造女命'}）</div>
           <div class="ez-tags">
             <span class="ez-tag">#${thesis.contrastTag}</span>
             <span class="ez-tag">#${DG_SHORT.split('、')[0]}</span>
