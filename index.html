@@ -1353,33 +1353,59 @@
     #ritualRoot, #inkBloomOverlay, header .badge-priv, .tabs, .layout > div:first-child, .no-print, button { display: none !important; }
     .print-only { display: block !important; }
     body.ritual-active > header, body.ritual-active > .container { display: block !important; }
-    header { padding: 6px 0 8px; border-bottom: 2px solid #9a6e14; background: #fff !important; }
+    header { padding: 3px 0 6px !important; margin-bottom: 6px !important; border-bottom: 2px solid #9a6e14; background: #fff !important; }
+    header h1 { font-size: 1.22rem !important; margin: 0 !important; }
+    header .sub { font-size: 0.74rem !important; margin-top: 2px !important; }
     .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
     .layout { display: block !important; }
     .section { box-shadow: none !important; padding: 11px 14px !important; margin-bottom: 10px !important; }
     .alert-list { gap: 7px !important; }
     .alert-card { padding: 8px 11px !important; font-size: 0.82rem !important; line-height: 1.5 !important; }
+    .ink-frame { padding: 7px 8px !important; margin-bottom: 8px !important; }
+    .ink-caption { margin-top: 5px !important; font-size: 0.73rem !important; line-height: 1.38 !important; }
+    .ez-hero { padding: 11px 14px !important; margin-bottom: 8px !important; }
+    .ez-hero .ez-tags { margin: 5px 0 4px !important; gap: 5px !important; }
+    .ez-hero .ez-tag { padding: 2px 8px !important; font-size: 0.72rem !important; }
+    .ez-charts-2 { grid-template-columns: 1fr 1fr !important; gap: 9px !important; margin-bottom: 8px !important; break-before: page; page-break-before: always; }
+    .ez-chart-card { padding: 9px 12px !important; margin-bottom: 8px !important; }
+    .ez-chart-card h4 { margin: 0 0 6px !important; font-size: 0.9rem !important; }
+    .ez-chart-card svg { max-height: 220px !important; }
+    .ez-curve-card svg { max-height: 145px !important; }
+    #easyCrossroadsHost { break-before: page; page-break-before: always; }
+    .cr-card { padding: 10px 13px !important; margin-bottom: 10px !important; }
+    .ez-six-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
     .ez-chart-card, .ez-hero, .ink-frame, .alert-card, .ez-mini-card, .thesis-hero, .quote-box,
     .pillar-box, .dy-box, .zw-grid, .cr-card, .a90-card, .a90-section, .star-medallion-bar, .season-scroll-banner, .season-quad-strip,
     .wx-guide-box, .zeday-card, .cmp-pair-grid, .cmp-dim-grid, .compat-sync-cell, .compat-principle-box, .compat-tongguan-card, table tr {
       break-inside: avoid; page-break-inside: avoid; box-shadow: none !important;
     }
     .a90-section { break-inside: avoid; page-break-inside: avoid; }
-    .a90-section .season-scroll-banner { max-height: 98px !important; margin: 6px 0 7px !important; }
-    .a90-card { padding: 9px 10px !important; font-size: 0.79rem !important; line-height: 1.48 !important; }
+    .a90-section .season-scroll-banner { max-height: 92px !important; margin: 6px 0 7px !important; }
+    .a90-card { padding: 8px 9px !important; font-size: 0.78rem !important; line-height: 1.46 !important; }
+    .a90-top { align-items: flex-start !important; gap: 4px !important; }
+    .a90-top strong { font-size: 0.78rem !important; line-height: 1.3 !important; }
+    .a90-badge { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 0.69rem !important; }
     .wx-guide-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
     .wx-guide-section .quote-box { padding: 8px 11px !important; margin-bottom: 8px !important; font-size: 0.8rem !important; line-height: 1.48 !important; }
     .wx-guide-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
     .wx-guide-box { padding: 8px 10px !important; font-size: 0.77rem !important; line-height: 1.46 !important; }
     .wx-guide-box h4 { margin: 0 0 5px !important; font-size: 0.85rem !important; }
     .dayun-section { break-before: page; page-break-before: always; }
-    .dayun-section .dayun-strip { margin-bottom: 10px !important; }
+    .dayun-section .dayun-strip { margin-bottom: 7px !important; }
+    .dayun-section .dy-box { padding: 4px 3px !important; font-size: 0.72rem !important; }
+    .dayun-section .alert-list { gap: 5px !important; }
+    .dayun-section .alert-card { padding: 6px 10px !important; font-size: 0.74rem !important; line-height: 1.38 !important; }
+    .dayun-section .dy-head-row { flex-wrap: nowrap !important; gap: 6px !important; margin-bottom: 3px !important; }
+    .dayun-section .dy-head-title { font-size: 0.84rem !important; }
+    .dayun-section .pill { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 0.69rem !important; padding: 1px 7px !important; }
+    .zw-diag-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
     .flow-months-section { break-before: page; page-break-before: always; }
     .season-quad-strip { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; margin: 6px 0 8px !important; }
     .season-quad-item img { height: 64px !important; }
     .season-quad-cap { padding: 4px 5px !important; font-size: 0.7rem !important; }
     table th, table td { padding: 6px 7px !important; font-size: 0.78rem !important; line-height: 1.45 !important; }
-    .star-medallion-bar { flex-direction: row !important; text-align: left !important; }
+    .star-medallion-bar { flex-direction: row !important; text-align: left !important; padding: 7px 11px !important; margin: 6px 0 !important; gap: 10px !important; }
+    .star-medallion-img { width: 64px !important; height: 64px !important; }
     .cmp-sec-title { break-after: avoid; page-break-after: avoid; margin: 11px 0 6px !important; }
     .compat-chapter-keep { break-inside: avoid; page-break-inside: avoid; }
     .compat-score-box { flex-wrap: nowrap !important; padding: 9px 12px !important; margin-bottom: 8px !important; }
@@ -1412,15 +1438,17 @@
     body.print-mode-full #t-ziwei,
     body.print-mode-full #t-flow { break-before: page; page-break-before: always; }
     /* Lock desktop multi-column grids so A4 portrait (~720px) never triggers mobile media queries */
-    .zw-grid { grid-template-columns: repeat(4, 1fr) !important; grid-template-rows: repeat(4, minmax(112px, auto)) !important; gap: 5px !important; }
-    .zw-center { grid-column: 2 / 4 !important; grid-row: 2 / 4 !important; padding: 10px !important; font-size: 0.76rem !important; }
-    .zw-cell { padding: 6px !important; font-size: 0.72rem !important; }
+    .zw-grid { grid-template-columns: repeat(4, 1fr) !important; grid-template-rows: repeat(4, minmax(134px, auto)) !important; gap: 6px !important; }
+    .zw-center { grid-column: 2 / 4 !important; grid-row: 2 / 4 !important; padding: 10px !important; font-size: 0.78rem !important; }
+    .zw-cell { padding: 7px !important; font-size: 0.74rem !important; }
     .dayun-strip { grid-template-columns: repeat(8, 1fr) !important; gap: 4px !important; }
-    .ez-charts-2 { grid-template-columns: 1fr 1fr !important; }
-    .ez-grid-6 { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
-    .ez-mini-card { padding: 8px 10px !important; font-size: 0.79rem !important; line-height: 1.48 !important; }
-    .ez-luck-bar { grid-template-columns: repeat(3, 1fr) !important; }
-    .ez-m-bars { grid-template-columns: repeat(12, 1fr) !important; height: 140px !important; }
+    .ez-grid-6 { grid-template-columns: 1fr 1fr !important; gap: 9px !important; }
+    .ez-mini-card { padding: 9px 11px !important; font-size: 0.8rem !important; line-height: 1.5 !important; }
+    .ez-luck-bar { grid-template-columns: repeat(3, 1fr) !important; gap: 7px !important; margin-top: 7px !important; }
+    .ez-luck-item { padding: 7px 9px !important; font-size: 0.77rem !important; line-height: 1.4 !important; }
+    .ez-m-bars { grid-template-columns: repeat(12, 1fr) !important; height: auto !important; padding: 8px 6px 6px !important; align-items: end !important; }
+    .ez-m-col { gap: 2px !important; }
+    .ez-m-track { height: 68px !important; }
     .a90-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 7px !important; }
     .row2-stack { grid-template-columns: 1fr 1fr !important; }
     .cr-windows { grid-template-columns: 1fr 1fr !important; }
@@ -3777,8 +3805,8 @@ function renderBaZiTab(p, bz, zw, thesis) {
   const dyDetailHtml = dyReviews.map((rv, i) => {
     const d = rv.d;
     return `<div id="dy-card-${i}" class="alert-card ${rv.cardCls}" style="${rv.isNow ? 'border-width:2px;box-shadow:0 0 0 1px rgba(212,175,55,0.5);' : ''}">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <div style="font-size:0.96rem;font-weight:700;color:var(--text);">
+      <div class="dy-head-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <div class="dy-head-title" style="font-size:0.96rem;font-weight:700;color:var(--text);">
           第 ${i+1} 步大運：${d.age}–${d.age+9} 歲（${d.year}–${d.year+9}）｜
           <span class="${WX_CLS[GAN_WX[d.g]]}">${GAN[d.g]}</span><span class="${WX_CLS[ZHI_WX[d.z]]}">${ZHI[d.z]}</span>
           <span style="font-size:0.8rem;color:var(--muted)">（干：${rv.ssG}${rv.gFav?'喜':'忌'} ／ 支：${rv.ssZ}${rv.zFav?'喜':'忌'}）</span>
@@ -3933,7 +3961,7 @@ function renderZiWeiTab(p, bz, zw) {
       </div>
     </div>
 
-    <div class="section">
+    <div class="section zw-diag-section">
       <h3>🔪 中州派銳利痛點掃描（空劫・六煞・疊忌直斷）</h3>
       <div class="alert-list">
         ${zwDiag.map(d => `<div class="alert-card ${d.cls}"><strong>${d.title}</strong><br>${d.body}</div>`).join('')}
@@ -7117,7 +7145,7 @@ function evaluateCrossroads(scenarioKey, p, bz, zw, months, top3M, low3M) {
   score = Math.max(25, Math.min(94, Math.round(score)));
   const cls = score >= 70 ? 'good' : score <= 48 ? 'danger' : 'warn';
   const light = score >= 70 ? '🟢 綠燈・宜果斷佈局出手' : score <= 48 ? '🔴 紅燈・切忌硬衝，先守為上' : '🟡 黃燈・小步試水，忌 All-in';
-  return { key: scenarioKey, score, cls, light, ev, nextMove, bestWin: `${top3M[0].lbl}（${top3M[0].dt}起）、${top3M[1].lbl}（${top3M[1].dt}起）`, avoidWin: `${low3M[0].lbl}（${low3M[0].dt}起）、${low3M[1].lbl}（${low3M[1].dt}起）` };
+  return { key: scenarioKey, score, cls, light, ev, nextMove, bestWin: `<span style="white-space:nowrap;">${top3M[0].lbl}（${top3M[0].dt}起）</span>、<span style="white-space:nowrap;">${top3M[1].lbl}（${top3M[1].dt}起）</span>`, avoidWin: `<span style="white-space:nowrap;">${low3M[0].lbl}（${low3M[0].dt}起）</span>、<span style="white-space:nowrap;">${low3M[1].lbl}（${low3M[1].dt}起）</span>` };
 }
 
 function buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeKey = activeCrossroadsKey) {
@@ -7229,7 +7257,7 @@ function build90DayCardsHtml(p, bz, zw, months) {
         <div>
           <div class="a90-top">
             <strong>第 ${idx + 1} 階段・${fy} ${mObj.lbl}（${mObj.dt}起）</strong>
-            <span style="font-size:0.74rem;font-weight:700;">${statusBadge}</span>
+            <span class="a90-badge" style="font-size:0.74rem;font-weight:700;white-space:nowrap;flex-shrink:0;">${statusBadge}</span>
           </div>
           <div style="margin-top:8px;"><b>✅ 本月最該做：</b>${doAction}</div>
           <div style="margin-top:6px;color:#6b2c1a;"><b>🚫 本月絕對忍手：</b>${dontAction}</div>
@@ -7711,7 +7739,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     <!-- 圖 1 + 圖 2：雷達圖 × 五行甜甜圈 -->
     <div class="ez-charts-2">
       <div class="ez-chart-card">
-        <h4><span>🕸️ 六大範疇能力雷達圖</span><span style="font-size:0.74rem;color:var(--muted)">一眼睇強項與盲點</span></h4>
+        <h4><span>📊 六大範疇能力雷達圖</span><span style="font-size:0.74rem;color:var(--muted)">一眼睇強項與盲點</span></h4>
         ${buildRadarSvg(radarDims)}
       </div>
       <div class="ez-chart-card">
@@ -7724,7 +7752,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     </div>
 
     <!-- 圖 3：一生 80 年運勢折線圖 -->
-    <div class="ez-chart-card" style="margin-bottom:14px;">
+    <div class="ez-chart-card ez-curve-card" style="margin-bottom:14px;">
       <h4><span>📈 一生 80 年運勢起伏圖</span><span style="font-size:0.74rem;color:var(--muted)">★ 標示你而家所在十年</span></h4>
       ${buildLifeCurveSvg(dyPts)}
       <div class="ez-luck-bar" style="margin-top:10px;">
@@ -7744,7 +7772,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     </div>
 
     <!-- 圖 4：今年 12 個月紅綠燈柱狀圖 -->
-    <div class="ez-chart-card" style="margin-bottom:14px;">
+    <div class="ez-chart-card ez-months-card" style="margin-bottom:14px;">
       <h4><span>🌡️ ${fy} 年 12 個月運勢紅綠燈</span><span style="font-size:0.74rem;color:var(--muted)">綠＝進攻 ｜ 黃＝平穩 ｜ 紅＝忍手</span></h4>
       <div class="ez-m-bars">
         ${months.map(x => `
@@ -7758,11 +7786,11 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       <div class="row2-stack" style="margin-top:10px;">
         <div class="alert-card good" style="padding:10px 12px;">
           <b>🟢 ${fy} 年最旺 3 個月（宜主動爭取／拍板）：</b><br>
-          ${top3M.map(x => `<b>${x.lbl}</b>（${x.dt}起）`).join('　｜　')}
+          ${top3M.map(x => `<span style="white-space:nowrap;"><b>${x.lbl}</b>（${x.dt}起）</span>`).join('、')}
         </div>
         <div class="alert-card danger" style="padding:10px 12px;">
           <b>🔴 ${fy} 年最要忍手 3 個月（宜守唔好衝動）：</b><br>
-          ${low3M.map(x => `<b>${x.lbl}</b>（${x.dt}起）`).join('　｜　')}
+          ${low3M.map(x => `<span style="white-space:nowrap;"><b>${x.lbl}</b>（${x.dt}起）</span>`).join('、')}
         </div>
       </div>
     </div>
@@ -7772,7 +7800,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     <div id="easyAction90Host">${action90Html}</div>
     <div id="easyWallpaperHost">${wallpaperCardHtml}</div>
 
-    <div class="section" style="margin-bottom:0;">
+    <div class="section ez-six-section" style="margin-bottom:0;">
       <h3>🃏 六大範疇「一句講晒」人話速查卡</h3>
       <div class="ez-grid-6">
         ${easyCards.map(c => `
