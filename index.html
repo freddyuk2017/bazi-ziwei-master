@@ -7454,11 +7454,52 @@ function buildLifeCurveSvg(dyPts) {
   </svg>`;
 }
 
-function firstSentence(txt, maxLen = 58) {
+function stripDbPrefix(txt) {
   if (!txt) return '';
-  const clean = txt.replace(/<[^>]+>/g, '').replace(/^[^：]+：/, '').trim();
-  const s = clean.split(/[。！？]/)[0] || clean;
-  return s.length > maxLen ? s.slice(0, maxLen) + '…' : s + '。';
+  return String(txt)
+    .replace(/<[^>]+>/g, '')
+    .replace(/^(?:官祿見|夫妻見|財帛見|年柱見|日支坐)[^：]{1,6}：/, '')
+    .trim();
+}
+
+function cleanCardText(txt) {
+  const s = stripDbPrefix(txt);
+  if (!s) return '';
+  return /[。！？]$/.test(s) ? s : s + '。';
+}
+
+function firstClause(txt) {
+  const s = stripDbPrefix(txt);
+  if (!s) return '';
+  const m = s.match(/^[^；。！？]+/);
+  const head = (m ? m[0] : s).trim();
+  return /[。！？]$/.test(head) ? head : head + '。';
+}
+
+function extractPatternFlaw(txt) {
+  const fallback = '切忌頻密轉行重新嚟過，深耕口碑回報最大。';
+  if (!txt) return fallback;
+  const clean = String(txt).replace(/<[^>]+>/g, '').trim();
+  const idx = clean.indexOf('死穴');
+  if (idx === -1) return fallback;
+  let body = clean.slice(idx + 2).trim();
+  if (!body) return fallback;
+  if (!/^係/.test(body)) body = '係' + body;
+  return '最大死穴' + (/[。！？]$/.test(body) ? body : body + '。');
+}
+
+function formatMingForHero(txt) {
+  const s = cleanCardText(txt);
+  if (!s) return '';
+  return s.replace(/^天生革新者/, '係天生革新者');
+}
+
+function firstSentence(txt, maxLen = 58) {
+  const s = stripDbPrefix(txt);
+  if (!s) return '';
+  if (s.length <= maxLen) return /[。！？]$/.test(s) ? s : s + '。';
+  const head = firstClause(s);
+  return head.length <= maxLen + 14 ? head : (/[。！？]$/.test(s) ? s : s + '。');
 }
 
 function renderBeginnerTab(p, bz, zw, thesis) {
@@ -7561,25 +7602,25 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     {
       icon:'💼', name:'事業工作', cls: scCareer >= 72 ? 'good' : scCareer <= 55 ? 'warn' : '',
       tag: scCareer >= 72 ? '🟢 實力上位型' : '🟡 越磨越強型',
-      doTxt: firstSentence(ZW_STAR_DB[guanStar0]?.career || BZ_PATTERN_DB[bz.pattern]?.text, 64),
-      dontTxt: guan.p.sha.length ? `${SHA_TRAIT[guan.p.sha[0]]?.biz || '職場多變動，忌衝動裸辭'}。` : firstSentence(BZ_PATTERN_DB[bz.pattern]?.text.split('死穴')[1] || '切忌頻密轉行重新嚟過，深耕口碑回報最大。', 54)
+      doTxt: cleanCardText(ZW_STAR_DB[guanStar0]?.career || BZ_PATTERN_DB[bz.pattern]?.text),
+      dontTxt: guan.p.sha.length ? `${SHA_TRAIT[guan.p.sha[0]]?.biz || '職場多變動，忌衝動裸辭'}。` : extractPatternFlaw(BZ_PATTERN_DB[bz.pattern]?.text)
     },
     {
       icon:'❤️', name:'愛情婚姻', cls: scLove >= 72 ? 'good' : scLove <= 55 ? 'danger' : 'warn',
       tag: scLove >= 72 ? '🟢 隊友加分型' : '🔴 寧缺勿濫型',
-      doTxt: firstSentence(ZW_STAR_DB[qiStar0]?.love, 64),
-      dontTxt: qi.p.sha.length ? `${SHA_TRAIT[qi.p.sha[0]]?.love}。` : firstSentence(SPOUSE_SS_DB[dzSS], 56)
+      doTxt: cleanCardText(ZW_STAR_DB[qiStar0]?.love),
+      dontTxt: qi.p.sha.length ? `${SHA_TRAIT[qi.p.sha[0]]?.love}。` : cleanCardText(SPOUSE_SS_DB[dzSS])
     },
     {
       icon:'💰', name:'財富守財', cls: hasKJ ? 'danger' : scWealth >= 74 ? 'good' : 'warn',
       tag: hasKJ ? '🔴 防活錢蒸發' : scWealth >= 74 ? '🟢 穩健儲財型' : '🟡 靠實力累積',
-      doTxt: firstSentence(ZW_STAR_DB[caiStar0]?.wealth, 64),
+      doTxt: cleanCardText(ZW_STAR_DB[caiStar0]?.wealth),
       dontTxt: hasKJ ? '搵到錢一定要即刻抽 30–50% 轉去定存／物業鎖死，千祈唔好全部留喺高風險戶口！' : (cai.p.sha.length ? `${SHA_TRAIT[cai.p.sha[0]]?.money}。` : '忌為面子大洗同跟風高槓桿，長線複利最啱你。')
     },
     {
       icon:'🏠', name:'家庭長輩', cls: scHome >= 72 ? 'good' : 'warn',
       tag: scHome >= 72 ? '🟢 家宅係避風港' : '🟡 保持距離更和氣',
-      doTxt: firstSentence(YEAR_SS_DB[bz.pillars[0].ss], 64),
+      doTxt: cleanCardText(YEAR_SS_DB[bz.pillars[0].ss]),
       dontTxt: tian.p.sha.length ? '屋企容易為瑣事起火或搬動較多，保持居室整潔同各有獨處空間最實際。' : '多抽空食飯傾計，唔好將工作煩躁帶返屋企就已經滿分。'
     },
     {
@@ -7591,7 +7632,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     {
       icon:'🩺', name:'身體健康', cls: scHealth >= 72 ? 'good' : 'danger',
       tag: scHealth >= 72 ? '🟢 底子尚算穩陣' : '🔴 定期體檢唔慳得',
-      doTxt: `先天重點保養：${ZW_STAR_DB[jiStar0]?.health || '作息規律同減壓'}`,
+      doTxt: `先天重點保養：${ZW_STAR_DB[jiStar0]?.health || '作息規律同減壓。'}`,
       dontTxt: bz.primaryWx === 1 ? '體質偏寒濕，少飲冰凍、多曬太陽出汗暖身！' : bz.primaryWx === 4 ? '體質偏燥熱，最忌熬夜上火、記得多飲水早瞓！' : '最怕長期熬夜硬撐同細病拖延，感覺唔妥即睇醫生。'
     }
   ];
@@ -7600,7 +7641,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   lastEasySummaryText = [
     `【${p.name} 嘅專屬人設圖解報告】`,
     `🎭 格調：${thesis.styleTitle}（${thesis.contrastTag}）`,
-    `💬 一句睇清你：${DG_SHORT}；${firstSentence(ZW_STAR_DB[mingStar0]?.ming, 45)}`,
+    `💬 一句睇清你：本質${DG_SHORT}；${firstClause(ZW_STAR_DB[mingStar0]?.ming)}`,
     `⚡ 幸運充電：${LUCK_GUIDE.colName}｜${LUCK_GUIDE.charge}`,
     `📊 六維評分：事業 ${scCareer}｜守財 ${scWealth}｜感情 ${scLove}｜家庭 ${scHome}｜人脈 ${scSocial}｜體質 ${scHealth}`,
     `📈 人生黃金高峰：${bestDy.age}–${bestDy.age+9}歲（${bestDy.year}起）`,
@@ -7616,7 +7657,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   const inkGalleryHtml = buildInkGalleryHtml(p, bz, zw, thesis, 'inkGalleryImgMain');
   const seasonNames = { 11:'仲冬',0:'嚴冬',1:'季冬',2:'孟春',3:'仲春',4:'季春',5:'孟夏',6:'仲夏',7:'季夏',8:'孟秋',9:'仲秋',10:'季秋' };
   const tags = [`#${thesis.contrastTag}`, `#${DG_SHORT.split('、')[0]}`, `#急補${WX_NAME[bz.primaryWx]}能量`];
-  const oneLiner = `本質${DG_SHORT}；${firstSentence(ZW_STAR_DB[mingStar0]?.ming, 46)}`;
+  const oneLiner = `本質${DG_SHORT}；${firstClause(ZW_STAR_DB[mingStar0]?.ming)}`;
 
   lastEasyReportData = { p, bz, zw, thesis, meta: inkMeta, radarDims, LUCK_GUIDE, months, top3M, low3M, DG_SHORT, tags, oneLiner, dyPts, nowIdx, bestDy };
   const crossroadsHtml = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
@@ -7657,7 +7698,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       </div>
       ${starEmblemHtml}
       <div style="font-size:0.92rem;line-height:1.7;color:#2b3140;margin-top:4px;">
-        <b>💬 一句話睇清你：</b>你本質上<b>${DG_SHORT}</b>，內心處事節奏係「${firstSentence(ZW_STAR_DB[mingStar0]?.ming, 55)}」
+        <b>💬 一句話睇清你：</b>你本質上<b>${DG_SHORT}</b>。同時，你${formatMingForHero(ZW_STAR_DB[mingStar0]?.ming)}
       </div>
       <div class="ez-luck-bar">
         <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">🎨 開運幸運色</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.colName}</div></div>
@@ -7689,7 +7730,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       <div class="ez-luck-bar" style="margin-top:10px;">
         <div class="ez-luck-item">
           <div style="font-size:0.74rem;color:var(--gold);font-weight:700">★ 你而家行緊（${dyPts[nowIdx].age}–${dyPts[nowIdx].age+9}歲）</div>
-          <div style="margin-top:3px;">${dyPts[nowIdx].badge}<br><span style="font-size:0.79rem;color:#3a4152">${firstSentence(dyPts[nowIdx].stageTxt, 48)}</span></div>
+          <div style="margin-top:3px;">${dyPts[nowIdx].badge}<br><span style="font-size:0.79rem;color:#3a4152">${dyPts[nowIdx].stageTxt}</span></div>
         </div>
         <div class="ez-luck-item">
           <div style="font-size:0.74rem;color:var(--green);font-weight:700">🏆 人生黃金高峰（${bestDy.age}–${bestDy.age+9}歲）</div>
@@ -7697,7 +7738,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
         </div>
         <div class="ez-luck-item">
           <div style="font-size:0.74rem;color:var(--blue);font-weight:700">⏭️ 下一個十年（${nextDy.age}–${nextDy.age+9}歲）</div>
-          <div style="margin-top:3px;">${nextDy.badge}<br><span style="font-size:0.79rem;color:#3a4152">${firstSentence(nextDy.stageTxt, 48)}</span></div>
+          <div style="margin-top:3px;">${nextDy.badge}<br><span style="font-size:0.79rem;color:#3a4152">${nextDy.stageTxt}</span></div>
         </div>
       </div>
     </div>
