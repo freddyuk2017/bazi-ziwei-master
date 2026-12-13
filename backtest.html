@@ -1064,14 +1064,15 @@ function toJD(y, m, d, h = 0) {
   return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + h / 24 + B - 1524.5;
 }
 function jdToDate(jd) {
-  const z = Math.floor(jd + 0.5), f = jd + 0.5 - z;
+  let z = Math.floor(jd + 0.5), f = jd + 0.5 - z;
+  let mins = Math.round(f * 1440);
+  if (mins >= 1440) { mins -= 1440; z += 1; }
   const a = Math.floor((z - 1867216.25) / 36524.25);
   const A = z + 1 + a - Math.floor(a / 4);
   const B = A + 1524, C = Math.floor((B - 122.1) / 365.25), D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
   const day = B - D - Math.floor(30.6001 * E);
   const month = E < 14 ? E - 1 : E - 13;
   const year = month > 2 ? C - 4716 : C - 4715;
-  const mins = Math.round(f * 1440);
   return { year, month, day, hour: Math.floor(mins / 60), min: mins % 60 };
 }
 function sunLon(jd) {
@@ -1341,7 +1342,11 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
     primaryWx = 1;
     favSet.push(1);
     const hasYinBridge = (dWx === 3 && (yinPct >= 20 || pattern.includes('印')));
-    if (hasYinBridge) {
+    if (dg === 7 && mz === 11) {
+      favSet.push(4);
+      if (selfPct < 52) favSet.push(3);
+      avoidSet.push(2);
+    } else if (hasYinBridge) {
       if (selfPct < 52) favSet.push(dWx, 0); else favSet.push(0);
       avoidSet.push(4);
       if (wxScore[2] / totalPower * 100 >= 32) avoidSet.push(2);

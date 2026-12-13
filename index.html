@@ -2232,14 +2232,15 @@ function toJD(y, m, d, h = 0) {
   return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + h / 24 + B - 1524.5;
 }
 function jdToDate(jd) {
-  const z = Math.floor(jd + 0.5), f = jd + 0.5 - z;
+  let z = Math.floor(jd + 0.5), f = jd + 0.5 - z;
+  let mins = Math.round(f * 1440);
+  if (mins >= 1440) { mins -= 1440; z += 1; }
   const a = Math.floor((z - 1867216.25) / 36524.25);
   const A = z + 1 + a - Math.floor(a / 4);
   const B = A + 1524, C = Math.floor((B - 122.1) / 365.25), D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
   const day = B - D - Math.floor(30.6001 * E);
   const month = E < 14 ? E - 1 : E - 13;
   const year = month > 2 ? C - 4716 : C - 4715;
-  const mins = Math.round(f * 1440);
   return { year, month, day, hour: Math.floor(mins / 60), min: mins % 60 };
 }
 function sunLon(jd) {
@@ -2696,7 +2697,12 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
     primaryWx = 1; // 火為第一調候藥神
     favSet.push(1);
     const hasYinBridge = (dWx === 3 && (yinPct >= 20 || pattern.includes('印'))); // 庚辛冬月見土印，火生暖土生金！
-    if (hasYinBridge) {
+    if (dg === 7 && mz === 11) {
+      yongReasons.push(`<b>【亥月辛金・水火既濟】</b>辛金生於亥月水旺金寒，《窮通寶鑑》明言「先用壬水淘洗，急用丙火暖局解凍」：故以【火】為第一調候藥神照暖解凍，次喜【水】淘洗成珠${selfPct < 52 ? '與【金】護身' : ''}；最忌厚【土】過重埋沒珠光。`);
+      favSet.push(4);
+      if (selfPct < 52) favSet.push(3);
+      avoidSet.push(2);
+    } else if (hasYinBridge) {
       yongReasons.push(`<b>【調候兼官印相生】</b>表面上${GAN[dg]}金生扶黨佔 ${selfPct.toFixed(1)}%（${strength}），死板扶抑法容易誤判「金怕火剋而忌火」；但生於${ZHI[mz]}月寒冬濕寒之地，冰泥不生金，《窮通寶鑑》明言「調候為急」，加上原局印土（${yinPct.toFixed(0)}%）通關，見【火】先暖土、再由暖土生金，一舉兩得，故<b>【火】反為第一救應藥神</b>！`);
       if (selfPct < 52) {
         favSet.push(dWx, 0); // 偏弱：火暖土＋金助身＋木引丁
@@ -3726,7 +3732,7 @@ function buildDaYunReviews(bz, zw, p) {
     const jiPalLabel = dxJiPal ? palMeaningByAge(dxJiPal.name, stage) : '';
     const zwLine = `<b>🌟 同期紫微大限（${matchDX.a1}-${matchDX.a2}歲・${matchDX.gz}本命${palMeaningByAge(matchDX.pal, stage)}）：</b>坐【${dxPal.main.join('・') || '空宮'}${dxBirthTags ? '｜生年：' + dxBirthTags : ''}${dxPal.sha.length ? '｜煞：' + dxPal.sha.join('・') : ''}】。大限 <span style="color:var(--green)">${dxLuStar}化祿</span> 入本命${luPalLabel}（順遂助力點），<span style="color:var(--red)">${dxJiStar}化忌</span> 入本命${jiPalLabel}（呢十年最易受阻／內耗嘅提醒位）。`;
 
-    return { d, isNow, badge, cardCls, ssG, ssZ, gFav, zFav, quote: SS_QUOTES[ssG], stageTxt, prosLine, consLine, zwLine };
+    return { d, isNow, badge, cardCls, ssG, ssZ, gFav, zFav, gAvoid, zAvoid, quote: SS_QUOTES[ssG], stageTxt, prosLine, consLine, zwLine };
   });
 }
 
@@ -3904,7 +3910,7 @@ function renderBaZiTab(p, bz, zw, thesis) {
         <div class="dy-head-title" style="font-size:0.96rem;font-weight:700;color:var(--text);">
           第 ${i+1} 步大運：${d.age}–${d.age+9} 歲（${d.year}–${d.year+9}）｜
           <span class="${WX_CLS[GAN_WX[d.g]]}">${GAN[d.g]}</span><span class="${WX_CLS[ZHI_WX[d.z]]}">${ZHI[d.z]}</span>
-          <span style="font-size:0.8rem;color:var(--muted)">（干：${rv.ssG}${rv.gFav?'喜':'忌'} ／ 支：${rv.ssZ}${rv.zFav?'喜':'忌'}）</span>
+          <span style="font-size:0.8rem;color:var(--muted)">（干：${rv.ssG}${rv.gFav?'喜':rv.gAvoid?'忌':'平'} ／ 支：${rv.ssZ}${rv.zFav?'喜':rv.zAvoid?'忌':'平'}）</span>
           ${rv.isNow ? '<span class="pill" style="background:var(--gold);color:#fff;margin-left:4px">★ 目前大運</span>' : ''}
         </div>
         ${rv.badge}
@@ -4207,6 +4213,7 @@ function renderFlowTab(p, bz, zw) {
   const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz], bz.favWx, bz.avoidWx);
   const fgSS = getShiShen(bz.dg, fg);
   const fgFav = bz.favWx.includes(GAN_WX[fg]), fzFav = bz.favWx.includes(ZHI_WX[fz]);
+  const fgAvoid = bz.avoidWx.includes(GAN_WX[fg]), fzAvoid = bz.avoidWx.includes(ZHI_WX[fz]);
   const sixDomains = buildAnnualSixDomains(p, bz, zw, curDY, yrRels);
 
   // Solar term exact calendar ranges for the 12 months of flowYear
@@ -4331,7 +4338,7 @@ function renderFlowTab(p, bz, zw) {
     <div class="section">
       <h3>📅 ${fy} 年（${GAN[fg]}${ZHI[fz]}年・虛歲 ${zw.vAge} 歲）六大範疇全方位直斷</h3>
       <div class="quote-box" style="margin-bottom:14px;">
-        <strong>【八字流年】</strong>${GAN[fg]}（${fgSS}・${fgFav?'喜':'忌'}）坐 ${ZHI[fz]}（${fzFav?'喜':'忌'}）｜ 所行大運：${curDY.gz} ｜ 地支互動：${yrRels.length ? yrRels.map(r => r.txt.split('（')[0]).join('、') : '無重大刑沖'}<br>
+        <strong>【八字流年】</strong>${GAN[fg]}（${fgSS}・${fgFav?'喜':fgAvoid?'忌':'平'}）坐 ${ZHI[fz]}（${fzFav?'喜':fzAvoid?'忌':'平'}）｜ 所行大運：${curDY.gz} ｜ 地支互動：${yrRels.length ? yrRels.map(r => r.txt.split('（')[0]).join('、') : '無重大刑沖'}<br>
         <strong>【紫微流年】</strong>流命 ${zw.palaces[fz].gz}（${zw.palaces[fz].main.join('・')||'空宮'} ${zw.palaces[fz].sha.join('・')}）｜ 四化（${GAN[fg]}干）：<span style="color:var(--green)">${SIHUA[GAN[fg]][0]}祿</span>・${SIHUA[GAN[fg]][1]}權・${SIHUA[GAN[fg]][2]}科・<span style="color:var(--red)">${SIHUA[GAN[fg]][3]}忌</span>
       </div>
       <div class="row2" style="gap:10px;">
@@ -7638,7 +7645,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   // 1. 計算六大雷達分數（貼合真實命盤結構）
   const scCareer = clamp(72 + (guan.p.ji.length * 5) - (guan.p.sha.length * 7) - (guan.p.sihua.some(s=>s.type==='忌') ? 10 : 0) + (['傷官配印格','殺印相生格','食傷制殺格','正官格','正印格'].includes(bz.pattern) ? 8 : 0));
   const hasKJ = cai.p.sha.includes('地空') || cai.p.sha.includes('地劫') || fu.p.sha.includes('地空') || fu.p.sha.includes('地劫');
-  const scWealth = clamp(74 + (cai.p.ji.length * 4) - (cai.p.sha.length * 6) - (hasKJ ? 18 : 0) - (cai.p.sihua.some(s=>s.type==='忌') ? 10 : 0) + (cai.stars.some(s=>['武曲','天府','太陰','祿存'].includes(s)) ? 8 : 0));
+  const scWealth = clamp(74 + (cai.p.ji.length * 4) - (cai.p.sha.length * 6) - (hasKJ ? 18 : 0) - (cai.p.sihua.some(s=>s.type==='忌') ? 10 : 0) + ((cai.stars.some(s=>['武曲','天府','太陰'].includes(s)) || cai.p.ji.includes('祿存')) ? 8 : 0));
   const dzMain = CANG_GAN[bz.dz][0][0];
   const dzSS = getShiShen(bz.dg, dzMain);
   const scLove = clamp(74 - (qi.p.sha.length * 8) - (qi.p.sihua.some(s=>s.type==='忌') ? 14 : 0) + (bz.favWx.includes(GAN_WX[dzMain]) ? 8 : bz.avoidWx.includes(GAN_WX[dzMain]) ? -8 : 0));
@@ -8695,7 +8702,7 @@ const NAMING_WX_GUIDE = [
     radicals: '木、艹、竹、林、森、禾、彡、東、青、卯、寅',
     maleChars: ['柏','松','林','森','傑','楷','榮','棟','梓','樺','棋','毅','桐','茂','嘉','景','彬','彥','權','桓'],
     femaleChars: ['若','萱','芸','茜','菲','薇','欣','芳','菁','蕾','茵','蓉','芷','柔','蘭','茗','菱','楚','芝','苑'],
-    engNames: 'Ethan, Oliver, Liam, Marcus, Forest, Cedar, Chloe, Hazel, Ivy, Willow, Flora, Jasmine, Iris, Daphne',
+    engNames: 'Liam, Oliver, Forest, Cedar, Julian, Rowan, Chloe, Hazel, Ivy, Willow, Flora, Jasmine, Iris, Daphne',
     brandTip: '公司／品牌名宜帶「青、森、林、茂、木、竹、欣、榮、嘉、本」等向上成長意象；視覺配墨綠／原木色與修長直立字體。'
   },
   {
@@ -8703,7 +8710,7 @@ const NAMING_WX_GUIDE = [
     radicals: '火、日、光、灬、心、忄、南、赤、馬、午、丁',
     maleChars: ['明','陽','曦','暉','耀','朗','煜','哲','晉','振','志','忠','德','南','駿','燦','煥','昊','彰','廷'],
     femaleChars: ['晴','昕','曦','彤','丹','寧','暖','昭','晨','晶','樂','恬','靈','映','曉','夏','珍','瑤','炫','儷'],
-    engNames: 'Lucas, Leo, Phoenix, Ray, Daniel, Ethan, Nathan, Elena, Phoebe, Clara, Aurora, Stella, Ruby, Amber, Sunny',
+    engNames: 'Lucas, Leo, Phoenix, Ray, Daniel, Nathan, Adrian, Elena, Aurora, Stella, Ruby, Amber, Sunny, Scarlett',
     brandTip: '公司／品牌名宜帶「明、陽、耀、暉、光、鼎、晉、昇、樂、朗」等曝光與點燃意象；視覺配暖紅／琥珀金／橘調，加強能見度。'
   },
   {
@@ -8711,15 +8718,15 @@ const NAMING_WX_GUIDE = [
     radicals: '土、山、石、田、王、玉、辰、戌、丑、未、一',
     maleChars: ['城','培','均','坤','宇','安','軒','崇','峻','岳','維','偉','磊','堅','基','堂','峰','允','宥','辰'],
     femaleChars: ['怡','嵐','韻','恩','宛','依','容','婉','悠','羽','墨','聖','意','嫆','瑋','瑛','燕','安','允','頤'],
-    engNames: 'Adam, Arthur, Owen, Oscar, Hugo, Alan, Henry, Emma, Hannah, Olivia, Sophia, Aria, Vera, Grace, Ava',
+    engNames: 'Adam, Arthur, Oscar, Hugo, Alan, Henry, Ethan, Emma, Hannah, Olivia, Sophia, Aria, Vera, Ava',
     brandTip: '公司／品牌名宜帶「基、恒、信、安、泰、城、域、堂、基業、山」等穩健信譽意象；視覺配大地金／米杏／穩重襯線體。'
   },
   {
     wx: 3, name: '金', yin: '商音（發音清脆俐落、如 s/c/z/x 齒音清銳）',
     radicals: '釒、金、刂、王、玉、白、西、辛、酉、申、石',
     maleChars: ['銘','錦','銳','鋒','鈞','鎮','鏗','錫','剛','勝','誠','瑞','靖','修','釗','承','睿','信','銓','琛'],
-    femaleChars: ['鈺','瑜','珊','琳','琪','璇','靜','思','詩','舒','悅','素','心','姿','真','瑾','歆','純','馨','霓'],
-    engNames: 'Sterling, Victor, Rex, Charles, Simon, Sean, Cedric, Marcus, Clara, Celine, Grace, Serena, Sylvia, Audrey, Celeste',
+    femaleChars: ['鈺','瑜','珊','琳','琪','璇','靜','思','詩','舒','悅','素','書','姿','真','瑾','歆','純','馨','霓'],
+    engNames: 'Sterling, Victor, Rex, Charles, Simon, Sean, Cedric, Clara, Celine, Grace, Serena, Sylvia, Audrey, Celeste',
     brandTip: '公司／品牌名宜帶「金、銘、銳、錦、誠、信、瑞、鼎、鉑、鋒、利」等專業精準意象；視覺配極簡銀白／香檳金／銳利無襯線體。'
   },
   {
