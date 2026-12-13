@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>玄機合參・宋韻命格館 — 正統子平八字 × 紫微斗數免費起盤</title>
-<meta name="description" content="30 秒免費生成專屬宋代青綠水墨人物畫、9:16 手機開運海報、4 頁新手圖解 PDF 及雙人合盤總覽。正統子平八字 × 王亭之中州派紫微斗數合參。">
+<meta name="description" content="30 秒免費生成專屬宋代青綠水墨人物畫、9:16 手機開運海報、4 頁新手圖解 PDF 及雙人合盤總覽。正統子平八字 × 港台三合飛星紫微斗數合參。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="玄機合參・宋韻命格館 — 正統八字 × 紫微斗數免費起盤">
 <meta property="og:description" content="30 秒免費畫出你嘅專屬宋代水墨人物畫、9:16 分享海報、4 頁新手圖解 PDF 同雙人合盤分數速覽！">
@@ -1676,7 +1676,7 @@
 <header>
   <div>
     <h1>玄機合參 — 正統子平八字 × 紫微斗數專業分析系統</h1>
-    <p>天文節氣＋農曆引擎 (1900–2100) ｜ 《子平真詮》・《窮通寶鑑》・《滴天髓》・《紫微斗數全書》中州派合參</p>
+    <p>天文節氣＋農曆引擎 (1900–2100) ｜ 《子平真詮》・《窮通寶鑑》・《滴天髓》・《紫微斗數全書》三合飛星合參</p>
   </div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <button type="button" class="btn btn-sub no-print" onclick="openRitualMode()" style="border-color:#d4bc88;color:#7a5610;background:#fffaf0;">✨ 新手儀式引導</button>
@@ -2004,7 +2004,7 @@ function buildPricingTabHtml() {
     <h3>💎 完整典藏命書價目與預約下單（100% 匿名保密・24 小時內發送高清 PDF）</h3>
     <div class="quote-box" style="margin-bottom:14px;">
       <b>🆓 網站免費體驗已包含：</b>專屬宋代青綠水墨人物畫（含 PNG／9:16 IG 分享海報／手機開運鎖屏）、<b>4 頁免費新手圖解 PDF</b>、未來 90 日行動卡、以及雙人合盤國畫與六維分數速覽。<br>
-      <b>🔒 付費完整典藏 PDF 升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 王亭之中州派紫微斗數深度合參生成，<b>有一說一、絕唔擦鞋</b>，全彩 A4 精裝排版，方便永久收藏！
+      <b>🔒 付費完整典藏 PDF 升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 港台三合飛星紫微斗數深度合參生成，<b>有一說一、絕唔擦鞋</b>，全彩 A4 精裝排版，方便永久收藏！
     </div>
 
     <div class="pricing-grid">
@@ -2339,7 +2339,8 @@ function getTrueSolarOffsetMin(y, m, d, lon) {
   const doy = Math.round(toJD(y, m, d) - toJD(y, 1, 1)) + 1;
   const B = 2 * Math.PI * (doy - 81) / 365.0;
   const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  return (lon - 120.0) * 4.0 + eot;
+  const stdMeridian = (lon >= 100 && lon <= 125) ? 120.0 : Math.round(lon / 15.0) * 15.0;
+  return (lon - stdMeridian) * 4.0 + eot;
 }
 
 // ============================================================================
@@ -2528,11 +2529,14 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
     if (effMin < 0) { effMin += 1440; dayShift = -1; }
     else if (effMin >= 1440) { effMin -= 1440; dayShift = 1; }
   }
-  const effH = Math.floor(effMin / 60), effM = Math.round(effMin % 60);
+  let effTotalMin = Math.round(effMin);
+  if (effTotalMin >= 1440) { effTotalMin -= 1440; dayShift += 1; }
+  else if (effTotalMin < 0) { effTotalMin += 1440; dayShift -= 1; }
+  const effH = Math.floor(effTotalMin / 60), effM = effTotalMin % 60;
   const baseJD = toJD(y, m, d, 0) + dayShift;
   const effDate = jdToDate(baseJD);
-  // UTC JD of exact birth moment
-  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - 8 / 24;
+  const stdTzHrs = (lon >= 100 && lon <= 125) ? 8 : Math.round(lon / 15);
+  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - stdTzHrs / 24;
 
   // Solar Terms for year pillar (立春 = 315 deg)
   const lichunJD = findSolarTerm(y, 315);
@@ -2612,17 +2616,38 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const selfPower = wxScore[dWx] + wxScore[yinWx];
   const totalPower = wxScore.reduce((a, b) => a + b, 0);
   const selfPct = selfPower / totalPower * 100;
+  const extSelfPct = Math.max(0, (selfPower - 10) / Math.max(1, totalPower - 10) * 100);
+  let specialPatternAlert = '';
+  if (extSelfPct <= 14) {
+    specialPatternAlert = `⚠️ <b>疑入「從格」（從財／從殺／從兒）邊緣提醒：</b>剔除日主自身後，原局其餘七字生扶僅佔 ${extSelfPct.toFixed(1)}%。若地支確實無印星或比劫強根，正統子平會以「順從旺神」論喜忌（與常規身弱扶抑相反），建議人工覆核原局是否成真從格。`;
+  } else if (extSelfPct >= 78) {
+    specialPatternAlert = `⚠️ <b>疑入「專旺格」（曲直／炎上／稼穡／從革／潤下）邊緣提醒：</b>剔除日主自身後，其餘七字生扶高達 ${extSelfPct.toFixed(1)}%。若滿盤一氣專旺無強官殺逆剋，古法主「順旺洩秀」，建議人工覆核。`;
+  }
 
-  // Determine Classical Pattern (《子平真詮》格局) BEFORE YongShen reconciliation
-  const mainMonthGan = CANG_GAN[mz][0][0];
-  let pattern = getShiShen(dg, mainMonthGan) + '格';
+  // Determine Classical Pattern (《子平真詮》月令透干取格 ＋ 五陽有刃／五陰月劫)
+  const monthCangGans = CANG_GAN[mz].map(([cg]) => cg);
+  const visibleStems = [mg, hg, yg];
+  let patternGan = monthCangGans[0];
+  let patternSource = '月令本氣';
+  for (let i = 0; i < monthCangGans.length; i++) {
+    const cg = monthCangGans[i];
+    if (visibleStems.includes(cg)) {
+      const ssCand = getShiShen(dg, cg);
+      if (i === 0 || (ssCand !== '比肩' && ssCand !== '劫財')) {
+        patternGan = cg;
+        patternSource = i === 0 ? '月令本氣透干' : (i === 1 ? '月令中氣透干' : '月令餘氣透干');
+        break;
+      }
+    }
+  }
+  let pattern = getShiShen(dg, patternGan) + '格';
   const mSS = getShiShen(dg, mg), hSS = getShiShen(dg, hg), ySS = getShiShen(dg, yg);
   const allSS = [ySS, mSS, hSS];
   if (pattern === '傷官格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '傷官配印格';
   else if (pattern === '七殺格' && (allSS.includes('食神') || allSS.includes('傷官'))) pattern = '食傷制殺格';
   else if (pattern === '七殺格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '殺印相生格';
   else if (pattern === '比肩格') pattern = '建祿格';
-  else if (pattern === '劫財格') pattern = '陽刃 / 月刃格';
+  else if (pattern === '劫財格') pattern = (dg % 2 === 0) ? '陽刃格' : '月劫格';
 
   const qtbj = QTBJ[GAN[dg]][ZHI[mz]];
 
@@ -2680,6 +2705,11 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       }
       avoidSet.push(4); // 寒水雪上加霜
       if (wxScore[2] / totalPower * 100 >= 32) avoidSet.push(2); // 若無火再堆大量濕土反成埋金
+    } else if (dWx === 3) {
+      yongReasons.push(`<b>【寒金喜火暖局・土金護身】</b>${GAN[dg]}金生於${ZHI[mz]}月水冷金寒之地，《窮通寶鑑》以【火】為第一調候救應藥神（解凍照暖、免寒水洩盡金氣）；因原局印土未算厚重，次喜【${selfPct < 52 ? '土・金' : '木'}】${selfPct < 52 ? '暖土生金兼比劫護身' : '疏土引丁鍛鍊成器'}，最忌寒【水】氾濫令金沉水底。`);
+      if (selfPct < 52) favSet.push(2, 3);
+      else favSet.push(0);
+      avoidSet.push(4);
     } else if (dWx === 0) {
       // 冬月寒木無火不榮
       yongReasons.push(`<b>【冬木喜火解凍】</b>${GAN[dg]}木生於${ZHI[mz]}月嚴冬，寒木僵硬唔開花結果，不論身強身弱皆以【火】為第一調候藥神（木火通明）；忌寒水太過漂木或凍土積寒。`);
@@ -2760,7 +2790,8 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const avoidWx = [...new Set(avoidSet.filter(w => !favWx.includes(w)))].slice(0, 2);
   const yongShenLogic = yongReasons.join(' ');
 
-  const lunar = solarToLunar(effDate.year, effDate.month, effDate.day);
+  const lunarRefDate = jdToDate(dayJD_for_pillar);
+  const lunar = solarToLunar(lunarRefDate.year, lunarRefDate.month, lunarRefDate.day);
 
   return {
     solar: { y, m, d, hr, mn },
@@ -2773,59 +2804,80 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       { name: '時柱', g: hg, z: hz, gz: GAN[hg] + ZHI[hz], ss: hSS }
     ],
     yg, yz, mg, mz, dg, dz, hg, hz,
-    wxScore, selfPct, strength, primaryWx, favWx, avoidWx, climateNote, yongShenLogic, tiaoHouOverride, pattern,
+    wxScore, selfPct, extSelfPct, specialPatternAlert, strength, primaryWx, favWx, avoidWx, climateNote, yongShenLogic, tiaoHouOverride, pattern, patternSource,
     qtbj,
     dayun, forward, startAgeExact, startYear
   };
 }
 
-// Branch interaction detector (沖・刑・穿・合・伏吟)
-function detectBranchRelations(baseZhis, addZhis) {
+// Branch interaction detector (沖・刑・自刑・穿・合・伏吟 — 嚴格依喜忌論三合／三會／六合吉凶)
+function detectBranchRelations(baseZhis, addZhis, favWx = null, avoidWx = null) {
   const all = [...baseZhis, ...addZhis];
   const rels = [];
   const CHONG = [[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
   const CHUAN = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
-  const LIUHE = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
-  const SANHE = [[[8,0,4],'申子辰水局'],[[11,3,7],'亥卯未木局'],[[2,6,10],'寅午戌火局'],[[5,9,1],'巳酉丑金局']];
-  const SANHUI = [[[11,0,1],'亥子丑水會'],[[2,3,4],'寅卯辰木會'],[[5,6,7],'巳午未火會'],[[8,9,10],'申酉戌金會']];
+  const LIUHE = [[0,1,2],[2,11,0],[3,10,1],[4,9,3],[5,8,4],[6,7,1]];
+  const SANHE = [[[8,0,4],'申子辰水局',4],[[11,3,7],'亥卯未木局',0],[[2,6,10],'寅午戌火局',1],[[5,9,1],'巳酉丑金局',3]];
+  const SANHUI = [[[11,0,1],'亥子丑水會',4],[[2,3,4],'寅卯辰木會',0],[[5,6,7],'巳午未火會',1],[[8,9,10],'申酉戌金會',3]];
+  const ZIXING = [4, 6, 9, 11];
   const has = z => all.includes(z);
   const inAdd = z => addZhis.includes(z);
 
-  // 三刑
   if (has(2) && has(5) && has(8) && (inAdd(2)||inAdd(5)||inAdd(8))) rels.push({ t:'bad', txt:'寅巳申三刑（無恩之刑：防反目、勞損、突發變故）' });
   if (has(1) && has(7) && has(10) && (inAdd(1)||inAdd(7)||inAdd(10))) rels.push({ t:'bad', txt:'丑未戌三刑（恃勢之刑：防固執內耗、腸胃筋骨、財庫動盪）' });
-  // 六沖
   for (const [a,b] of CHONG) {
     if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
       rels.push({ t:'bad', txt:`${ZHI[a]}${ZHI[b]}相沖（動盪變革、防衝擊破財或情緒起伏）` });
     }
   }
-  // 伏吟日支
-  if (inAdd(baseZhis[2])) rels.push({ t:'warn', txt:`日支${ZHI[baseZhis[2]]}伏吟（心神反覆、進度拖拉、自我內耗重）` });
-  // 相穿
+  if (baseZhis.length >= 3 && inAdd(baseZhis[2])) rels.push({ t:'warn', txt:`日支${ZHI[baseZhis[2]]}伏吟（心神反覆、進度拖拉、自我內耗重）` });
+  for (const zx of ZIXING) {
+    if (baseZhis.includes(zx) && inAdd(zx)) {
+      rels.push({ t:'warn', txt:`${ZHI[zx]}${ZHI[zx]}自刑（自我糾結、反覆內耗、防鑽牛角尖）` });
+    }
+  }
   for (const [a,b] of CHUAN) {
     if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
       rels.push({ t:'warn', txt:`${ZHI[a]}${ZHI[b]}相穿（暗損、小人是非、內心介意難舒）` });
     }
   }
-  // 未戌刑 / 子卯刑 / 寅巳刑
   if (((baseZhis.includes(7)&&inAdd(10))||(baseZhis.includes(10)&&inAdd(7))) && !has(1)) rels.push({ t:'bad', txt:'未戌相刑（燥土刑傷、防壓力與人際硬碰）' });
+  if (((baseZhis.includes(1)&&inAdd(10))||(baseZhis.includes(10)&&inAdd(1))) && !has(7)) rels.push({ t:'warn', txt:'丑戌相刑（濕燥土暗刑、防固執僵持與財庫壓力）' });
   if ((baseZhis.includes(0)&&inAdd(3))||(baseZhis.includes(3)&&inAdd(0))) rels.push({ t:'warn', txt:'子卯相刑（無禮之刑、防桃花口舌與心煩）' });
   if (((baseZhis.includes(2)&&inAdd(5))||(baseZhis.includes(5)&&inAdd(2))) && !has(8)) rels.push({ t:'warn', txt:'寅巳相刑（折騰奔波、計劃多阻滯）' });
-  // 三合 / 三會
-  for (const [arr, nm] of SANHE) if (arr.every(has) && arr.some(inAdd)) rels.push({ t:'good', txt:`成${nm}（三合匯聚能量大增）` });
-  for (const [arr, nm] of SANHUI) if (arr.every(has) && arr.some(inAdd)) rels.push({ t:'good', txt:`成${nm}（三會方局氣勢極強）` });
-  // 六合
-  for (const [a,b] of LIUHE) {
+  if (((baseZhis.includes(5)&&inAdd(8))||(baseZhis.includes(8)&&inAdd(5))) && !has(2)) rels.push({ t:'warn', txt:'巳申合刑（合中帶刑、先順後阻或合作暗耗）' });
+  for (const [arr, nm, wx] of SANHE) {
+    if (arr.every(has) && arr.some(inAdd)) {
+      if (avoidWx && avoidWx.includes(wx)) rels.push({ t:'bad', txt:`成${nm}（忌神三合成勢：壓力或損耗倍增，宜嚴守）` });
+      else if (favWx && favWx.includes(wx)) rels.push({ t:'good', txt:`成${nm}（喜用三合匯聚：貴人與機遇能量大增）` });
+      else rels.push({ t:'good', txt:`成${nm}（三合匯聚能量大增，事件牽動顯著）` });
+    }
+  }
+  for (const [arr, nm, wx] of SANHUI) {
+    if (arr.every(has) && arr.some(inAdd)) {
+      if (avoidWx && avoidWx.includes(wx)) rels.push({ t:'bad', txt:`成${nm}（忌神三會方局：氣勢過偏，防極端波動）` });
+      else if (favWx && favWx.includes(wx)) rels.push({ t:'good', txt:`成${nm}（喜用三會方局：氣勢極強、大突破契機）` });
+      else rels.push({ t:'good', txt:`成${nm}（三會方局氣勢極強）` });
+    }
+  }
+  for (const [a,b,hwx] of LIUHE) {
     if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
-      rels.push({ t:'good', txt:`${ZHI[a]}${ZHI[b]}六合（貴人／合作／感情合動）` });
+      const baseMatch = baseZhis.includes(a) ? a : b;
+      const isBindUseful = favWx && avoidWx && favWx.includes(ZHI_WX[baseMatch]) && avoidWx.includes(hwx);
+      if (isBindUseful) {
+        rels.push({ t:'warn', txt:`${ZHI[a]}${ZHI[b]}六合（合絆用神：表面有機會實則易被牽制分心）` });
+      } else if (avoidWx && avoidWx.includes(hwx) && !(favWx && favWx.includes(hwx))) {
+        rels.push({ t:'warn', txt:`${ZHI[a]}${ZHI[b]}六合（合動忌氣：防人情包袱或無效社交耗神）` });
+      } else {
+        rels.push({ t:'good', txt:`${ZHI[a]}${ZHI[b]}六合（貴人／合作／感情合動）` });
+      }
     }
   }
   return rels;
 }
 
 // ============================================================================
-// 4. ZI WEI DOU SHU ENGINE (《紫微斗數全書》＋中州派＋六吉六煞空劫＋三層四化)
+// 4. ZI WEI DOU SHU ENGINE (《紫微斗數全書》港台三合飛星派・正月初一換年・閏月分半・廟旺利陷・三方四正)
 // ============================================================================
 const ZW_PAL = ['命宮','兄弟','夫妻','子女','財帛','疾厄','遷移','交友','官祿','田宅','福德','父母'];
 const SIHUA = {
@@ -2835,11 +2887,50 @@ const SIHUA = {
   '庚':['太陽','武曲','太陰','天同'], '辛':['巨門','太陽','文曲','文昌'],
   '壬':['天梁','紫微','左輔','武曲'], '癸':['破軍','巨門','太陰','貪狼']
 };
+const ZW_BRIGHTNESS = {
+  '紫微':['平','廟','廟','旺','得','旺','廟','廟','旺','平','得','旺'],
+  '天機':['廟','陷','得','旺','利','平','廟','陷','得','旺','利','平'],
+  '太陽':['陷','不','旺','廟','旺','旺','廟','得','得','平','不','陷'],
+  '武曲':['旺','廟','得','利','廟','平','旺','廟','得','利','廟','平'],
+  '天同':['旺','不','利','平','平','廟','陷','不','旺','平','平','廟'],
+  '廉貞':['平','利','廟','平','利','陷','平','利','廟','平','利','陷'],
+  '天府':['廟','廟','廟','得','廟','得','旺','廟','得','旺','廟','得'],
+  '太陰':['廟','廟','旺','陷','陷','陷','陷','不','利','旺','旺','廟'],
+  '貪狼':['旺','廟','平','利','廟','陷','旺','廟','平','利','廟','陷'],
+  '巨門':['旺','不','廟','廟','陷','旺','旺','不','廟','廟','陷','旺'],
+  '天相':['廟','廟','廟','陷','得','得','廟','得','廟','陷','得','得'],
+  '天梁':['廟','旺','廟','廟','旺','陷','廟','旺','陷','得','旺','陷'],
+  '七殺':['旺','廟','廟','旺','利','平','旺','廟','廟','旺','利','平'],
+  '破軍':['廟','旺','得','陷','旺','平','廟','旺','得','陷','旺','平']
+};
+function getStarBrightness(star, z) {
+  return ZW_BRIGHTNESS[star] ? ZW_BRIGHTNESS[star][((z % 12) + 12) % 12] : '';
+}
+function getSanFangSiZheng(zw, palZ) {
+  const selfP = zw.palaces[palZ];
+  const oppP = zw.palaces[(palZ + 6) % 12];
+  const tri1 = zw.palaces[(palZ + 4) % 12];
+  const tri2 = zw.palaces[(palZ + 8) % 12];
+  const all = [selfP, oppP, tri1, tri2];
+  const ext = [oppP, tri1, tri2];
+  return {
+    selfP, oppP, tri1, tri2, all, ext,
+    oppJi: oppP.sihua.filter(s => s.type === '忌'),
+    extSha: ext.flatMap(p => p.sha.map(s => `${s}(${p.name})`)),
+    extJi: ext.flatMap(p => p.sihua.filter(s => s.type === '忌').map(s => `${s.star}${s.label}(${p.name})`)),
+    extLuKe: ext.flatMap(p => p.sihua.filter(s => s.type === '祿' || s.type === '權' || s.type === '科').map(s => `${s.star}${s.label}(${p.name})`))
+  };
+}
 const LU_CUN = [2,3,5,6,5,6,8,9,11,0]; // 甲寅乙卯丙戊巳丁己午庚申辛酉壬亥癸子
 const KUI_YUE = [[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[1,7],[6,2],[3,5],[3,5]]; // 天魁, 天鉞
 
 function calcZiWei(bz, flowYear) {
-  const yg = bz.yg, yz = bz.yz, lm = bz.lunar.lMonth, ld = bz.lunar.lDay, hr = bz.hz;
+  const zwYear = bz.lunar.lYear;
+  const yg = ((zwYear - 4) % 10 + 10) % 10;
+  const yz = ((zwYear - 4) % 12 + 12) % 12;
+  const leapAdjusted = !!(bz.lunar.isLeap && bz.lunar.lDay >= 16);
+  const lm = leapAdjusted ? ((bz.lunar.lMonth % 12) + 1) : bz.lunar.lMonth;
+  const ld = bz.lunar.lDay, hr = bz.hz;
   const ming = ((2 + lm - 1 - hr) % 12 + 12) % 12;
   const shen = (2 + lm - 1 + hr) % 12;
   // Palace stems (五虎遁 from 寅=2)
@@ -2901,8 +2992,8 @@ function calcZiWei(bz, flowYear) {
   addX(hl, '紅鸞');
   addX((hl + 6) % 12, '天喜');
 
-  // 大限 (陽男陰女順排, 陰男陽女逆排)
-  const forward = bz.forward;
+  // 大限 (按紫微農曆生年干陰陽：陽男陰女順排, 陰男陽女逆排)
+  const forward = ((yg % 2 === 0) && bz.gender === 'M') || ((yg % 2 !== 0) && bz.gender === 'F');
   const daxian = [];
   for (let i = 0; i < 12; i++) {
     const z = forward ? (ming + i) % 12 : ((ming - i) % 12 + 12) % 12;
@@ -2911,8 +3002,8 @@ function calcZiWei(bz, flowYear) {
     daxian.push({ z, a1, a2, gan: palGan[z], gz: palaces[z].gz, pal: palaces[z].name });
   }
 
-  // Current Virtual Age (虛歲) for flowYear
-  const vAge = flowYear - bz.baziYear + 1;
+  // Current Virtual Age (虛歲按農曆生年計)
+  const vAge = flowYear - zwYear + 1;
   const curDX = daxian.find(d => vAge >= d.a1 && vAge <= d.a2) || daxian[0];
   const fyGan = ((flowYear - 4) % 10 + 10) % 10;
   const fyZhi = ((flowYear - 4) % 12 + 12) % 12;
@@ -2935,10 +3026,10 @@ function calcZiWei(bz, flowYear) {
     });
   }
 
-  // 2027/flowYear DouJun (農曆正月流月宮位): 太歲宮(fyZhi)逆數生月(lm), 順數生時(hr)
+  // flowYear DouJun (農曆正月流月宮位): 太歲宮(fyZhi)逆數生月(lm), 順數生時(hr)
   const doujun = ((fyZhi - (lm - 1) + hr) % 12 + 12) % 12;
 
-  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, vAge, fyGan, fyZhi, doujun };
+  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, vAge, fyGan, fyZhi, doujun, zwYear, yg, yz, effLM: lm, leapAdjusted };
 }
 
 // ============================================================================
@@ -3246,7 +3337,7 @@ const BZ_PATTERN_DB = {
   '殺印相生格': { quote:'《子平真詮》：「殺印相生，化險為夷，掌權成貴。」', text:'你係典型「越有壓力越打得」嘅實權派：面對危機、硬任務同複雜局面，你可以靠冷靜學習同制度化思維將壓力轉成職權同聲望。死穴係太重責任、長期神經繃緊唔識休息。' },
   '食傷制殺格': { quote:'《子平真詮》：「食神制殺，英雄獨壓萬人。」', text:'你極具破局能力同個人魅力，專啃人哋搞唔掂嘅硬骨頭，適合前線攻堅、創業、談判或專業顧問！死穴係見梟印奪食時容易計劃中途腰斬，同埋唔可以太過自信輕敵。' },
   '正印格': { quote:'《子平真詮》：「印星當令，仁厚重信，喜官殺生印而成貴氣。」', text:'你靠信譽、資歷、穩健口碑同貴人提攜上位，喺有制度、講專業認證或重長期信任嘅舞台最吃香。死穴係容易過份顧全大家面子、行動偏慢或者唔敢主動爭取功勞。' },
-  '偏印格': { quote:'《滴天髓》：「偏印精明孤清，喜則成獨門宗師，忌則多疑內耗。」', text:'你天生有強烈研究精神同獨特視角，最啱鑽研冷門高門檻技術、金融模型、分析、設計或顧問，靠「人無我有」建立護城河！死穴係太孤僻防備心重，唔肯融入團隊溝通。' },
+  '偏印格': { quote:'《淵海子平》：「倒食（偏印）聰明性孤，有制化則成奇才。」', text:'你天生有強烈研究精神同獨特視角，最啱鑽研冷門高門檻技術、金融模型、分析、設計或顧問，靠「人無我有」建立護城河！死穴係太孤僻防備心重，唔肯融入團隊溝通。' },
   '正官格': { quote:'《子平真詮》：「正官乃貴氣之神，端莊守正，最忌傷官見官。」', text:'你重視名聲、規矩同正途晉升，好適合大機構管理層、專業資格認證、公營／合規或長線品牌建設。死穴係太在意別人評價、規矩包袱重，有時唔夠狠勁破格。' },
   '七殺格': { quote:'《子平真詮》：「七殺攻身非吉，有制化則威鎮一方。」', text:'你骨子裡有狼性同抗壓底氣，職場上從來唔係輕鬆躺贏嘅人，反而要喺激烈競爭同大變革中殺出血路。死穴係脾氣急、唔信人、乜都攬上身做到過勞。' },
   '正財格': { quote:'《子平真詮》：「正財為養命之源，務實累積，最忌比劫爭奪。」', text:'你係極度務實嘅執行與經營者，重視投入產出比、現金流同實質成果，唔會信虛無縹緲嘅畫大餅。死穴係有時過於著眼眼前得失而唔敢做中長線大佈局。' },
@@ -3254,7 +3345,9 @@ const BZ_PATTERN_DB = {
   '食神格': { quote:'《子平真詮》：「食神吐秀，福壽溫和，生財有道。」', text:'你靠創意、品味、教學表達、內容輸出或高質素專業服務自然吸引客源，唔使靠硬銷都令人信服。死穴係太重視舒服同節奏，唔夠狼性去搶大餅。' },
   '傷官格': { quote:'《子平真詮》：「傷官秀氣發越，唯無印制則傲物招非。」', text:'你才華鋒芒極露、點子犀利、極憎蠢規矩，適合個人品牌、創意總監、自由專業或技術專家。死穴係講嘢太直太串，喺死板機構打工好易得罪上司食悶虧。' },
   '建祿格': { quote:'《子平真詮》：「建祿自立，白手興家，喜財官食傷為用。」', text:'你係標準「靠自己雙手打江山」嘅獨立實幹派，自尊心強唔鐘意求人，一旦搵對發力方向（財官舞台）爆發力極強！死穴係固執主見太強、唔易聽人勸。' },
-  '陽刃 / 月刃格': { quote:'《滴天髓》：「陽刃駕殺，威權顯赫；無制則剛暴破耗。」', text:'你氣魄同執行力極度剛猛、遇強越強，適合高壓衝刺、管理整頓或競爭極激烈嘅戰場！死穴係太硬碰硬、易衝動破財，必須用紀律規矩（官殺）約束自己。' }
+  '陽刃格': { quote:'《子平真詮》：「陽刃幫身，有官殺制合則顯威權，無制則剛暴生災。」', text:'你氣魄同執行力極度剛猛、遇強越強，適合高壓衝刺、管理整頓或競爭極激烈嘅戰場！死穴係太硬碰硬、易衝動破財，必須用紀律規矩（官殺）約束自己。' },
+  '月劫格': { quote:'《子平真詮》：「陰干月劫，無陽刃之暴，仍須官財食傷引化方成大用。」', text:'你表面比陽刃溫和靈活，骨子裡同樣主見強、唔服輸、有極強獨立意識與同儕競爭力！死穴係易因人情包袱、合夥分利或一時好勝而破耗，必須搵到清晰財官舞台發揮。' },
+  '陽刃 / 月刃格': { quote:'《子平真詮》：「陽刃幫身，有官殺制合則顯威權，無制則剛暴生災。」', text:'你氣魄同執行力極度剛猛、遇強越強，適合高壓衝刺、管理整頓或競爭極激烈嘅戰場！死穴係太硬碰硬、易衝動破財，必須用紀律規矩（官殺）約束自己。' }
 };
 
 const SPOUSE_SS_DB = {
@@ -3574,7 +3667,7 @@ function buildDaYunReviews(bz, zw, p) {
         stemNotes.push(`天干【${GAN[a]}${GAN[b]}相沖】（${stage==='child'?'成長環境或學業節奏較多變動':'方向衝突、轉折或人際牽制較多'}）`);
       }
     }
-    const brRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz], [d.z]);
+    const brRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz], [d.z], bz.favWx, bz.avoidWx);
     const badRels = brRels.filter(r => r.t === 'bad');
     const warnRels = brRels.filter(r => r.t === 'warn');
     const goodRels = brRels.filter(r => r.t === 'good');
@@ -3883,13 +3976,13 @@ function renderZiWeiTab(p, bz, zw) {
         <h3>🌟 紫微斗數本命主星圖鑑（${zw.juName}・命宮 ${mingPal.gz}・虛歲 ${zw.vAge} 歲）</h3>
         ${buildStarEmblemBarHtml(zw, false)}
         ${buildPublicLockCardHtml({
-          title: '解鎖紫微斗數 12 宮全盤 × 中州派銳利痛點掃描',
+          title: '解鎖紫微斗數 12 宮全盤 × 三合飛星銳利痛點掃描',
           subtitle: '公開體驗版已展示你嘅本命故宮主星團扇圖鑑；完整 12 宮命盤圖、三層飛星四化（生年／大限／流年）同空劫疊忌直斷收錄於 18 頁完整專業命書 PDF 內。',
           pkgKey: 'personal',
           teaserNote: `你的紫微命宮落【${mingPal.gz}】（${zw.juName}），現大限【${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}】，完整版已備齊 12 宮全盤與所有疊忌煞星防禦對策！`,
           items: [
             '🏛️ <b>傳統 4×4 紫微 12 宮全盤圖</b>（含生年四化、大限四化、流年四化完整標註）',
-            '🔪 <b>中州派六大痛點直斷</b>（命遷線、官祿、夫妻、交友田宅、財帛空劫露庫、疾厄體質）',
+            '🔪 <b>三合飛星六大痛點直斷</b>（命遷線廟旺三方、官祿、夫妻、交友田宅、財帛空劫露庫、疾厄體質）',
             '🔥 <b>疊忌重災宮位即時掃描</b>（點出今年雙化忌最易爆雷嘅範疇與止損招數）',
             '📑 <b>連同八字大運＋12 流月一次收錄於 18 頁全彩典藏 PDF</b>'
           ]
@@ -3962,7 +4055,7 @@ function renderZiWeiTab(p, bz, zw) {
     </div>
 
     <div class="section zw-diag-section">
-      <h3>🔪 中州派銳利痛點掃描（空劫・六煞・疊忌直斷）</h3>
+      <h3>🔪 三合飛星銳利痛點掃描（廟旺利陷・三方四正・空劫疊忌直斷）</h3>
       <div class="alert-list">
         ${zwDiag.map(d => `<div class="alert-card ${d.cls}"><strong>${d.title}</strong><br>${d.body}</div>`).join('')}
       </div>
@@ -4007,7 +4100,7 @@ function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
     if (lkC.length && !jiC.length && !hasEmpty && !jiB.length) { cls = 'good'; tag = '🟢 見財入袋'; }
     else if (jiC.length || hasEmpty || jiB.length) { cls = 'danger'; tag = '🔴 嚴防破財回吐'; }
     if (lkC.length) pts.push(`流年財帛宮（${flCai.gz}）見【${lkC.map(s=>s.star+s.label).join('、')}】，今年確實有進帳機會（例如花紅、副業或投資回報）。`);
-    if (jiC.length || hasEmpty) pts.push(`流財見【${[...jiC.map(s=>s.star+s.label), ...shaC].join('、')}】，依《太微賦》最忌「紙上富貴空手回」，賺到錢如果唔即時抽走轉定存／穩健資產，極易一次過回吐。`);
+    if (jiC.length || hasEmpty) pts.push(`流財見【${[...jiC.map(s=>s.star+s.label), ...shaC].join('、')}】，依《骨髓賦》「空劫臨財，如浪裡行船」之理，賺到錢如果唔即時抽走轉定存／穩健資產，極易一次過回吐。`);
     if (jiB.length) pts.push(`流年兄弟宮（現金流動位，${flXiong.gz}）見【${jiB.map(s=>s.star+s.label).join('、')}】，小心突發大筆開支或資金週轉緊。`);
     if (fgSS === '劫財' || fgSS === '比肩') pts.push(`八字流年透【${fgSS}】，切忌借錢俾人、做擔保或同人合夥投資。`);
     if (!pts.length) { cls = ''; tag = '⚪ 收支平穩'; pts.push(`今年財宮無大祿亦無大忌，屬於正職穩步儲錢嘅平穩年，唔好貪心博高風險短線。`); }
@@ -4018,7 +4111,7 @@ function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
   {
     const jiQ = hasJi(flFuQi), lkQ = hasLuKe(flFuQi), shaQ = flFuQi.sha;
     const hasHong = flFuQi.misc.includes('紅鸞') || flFuQi.misc.includes('天喜') || flMing.misc.includes('紅鸞') || flMing.misc.includes('天喜');
-    const dRel = detectBranchRelations([bz.dz], [fz]);
+    const dRel = detectBranchRelations([bz.dz], [fz], bz.favWx, bz.avoidWx);
     const isCaiGuan = (p.gender === 'M' && (fgSS === '正財' || fgSS === '偏財')) || (p.gender === 'F' && (fgSS === '正官' || fgSS === '七殺'));
     let cls = '', tag = '⚪ 平淡如常', pts = [];
     if ((lkQ.length || hasHong || isCaiGuan) && !jiQ.length && !dRel.some(r=>r.t==='bad')) { cls = 'good'; tag = '🟢 桃花／感情轉旺'; }
@@ -4035,7 +4128,7 @@ function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
   {
     const jiT = hasJi(flTian), lkT = hasLuKe(flTian), shaT = flTian.sha;
     const jiF = hasJi(flFuMu), shaF = flFuMu.sha;
-    const yChong = detectBranchRelations([bz.yz], [fz]).filter(r => r.t === 'bad' || r.t === 'warn');
+    const yChong = detectBranchRelations([bz.yz], [fz], bz.favWx, bz.avoidWx).filter(r => r.t === 'bad' || r.t === 'warn');
     let cls = '', tag = '⚪ 家宅平穩', pts = [];
     if (lkT.length && !jiT.length && !jiF.length && !yChong.length) { cls = 'good'; tag = '🟢 家宅順遂利置業'; }
     else if (jiT.length || jiF.length || yChong.length || shaF.length >= 2) { cls = 'danger'; tag = '🔴 關注家事與長輩'; }
@@ -4109,7 +4202,7 @@ function renderFlowTab(p, bz, zw) {
     return;
   }
   const curDY = bz.dayun.find(d => fy >= d.year && fy <= d.year + 9) || bz.dayun[0];
-  const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz]);
+  const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz], bz.favWx, bz.avoidWx);
   const fgSS = getShiShen(bz.dg, fg);
   const fgFav = bz.favWx.includes(GAN_WX[fg]), fzFav = bz.favWx.includes(ZHI_WX[fz]);
   const sixDomains = buildAnnualSixDomains(p, bz, zw, curDY, yrRels);
@@ -4131,7 +4224,7 @@ function renderFlowTab(p, bz, zw) {
     const zwZ = (zw.doujun + m - 1) % 12;
     const zwP = zw.palaces[zwZ];
     const flPName = ZW_PAL[(fz - zwZ + 12) % 12];
-    const mSH = SIHUA[GAN[mg]];
+    const mSH = SIHUA[GAN[zwP.gan]];
     const mLuStar = mSH[0], mJiStar = mSH[3];
     const mJiPal = zw.palaces.find(x => x.main.includes(mJiStar) || x.ji.includes(mJiStar));
     const mLuPal = zw.palaces.find(x => x.main.includes(mLuStar) || x.ji.includes(mLuStar));
@@ -4141,7 +4234,7 @@ function renderFlowTab(p, bz, zw) {
     const notes = [];
     if (bz.favWx.includes(GAN_WX[mg])) score += 1; else if (bz.avoidWx.includes(GAN_WX[mg])) score -= 1;
     if (bz.favWx.includes(ZHI_WX[mz])) score += 1.5; else if (bz.avoidWx.includes(ZHI_WX[mz])) score -= 1.5;
-    const mRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz]);
+    const mRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz], bz.favWx, bz.avoidWx);
     for (const r of mRels) {
       if (r.t === 'bad') { score -= 1.5; notes.push('八字' + r.txt.split('（')[0]); }
       else if (r.t === 'warn') { score -= 0.7; notes.push('八字' + r.txt.split('（')[0]); }
@@ -4182,7 +4275,7 @@ function renderFlowTab(p, bz, zw) {
       }
     }
     // ❤️ 愛情
-    const dDayRel = detectBranchRelations([bz.dz], [mz]);
+    const dDayRel = detectBranchRelations([bz.dz], [mz], bz.favWx, bz.avoidWx);
     if (hitPal('夫妻') || dDayRel.length || zwP.misc.includes('紅鸞') || zwP.misc.includes('天喜')) {
       if ((mJiPal && mJiPal.name === '夫妻') || (zwP.name === '夫妻' && palJiCnt) || dDayRel.some(r => r.t !== 'good')) {
         dTips.push('<b>❤️ 愛情</b>：感情易因小事冷戰、翻舊帳或諗太多；單身防曖昧內耗，有伴侶記得講嘢留餘地。');
@@ -4191,7 +4284,7 @@ function renderFlowTab(p, bz, zw) {
       }
     }
     // 🏠 家庭／長輩
-    const dYrRel = detectBranchRelations([bz.yz], [mz]);
+    const dYrRel = detectBranchRelations([bz.yz], [mz], bz.favWx, bz.avoidWx);
     if (hitPal('田宅') || hitPal('父母') || dYrRel.some(r => r.t !== 'good')) {
       if ((mJiPal && ['田宅','父母'].includes(mJiPal.name)) || dYrRel.some(r => r.t !== 'good') || (zwP.name === '父母' && zwP.sha.length)) {
         dTips.push('<b>🏠 家庭</b>：多關心屋企長輩身體同情緒，亦防屋企維修／家務瑣事引起拗頸。');
@@ -4415,7 +4508,7 @@ function evalYearState(bz, year) {
   const gz = GAN[fyG] + ZHI[fyZ];
   const gFav = bz.favWx.includes(GAN_WX[fyG]), zFav = bz.favWx.includes(ZHI_WX[fyZ]);
   const gAvd = bz.avoidWx.includes(GAN_WX[fyG]), zAvd = bz.avoidWx.includes(ZHI_WX[fyZ]);
-  const rels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz], [fyZ]);
+  const rels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz], [fyZ], bz.favWx, bz.avoidWx);
   const badRels = rels.filter(r => r.t === 'bad' || r.t === 'warn');
   const goodRels = rels.filter(r => r.t === 'good');
   let pts = 60 + (gFav ? 12 : gAvd ? -10 : 0) + (zFav ? 16 : zAvd ? -12 : 0) - badRels.length * 10 + goodRels.length * 6;
@@ -4897,7 +4990,7 @@ function runCompat() {
             <span>${pA.name}（${pA.gender==='M'?'男':'女'}） × ${pB.name}（${pB.gender==='M'?'男':'女'}）</span>
             ${gradePill}
           </div>
-          <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 中州派紫微飛星四化合參</div>
+          <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 港台三合飛星紫微四化合參</div>
         </div>
         <div style="flex-shrink:0;text-align:right;min-width:120px;">
           <div class="score-big">${totalScore} 分</div>
@@ -4960,7 +5053,7 @@ function runCompat() {
           <span>${pA.name}（${pA.gender==='M'?'男':'女'}） × ${pB.name}（${pB.gender==='M'?'男':'女'}）</span>
           ${gradePill}
         </div>
-        <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 中州派紫微飛星四化合參</div>
+        <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 港台三合飛星紫微四化合參</div>
       </div>
       <div style="flex-shrink:0;text-align:right;min-width:120px;">
         <div class="score-big">${totalScore} 分</div>
@@ -5033,7 +5126,7 @@ function runCompat() {
     <div class="cmp-sec-title">二、🧠 性格溝通、權力結構與吵架模式（邊個食住邊個？）</div>
     <div class="alert-list">
       <div class="alert-card ${dayStemChong ? 'warn' : 'good'}">
-        <b>【典籍佐證】</b>《滴天髓》論天干合沖與《子平真詮》十神制化，配王亭之中州派星系節奏。<br>
+        <b>【典籍佐證】</b>《滴天髓》論天干合沖與《子平真詮》十神制化，配紫微三合飛星命干四化節奏。<br>
         • ${stemRelTxt}<br>
         • ${powerTxt}<br>
         • ${zwCommTxt}
@@ -5216,7 +5309,7 @@ function buildSingleMasterPrompt() {
     ik.qRecent ? `- 近 2 年體感校準：${INTAKE_LABELS.qRecent[ik.qRecent]}` : null
   ].filter(Boolean).join('\n') || '（未填寫際遇問答，請純按命盤直斷）';
 
-  return `你係一位浸淫正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）同王亭之中州派紫微斗數數十年嘅香港資深堪輿大師。
+  return `你係一位浸淫正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）同港台三合飛星紫微斗數數十年嘅香港資深命理大師。
 請用【地道自然廣東話＋繁體中文】撰寫一篇「上文下理融匯貫通、好似幫當事人度身訂造一套時裝格調」嘅深度故事化命書。
 
 【嚴格寫作要求】
@@ -5269,7 +5362,7 @@ function buildCompatMasterPrompt() {
   const zwA = calcZiWei(bzA, fy), zwB = calcZiWei(bzB, fy);
   const flyAB = checkCrossSiHua(zwA, pA.name, zwB, pB.name).hits.map(h=>h.summary.replace(/<[^>]+>/g,'')).join('；');
   const flyBA = checkCrossSiHua(zwB, pB.name, zwA, pA.name).hits.map(h=>h.summary.replace(/<[^>]+>/g,'')).join('；');
-  return `你係香港資深子平八字×中州派紫微斗數大師，請用自然地道廣東話、銳利直白（有好講好、有壞講壞、絕不擦鞋），為以下兩人寫一篇「故事化、上文下理貫通」嘅全方位雙人合盤詳批（場景：${relPromptMap[relType] || relType}，同步流年：${fy}）：
+  return `你係香港資深子平八字×三合飛星紫微斗數大師，請用自然地道廣東話、銳利直白（有好講好、有壞講壞、絕不擦鞋），為以下兩人寫一篇「故事化、上文下理貫通」嘅全方位雙人合盤詳批（場景：${relPromptMap[relType] || relType}，同步流年：${fy}）：
 
 【甲方 ${pA.name}（${pA.gender==='M'?'男':'女'}）】
 - 八字：${bzA.pillars.map(x=>x.gz).join(' ')} ｜ ${bzA.pattern} ｜ ${bzA.strength} ｜ 第一藥神：${WX_NAME[bzA.primaryWx]} ｜ 喜用：${bzA.favWx.map(i=>WX_NAME[i]).join('・')} ｜ 忌：${bzA.avoidWx.map(i=>WX_NAME[i]).join('・')}
@@ -6302,7 +6395,7 @@ async function renderMobilePosterCanvas() {
   ctx.font = `600 19px ${sansF}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('玄機合參 ｜ 《子平真詮》・《窮通寶鑑》・中州派紫微合參 ｜ 純本機運算零上傳', 540, 1844);
+  ctx.fillText('玄機合參 ｜ 《子平真詮》・《窮通寶鑑》・三合飛星紫微合參 ｜ 純本機運算零上傳', 540, 1844);
 
   return canvas;
 }
@@ -6654,7 +6747,7 @@ function buildCompatTongGuanHtml(pA, bzA, pB, bzB, relType, totalScore, dayStemC
   const REMEDY = [
     {
       name: '木',
-      classic: '《滴天髓》：「水火既濟賴木生，貪生忘剋化干戈。」',
+      classic: '《滴天髓・通關》：「關內有織女，關外有牛郎；此關若通也，相邀入洞房。」｜【古法理義】水火相戰，以木洩水生火、貪生忘剋。',
       meaning: '把「水冷壓抑 vs 火急燥怒」轉化做一齊成長嘅動力——唔好喺情緒上頭時鬥嘴，而係轉移去學新嘢、行山散心或規劃未來。',
       comm: '約定吵架時即刻出街散步 15 分鐘（行入公園／綠樹區），邊行邊講比喺屋企面對面拗有效三倍。',
       home: '客廳／飯廳多加真植物、原木傢俬、淺綠／青色咕𠱸；一齊去日本森林溫泉、郊野公園或報興趣班最易升溫。',
@@ -6663,7 +6756,7 @@ function buildCompatTongGuanHtml(pA, bzA, pB, bzB, relType, totalScore, dayStemC
     },
     {
       name: '火',
-      classic: '《滴天髓》：「木土相戰火為媒，暖局化僵氣自和。」',
+      classic: '《滴天髓・通關》：「關內有織女，關外有牛郎；此關若通也，相邀入洞房。」｜【古法理義】木土相剋，以火洩木生土、暖局化僵。',
       meaning: '木主堅持己見、土主沉默固執，最易變「一個不停講道理、一個黑面唔出聲」——用【火】嘅熱情、幽默同儀式感先解凍！',
       comm: '多講「感謝同讚美」，遇事用輕鬆自嘲破冰；定期安排二人燭光晚餐、睇戲或陽光戶外活動，唔好淨係得柴米油鹽。',
       home: '屋企燈光要夠暖（避免慘白冷光），多用暖杏、米橙、酒紅點綴；一起去陽光海灘或東南亞熱帶度假特別回春。',
@@ -6672,7 +6765,7 @@ function buildCompatTongGuanHtml(pA, bzA, pB, bzB, relType, totalScore, dayStemC
     },
     {
       name: '土',
-      classic: '《滴天髓》：「火金相剋土通關，剛柔並濟始成器。」',
+      classic: '《滴天髓・通關》：「關內有織女，關外有牛郎；此關若通也，相邀入洞房。」｜【古法理義】火金相戰，以土洩火生金、剛柔並濟。',
       meaning: '一個火急直接、一個金硬講規矩，硬碰硬極易講傷人說話——用【土】嘅「慢半拍、穩陣承諾、實質照顧」去緩衝！',
       comm: '吵架即刻啟動「24 小時冷靜緩衝期」＋食一餐熱辣辣好嘢先傾；與其爭邊個口才贏，不如用實際行動（整杯熱茶、做件家務）降溫。',
       home: '家居用大地色、米黃、原石陶瓷質感；一齊逛市集、煮飯、睇樓盤或打理共同儲蓄戶口，越落地越恩愛。',
@@ -6681,7 +6774,7 @@ function buildCompatTongGuanHtml(pA, bzA, pB, bzB, relType, totalScore, dayStemC
     },
     {
       name: '金',
-      classic: '《滴天髓》：「土水相激金化解，立規明界事方清。」',
+      classic: '《滴天髓・通關》：「關內有織女，關外有牛郎；此關若通也，相邀入洞房。」｜【古法理義】土水相激，以金洩土生水、明辨界線。',
       meaning: '一個太重安全感固執（土）、一個諗太多情緒流動（水），容易「互相估心事搞到越纏越亂」——用【金】嘅清晰界線與爽快共識一刀切開內耗！',
       comm: '講嘢直接講需求（「我希望你幫手 X」），絕唔好玩「你估下我點解唔開心」；家務同家用白紙黑字分清權責，反而最少拗撬。',
       home: '家居保持極簡斷捨離、少雜物堆積，配白／銀灰／金屬簡約擺設；西面或西北面整齊光猛最助夫妻同心。',
@@ -6690,7 +6783,7 @@ function buildCompatTongGuanHtml(pA, bzA, pB, bzB, relType, totalScore, dayStemC
     },
     {
       name: '水',
-      classic: '《滴天髓》：「金木相戰水潤之，以柔克剛百事寧。」',
+      classic: '《滴天髓・通關》：「關內有織女，關外有牛郎；此關若通也，相邀入洞房。」｜【古法理義】金木交戰，以水洩金生木、柔化棱角。',
       meaning: '金講邏輯規則太硬、木重原則自尊太強，兩邊都覺得自己啱晒——必須用【水】嘅彈性、共情同「先處理心情、後處理事情」去軟化！',
       comm: '覺得對方語氣硬時，轉用 WhatsApp 文字冷靜講感受代替即場頂嘴；遇拗撬先講一句「我明白你其實都係為頭家好」，90% 火氣即刻熄一半。',
       home: '多去海邊散步、郵輪／溫泉／水景旅行；家居配藍灰、海藍、流線柔光元素，避免尖銳對衝擺設。',
@@ -6728,12 +6821,12 @@ function scoreOnePersonMonth(bz, zw, flowYear, m, mg, mz) {
   const curDY = bz.dayun.find(d => flowYear >= d.year && flowYear <= d.year + 9) || bz.dayun[0];
   const zwZ = (zw.doujun + m - 1) % 12;
   const zwP = zw.palaces[zwZ];
-  const mSH = SIHUA[GAN[mg]];
+  const mSH = SIHUA[GAN[zwP.gan]];
   const mJiPal = zw.palaces.find(x => x.main.includes(mSH[3]) || x.ji.includes(mSH[3]));
   let sc = 0;
   if (bz.favWx.includes(GAN_WX[mg])) sc += 1; else if (bz.avoidWx.includes(GAN_WX[mg])) sc -= 1;
   if (bz.favWx.includes(ZHI_WX[mz])) sc += 1.5; else if (bz.avoidWx.includes(ZHI_WX[mz])) sc -= 1.5;
-  const mRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz]);
+  const mRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz], bz.favWx, bz.avoidWx);
   for (const r of mRels) {
     if (r.t === 'bad') sc -= 1.5;
     else if (r.t === 'warn') sc -= 0.7;
@@ -7027,7 +7120,7 @@ async function downloadCompatPosterPng() {
 
     // Footer
     ctx.textAlign = 'center'; ctx.fillStyle = '#7c6b4d'; ctx.font = `600 20px ${sansF}`;
-    ctx.fillText('玄機合參・宋韻命格館 ｜ 正統子平八字 × 中州派紫微斗數雙盤直斷', 540, 1806);
+    ctx.fillText('玄機合參・宋韻命格館 ｜ 正統子平八字 × 三合飛星紫微雙盤直斷', 540, 1806);
     ctx.fillStyle = '#9a8662'; ctx.font = `500 17px ${sansF}`;
     ctx.fillText('100% 離線本機天文演算・絕不上傳私隱', 540, 1842);
 
@@ -7059,7 +7152,7 @@ function evaluateCrossroads(scenarioKey, p, bz, zw, months, top3M, low3M) {
   const dyAvd = bz.avoidWx.includes(GAN_WX[curDY.g]) && bz.avoidWx.includes(ZHI_WX[curDY.z]);
   const yrFav = bz.favWx.includes(GAN_WX[fg]) || bz.favWx.includes(ZHI_WX[fz]);
   const yrAvd = bz.avoidWx.includes(GAN_WX[fg]) && bz.avoidWx.includes(ZHI_WX[fz]);
-  const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz], [fz]);
+  const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz], [fz], bz.favWx, bz.avoidWx);
   const yrBadRels = yrRels.filter(r => r.t === 'bad' || r.t === 'warn');
 
   const flP = idx => zw.palaces[(fz - idx + 12) % 12];
@@ -7584,12 +7677,12 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     const tYr1 = (jieDegs[m - 1] === 285) ? fy + 1 : fy;
     const d1 = jdToDate(findSolarTerm(tYr1, jieDegs[m - 1]) + 8 / 24);
     const zwP = zw.palaces[(zw.doujun + m - 1) % 12];
-    const mJiStar = SIHUA[GAN[mg]][3];
+    const mJiStar = SIHUA[GAN[zwP.gan]][3];
     const mJiPal = zw.palaces.find(x => x.main.includes(mJiStar) || x.ji.includes(mJiStar));
     let sc = 0;
     if (bz.favWx.includes(GAN_WX[mg])) sc += 1; else if (bz.avoidWx.includes(GAN_WX[mg])) sc -= 1;
     if (bz.favWx.includes(ZHI_WX[mz])) sc += 1.5; else if (bz.avoidWx.includes(ZHI_WX[mz])) sc -= 1.5;
-    for (const r of detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz])) {
+    for (const r of detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz], bz.favWx, bz.avoidWx)) {
       sc += r.t === 'bad' ? -1.5 : r.t === 'warn' ? -0.7 : 0.8;
     }
     sc -= 1.2 * zwP.sihua.filter(s => s.type === '忌').length;
@@ -8596,10 +8689,10 @@ function scanAuspiciousDates(startDateStr, spanDays, eventKey, bz, companionZhi 
 // ============================================================================
 const NAMING_WX_GUIDE = [
   {
-    wx: 0, name: '木', yin: '角音（發音清朗舒展、如 g/k/j/q 喉牙清音）',
-    radicals: '木、艹、竹、林、森、禾、彡、东、青、卯、寅',
-    maleChars: ['柏','松','林','森','傑','楷','榮','棟','梓','軒','棋','毅','桐','茂','嘉','景','彬','彥','權','桓'],
-    femaleChars: ['若','萱','芸','茜','菲','薇','欣','芳','菁','蕾','茵','蓉','芷','柔','蘭','茗','琳','琪','芝','苑'],
+    wx: 0, name: '木', yin: '角音（《韻鏡》牙音清朗舒展、如 g/k 牙音清聲）',
+    radicals: '木、艹、竹、林、森、禾、彡、東、青、卯、寅',
+    maleChars: ['柏','松','林','森','傑','楷','榮','棟','梓','樺','棋','毅','桐','茂','嘉','景','彬','彥','權','桓'],
+    femaleChars: ['若','萱','芸','茜','菲','薇','欣','芳','菁','蕾','茵','蓉','芷','柔','蘭','茗','菱','楚','芝','苑'],
     engNames: 'Ethan, Oliver, Liam, Marcus, Forest, Cedar, Chloe, Hazel, Ivy, Willow, Flora, Jasmine, Iris, Daphne',
     brandTip: '公司／品牌名宜帶「青、森、林、茂、木、竹、欣、榮、嘉、本」等向上成長意象；視覺配墨綠／原木色與修長直立字體。'
   },
@@ -8622,8 +8715,8 @@ const NAMING_WX_GUIDE = [
   {
     wx: 3, name: '金', yin: '商音（發音清脆俐落、如 s/c/z/x 齒音清銳）',
     radicals: '釒、金、刂、王、玉、白、西、辛、酉、申、石',
-    maleChars: ['銘','錦','銳','鋒','鈞','鎮','鏗','錫','剛','勝','誠','瑞','靖','修','峻','承','睿','信','銓','琛'],
-    femaleChars: ['鈺','瑜','珊','琳','琪','璇','靜','思','詩','舒','悅','素','心','姿','真','瑞','歆','純','馨','霓'],
+    maleChars: ['銘','錦','銳','鋒','鈞','鎮','鏗','錫','剛','勝','誠','瑞','靖','修','釗','承','睿','信','銓','琛'],
+    femaleChars: ['鈺','瑜','珊','琳','琪','璇','靜','思','詩','舒','悅','素','心','姿','真','瑾','歆','純','馨','霓'],
     engNames: 'Sterling, Victor, Rex, Charles, Simon, Sean, Cedric, Marcus, Clara, Celine, Grace, Serena, Sylvia, Audrey, Celeste',
     brandTip: '公司／品牌名宜帶「金、銘、銳、錦、誠、信、瑞、鼎、鉑、鋒、利」等專業精準意象；視覺配極簡銀白／香檳金／銳利無襯線體。'
   },

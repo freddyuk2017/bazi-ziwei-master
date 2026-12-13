@@ -1169,7 +1169,8 @@ function getTrueSolarOffsetMin(y, m, d, lon) {
   const doy = Math.round(toJD(y, m, d) - toJD(y, 1, 1)) + 1;
   const B = 2 * Math.PI * (doy - 81) / 365.0;
   const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  return (lon - 120.0) * 4.0 + eot;
+  const stdMeridian = (lon >= 100 && lon <= 125) ? 120.0 : Math.round(lon / 15.0) * 15.0;
+  return (lon - stdMeridian) * 4.0 + eot;
 }
 
 // ============================================================================
@@ -1205,10 +1206,14 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
     if (effMin < 0) { effMin += 1440; dayShift = -1; }
     else if (effMin >= 1440) { effMin -= 1440; dayShift = 1; }
   }
-  const effH = Math.floor(effMin / 60), effM = Math.round(effMin % 60);
+  let effTotalMin = Math.round(effMin);
+  if (effTotalMin >= 1440) { effTotalMin -= 1440; dayShift += 1; }
+  else if (effTotalMin < 0) { effTotalMin += 1440; dayShift -= 1; }
+  const effH = Math.floor(effTotalMin / 60), effM = effTotalMin % 60;
   const baseJD = toJD(y, m, d, 0) + dayShift;
   const effDate = jdToDate(baseJD);
-  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - 8 / 24;
+  const stdTzHrs = (lon >= 100 && lon <= 125) ? 8 : Math.round(lon / 15);
+  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - stdTzHrs / 24;
 
   const lichunJD = findSolarTerm(y, 315);
   const baziYear = birthJD_UTC < lichunJD ? y - 1 : y;
@@ -1282,15 +1287,27 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
   const totalPower = wxScore.reduce((a, b) => a + b, 0);
   const selfPct = selfPower / totalPower * 100;
 
-  const mainMonthGan = CANG_GAN[mz][0][0];
-  let pattern = getShiShen(dg, mainMonthGan) + '格';
+  const monthCangGans = CANG_GAN[mz].map(([cg]) => cg);
+  const visibleStems = hasTime ? [mg, hg, yg] : [mg, yg];
+  let patternGan = monthCangGans[0];
+  for (let i = 0; i < monthCangGans.length; i++) {
+    const cg = monthCangGans[i];
+    if (visibleStems.includes(cg)) {
+      const ssCand = getShiShen(dg, cg);
+      if (i === 0 || (ssCand !== '比肩' && ssCand !== '劫財')) {
+        patternGan = cg;
+        break;
+      }
+    }
+  }
+  let pattern = getShiShen(dg, patternGan) + '格';
   const mSS = getShiShen(dg, mg), ySS = getShiShen(dg, yg), hSS = hasTime ? getShiShen(dg, hg) : '未知';
   const allSS = hasTime ? [ySS, mSS, hSS] : [ySS, mSS];
   if (pattern === '傷官格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '傷官配印格';
   else if (pattern === '七殺格' && (allSS.includes('食神') || allSS.includes('傷官'))) pattern = '食傷制殺格';
   else if (pattern === '七殺格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '殺印相生格';
   else if (pattern === '比肩格') pattern = '建祿格';
-  else if (pattern === '劫財格') pattern = '陽刃 / 月刃格';
+  else if (pattern === '劫財格') pattern = (dg % 2 === 0) ? '陽刃格' : '月劫格';
 
   let strength = '中和';
   let baseFav = [], baseAvoid = [];
@@ -1328,6 +1345,9 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
       if (selfPct < 52) favSet.push(dWx, 0); else favSet.push(0);
       avoidSet.push(4);
       if (wxScore[2] / totalPower * 100 >= 32) avoidSet.push(2);
+    } else if (dWx === 3) {
+      if (selfPct < 52) favSet.push(2, 3); else favSet.push(0);
+      avoidSet.push(4);
     } else if (dWx === 0) {
       if (selfPct <= 48) favSet.push(0); else favSet.push(2, 3);
       avoidSet.push(4);
@@ -1370,7 +1390,8 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
 
   const favWx = [...new Set(favSet)].slice(0, 3);
   const avoidWx = [...new Set(avoidSet.filter(w => !favWx.includes(w)))].slice(0, 2);
-  const lunar = solarToLunar(effDate.year, effDate.month, effDate.day);
+  const lunarRefDate = jdToDate(dayJD_for_pillar);
+  const lunar = solarToLunar(lunarRefDate.year, lunarRefDate.month, lunarRefDate.day);
 
   return {
     solar: { y, m, d, hr, mn },
@@ -1388,14 +1409,15 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
   };
 }
 
-function detectBranchRelations(baseZhis, addZhis) {
+function detectBranchRelations(baseZhis, addZhis, favWx = null, avoidWx = null) {
   const all = [...baseZhis, ...addZhis];
   const rels = [];
   const CHONG = [[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
   const CHUAN = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
-  const LIUHE = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
+  const LIUHE = [[0,1,2],[2,11,0],[3,10,1],[4,9,3],[5,8,4],[6,7,1]];
   const SANHE = [[[8,0,4],'申子辰水局',4],[[11,3,7],'亥卯未木局',0],[[2,6,10],'寅午戌火局',1],[[5,9,1],'巳酉丑金局',3]];
   const SANHUI = [[[11,0,1],'亥子丑水會',4],[[2,3,4],'寅卯辰木會',0],[[5,6,7],'巳午未火會',1],[[8,9,10],'申酉戌金會',3]];
+  const ZIXING = [4, 6, 9, 11];
   const has = z => all.includes(z);
   const inAdd = z => addZhis.includes(z);
 
@@ -1406,20 +1428,40 @@ function detectBranchRelations(baseZhis, addZhis) {
       rels.push({ t:'bad', kind:'chong', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}相沖（動盪變革、衝擊破財或情緒起伏）` });
     }
   }
-  if (inAdd(baseZhis[2])) rels.push({ t:'warn', kind:'fuyin', txt:`日支${ZHI[baseZhis[2]]}伏吟（心神反覆、重大猶豫或自我內耗）` });
+  if (baseZhis.length >= 3 && inAdd(baseZhis[2])) rels.push({ t:'warn', kind:'fuyin', txt:`日支${ZHI[baseZhis[2]]}伏吟（心神反覆、重大猶豫或自我內耗）` });
+  for (const zx of ZIXING) {
+    if (baseZhis.includes(zx) && inAdd(zx)) {
+      rels.push({ t:'warn', kind:'zixing', txt:`${ZHI[zx]}${ZHI[zx]}自刑（自我糾結、反覆內耗）` });
+    }
+  }
   for (const [a,b] of CHUAN) {
     if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
       rels.push({ t:'warn', kind:'chuan', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}相穿（暗損、小人是非、內心介意）` });
     }
   }
   if (((baseZhis.includes(7)&&inAdd(10))||(baseZhis.includes(10)&&inAdd(7))) && !has(1)) rels.push({ t:'bad', kind:'xing', txt:'未戌相刑（燥土刑傷、人際硬碰）' });
+  if (((baseZhis.includes(1)&&inAdd(10))||(baseZhis.includes(10)&&inAdd(1))) && !has(7)) rels.push({ t:'warn', kind:'xing', txt:'丑戌相刑（濕燥土暗刑、防固執僵持）' });
   if ((baseZhis.includes(0)&&inAdd(3))||(baseZhis.includes(3)&&inAdd(0))) rels.push({ t:'warn', kind:'xing', txt:'子卯相刑（無禮之刑、桃花口舌與心煩）' });
   if (((baseZhis.includes(2)&&inAdd(5))||(baseZhis.includes(5)&&inAdd(2))) && !has(8)) rels.push({ t:'warn', kind:'xing', txt:'寅巳相刑（折騰奔波、計劃多阻滯）' });
-  for (const [arr, nm, wx] of SANHE) if (arr.every(has) && arr.some(inAdd)) rels.push({ t:'good', kind:'sanhe', wx, txt:`成${nm}（三合匯聚能量大增）` });
-  for (const [arr, nm, wx] of SANHUI) if (arr.every(has) && arr.some(inAdd)) rels.push({ t:'good', kind:'sanhui', wx, txt:`成${nm}（三會方局氣勢極強）` });
-  for (const [a,b] of LIUHE) {
+  if (((baseZhis.includes(5)&&inAdd(8))||(baseZhis.includes(8)&&inAdd(5))) && !has(2)) rels.push({ t:'warn', kind:'xing', txt:'巳申合刑（合中帶刑、先順後阻）' });
+  for (const [arr, nm, wx] of SANHE) {
+    if (arr.every(has) && arr.some(inAdd)) {
+      const t = (avoidWx && avoidWx.includes(wx)) ? 'bad' : 'good';
+      rels.push({ t, kind:'sanhe', wx, txt:`成${nm}（${t === 'bad' ? '忌神成勢' : '三合匯聚能量大增'}）` });
+    }
+  }
+  for (const [arr, nm, wx] of SANHUI) {
+    if (arr.every(has) && arr.some(inAdd)) {
+      const t = (avoidWx && avoidWx.includes(wx)) ? 'bad' : 'good';
+      rels.push({ t, kind:'sanhui', wx, txt:`成${nm}（${t === 'bad' ? '忌神方局' : '三會方局氣勢極強'}）` });
+    }
+  }
+  for (const [a,b,hwx] of LIUHE) {
     if ((baseZhis.includes(a) && inAdd(b)) || (baseZhis.includes(b) && inAdd(a))) {
-      rels.push({ t:'good', kind:'liuhe', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}六合（貴人／合作／感情合動）` });
+      const baseMatch = baseZhis.includes(a) ? a : b;
+      const isBind = favWx && avoidWx && favWx.includes(ZHI_WX[baseMatch]) && avoidWx.includes(hwx);
+      const t = isBind ? 'warn' : (avoidWx && avoidWx.includes(hwx) && !(favWx && favWx.includes(hwx)) ? 'warn' : 'good');
+      rels.push({ t, kind:'liuhe', pair:[a,b], txt:`${ZHI[a]}${ZHI[b]}六合（${isBind ? '合絆用神' : '貴人／合作／感情合動'}）` });
     }
   }
   return rels;
@@ -1438,7 +1480,12 @@ const LU_CUN = [2,3,5,6,5,6,8,9,11,0];
 const KUI_YUE = [[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[1,7],[6,2],[3,5],[3,5]];
 
 function calcZiWei(bz, flowYear) {
-  const yg = bz.yg, yz = bz.yz, lm = bz.lunar.lMonth, ld = bz.lunar.lDay, hr = bz.hz;
+  const zwYear = bz.lunar.lYear;
+  const yg = ((zwYear - 4) % 10 + 10) % 10;
+  const yz = ((zwYear - 4) % 12 + 12) % 12;
+  const leapAdjusted = !!(bz.lunar.isLeap && bz.lunar.lDay >= 16);
+  const lm = leapAdjusted ? ((bz.lunar.lMonth % 12) + 1) : bz.lunar.lMonth;
+  const ld = bz.lunar.lDay, hr = bz.hz;
   const ming = ((2 + lm - 1 - hr) % 12 + 12) % 12;
   const shen = (2 + lm - 1 + hr) % 12;
   const palGan = [];
@@ -1484,7 +1531,7 @@ function calcZiWei(bz, flowYear) {
   const hl = (3 - yz + 12) % 12;
   addX(hl, '紅鸞'); addX((hl + 6) % 12, '天喜');
 
-  const forward = bz.forward;
+  const forward = ((yg % 2 === 0) && bz.gender === 'M') || ((yg % 2 !== 0) && bz.gender === 'F');
   const daxian = [];
   for (let i = 0; i < 12; i++) {
     const z = forward ? (ming + i) % 12 : ((ming - i) % 12 + 12) % 12;
@@ -1493,7 +1540,7 @@ function calcZiWei(bz, flowYear) {
     daxian.push({ z, a1, a2, gan: palGan[z], gz: palaces[z].gz, pal: palaces[z].name });
   }
 
-  const vAge = flowYear - bz.baziYear + 1;
+  const vAge = flowYear - zwYear + 1;
   const curDX = daxian.find(d => vAge >= d.a1 && vAge <= d.a2) || daxian[0];
   const fyGan = ((flowYear - 4) % 10 + 10) % 10;
   const fyZhi = ((flowYear - 4) % 12 + 12) % 12;
@@ -1528,7 +1575,7 @@ function evalYearStateTrackA(bz, year) {
   const gFav = bz.favWx.includes(GAN_WX[fyG]), zFav = bz.favWx.includes(ZHI_WX[fyZ]);
   const gAvd = bz.avoidWx.includes(GAN_WX[fyG]), zAvd = bz.avoidWx.includes(ZHI_WX[fyZ]);
   const baseZhis = bz.hasTime ? [bz.yz, bz.mz, bz.dz, bz.hz] : [bz.yz, bz.mz, bz.dz];
-  const rels = detectBranchRelations(baseZhis, [fyZ]);
+  const rels = detectBranchRelations(baseZhis, [fyZ], bz.favWx, bz.avoidWx);
   const badRels = rels.filter(r => r.t === 'bad' || r.t === 'warn');
   const goodRels = rels.filter(r => r.t === 'good');
   let pts = 60 + (gFav ? 12 : gAvd ? -10 : 0) + (zFav ? 16 : zAvd ? -12 : 0) - badRels.length * 10 + goodRels.length * 6;
@@ -1792,7 +1839,7 @@ function analyzeYearDeep(bz, year) {
       const topJ = jiHits[0];
       intensity += 26; polarity -= 20;
       const lbls = topJ.jis.map(s => `${s.star}${s.label}`).join('＋');
-      reasons.push(`紫微【雙化忌沖照${topJ.label}（${lbls}）】：中州派重級壓力引動點`);
+      reasons.push(`紫微【雙化忌沖照${topJ.label}（${lbls}）】：三合飛星重級壓力引動點`);
       addDom(topJ.dom, 24); addDom(topJ.dom2, 16);
     }
     if (luHits.length > 0) {
