@@ -417,7 +417,7 @@
   /* Live Scorecard */
   .score-strip {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 14px;
   }
@@ -425,7 +425,7 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 13px;
-    padding: 11px 8px;
+    padding: 11px 6px;
     text-align: center;
     box-shadow: 0 3px 10px rgba(68,48,18,0.04);
   }
@@ -439,22 +439,22 @@
     color: var(--muted);
   }
   .score-val {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 900;
     color: var(--ink);
     margin: 2px 0;
     line-height: 1.15;
   }
   .score-sub {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--ink-soft);
   }
 
   /* Track Switcher */
   .track-tabs {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
     background: var(--bg-deep);
     padding: 5px;
     border-radius: 13px;
@@ -464,9 +464,9 @@
     border: none;
     background: transparent;
     color: var(--ink-soft);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
-    padding: 9px 6px;
+    padding: 9px 4px;
     border-radius: 9px;
     cursor: pointer;
     transition: all 0.15s;
@@ -476,6 +476,78 @@
     background: var(--card);
     color: var(--gold);
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .scope-btn-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  /* Memory Anchor Chip */
+  .anchor-row {
+    margin: -2px 0 9px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .anchor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f3ece0;
+    color: #6b532c;
+    border: 1px solid #e1d4bc;
+  }
+
+  /* 2026 Monthly Mini Energy Bar Chart */
+  .month-strip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 12px 11px;
+    margin-bottom: 12px;
+  }
+  .month-bars {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 4px;
+    align-items: end;
+    height: 92px;
+    margin: 10px 0 6px;
+    padding-top: 10px;
+  }
+  .m-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 4px;
+  }
+  .m-bar {
+    width: 100%;
+    max-width: 28px;
+    border-radius: 6px 6px 2px 2px;
+    min-height: 8px;
+    position: relative;
+  }
+  .m-bar.m-hi { background: linear-gradient(180deg, #1b6347, #3a916e); }
+  .m-bar.m-lo { background: linear-gradient(180deg, #a32a2a, #d15b5b); }
+  .m-bar.m-mid { background: #d6c8ae; }
+  .m-bar.m-pick { box-shadow: 0 0 0 2px #fffdf8, 0 0 0 3.5px var(--gold-bright); }
+  .m-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
   }
 
   /* Turning Point Card */
@@ -507,6 +579,7 @@
   .tp-card.rated-hit { border-color: var(--jade); background: #f6fcf9; }
   .tp-card.rated-half { border-color: #d49b27; background: #fffcf2; }
   .tp-card.rated-miss { border-color: #d6a4a4; background: #fef9f9; opacity: 0.88; }
+  .tp-card.rated-skip { border-color: #cbd5e1; background: #f8fafc; opacity: 0.76; }
 
   .tp-head {
     display: flex;
@@ -598,7 +671,7 @@
   /* Rating Buttons */
   .rate-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
   }
   .rate-btn {
@@ -607,7 +680,7 @@
     color: var(--ink);
     border-radius: 10px;
     padding: 9px 4px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     transition: all 0.12s;
@@ -616,6 +689,7 @@
   .rate-btn.sel-hit { background: var(--jade); border-color: var(--jade); color: #fff; }
   .rate-btn.sel-half { background: #c58416; border-color: #c58416; color: #fff; }
   .rate-btn.sel-miss { background: var(--red); border-color: var(--red); color: #fff; }
+  .rate-btn.sel-skip { background: #64748b; border-color: #64748b; color: #fff; }
 
   .sub-rate {
     margin-top: 8px;
@@ -736,10 +810,14 @@
 
   .hidden { display: none !important; }
 
+  @media (max-width: 520px) {
+    .score-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rate-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 420px) {
     .tp-year { font-size: 20px; }
     .score-val { font-size: 19px; }
-    .track-tab { font-size: 11.5px; padding: 8px 4px; }
+    .track-tab { font-size: 11px; padding: 8px 3px; }
   }
 </style>
 </head>
@@ -773,8 +851,8 @@
 
       <div class="proto-strip">
         <span class="proto-tag">🎯 軌道 B：八字沖刑＋紫微雙化忌深度推演</span>
-        <span class="proto-tag">🤖 軌道 A：主站現有分數演算法對照</span>
-        <span class="proto-tag">📐 精準同年 1.0｜±1年 0.5｜記漏報計 Recall</span>
+        <span class="proto-tag">🗓️ 2026 流月速測：最順×最震即場印證</span>
+        <span class="proto-tag">📐 精準 1.0｜差1期 0.5｜唔記得不計分</span>
       </div>
 
       <div class="form-group">
@@ -876,7 +954,16 @@
         </div>
       </div>
 
-      <button type="button" class="btn-primary" onclick="runBacktest()">🔒 鎖死盲測結果（出生 → 2026）</button>
+      <div class="form-group">
+        <label class="form-label">盲測年份範圍 <span class="form-hint">（Gathering 推薦用「近 10 年」或「近 5 年」，記憶最鮮明！）</span></label>
+        <div class="seg-row seg-3">
+          <button type="button" class="seg-btn active" id="btnScope10y" onclick="setScope('10y')">🔥 近 10 年<span class="scope-btn-sub">2017–2026 (推薦)</span></button>
+          <button type="button" class="seg-btn" id="btnScope5y" onclick="setScope('5y')">⚡ 近 5 年<span class="scope-btn-sub">2022–2026 (快閃)</span></button>
+          <button type="button" class="seg-btn" id="btnScopeAll" onclick="setScope('all')">📜 全人生<span class="scope-btn-sub">出生 → 2026</span></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="runBacktestBtn" onclick="runBacktest()">🔒 鎖死盲測結果（近 10 年：2017–2026）</button>
     </div>
 
     <!-- STEP 2: RESULT AREA -->
@@ -909,8 +996,8 @@
       <!-- Life Curve SVG -->
       <div class="card" style="padding:14px 14px 10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-          <div style="font-size:14px;font-weight:800;color:var(--ink);">📈 出生 → 2026 流年能量與轉折波形圖</div>
-          <div style="font-size:11px;color:var(--muted);">金點＝軌道 B 鎖定轉折年｜綠升紅跌</div>
+          <div style="font-size:14px;font-weight:800;color:var(--ink);" id="curveTitle">📈 近 10 年（2017–2026）流年能量與轉折波形圖</div>
+          <div style="font-size:11px;color:var(--muted);">大點＝軌道 B 鎖定轉折年｜綠升紅跌</div>
         </div>
         <div class="curve-wrap" id="curveHost"></div>
       </div>
@@ -918,12 +1005,17 @@
       <!-- Live Scorecard -->
       <div class="score-strip">
         <div class="score-box highlight">
-          <div class="score-lbl">🎯 軌道 B 精確率</div>
+          <div class="score-lbl">🎯 年份精確率</div>
           <div class="score-val" id="scTrackB">—</div>
           <div class="score-sub" id="scTrackBSub">未評分</div>
         </div>
+        <div class="score-box highlight">
+          <div class="score-lbl">🗓️ 2026 流月</div>
+          <div class="score-val" id="scMonth">—</div>
+          <div class="score-sub" id="scMonthSub">未評分</div>
+        </div>
         <div class="score-box">
-          <div class="score-lbl">🤖 軌道 A 原版</div>
+          <div class="score-lbl">🤖 原版對照</div>
           <div class="score-val" id="scTrackA">—</div>
           <div class="score-sub" id="scTrackASub">未評分</div>
         </div>
@@ -936,13 +1028,17 @@
 
       <!-- Track Switcher -->
       <div class="track-tabs">
-        <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 軌道 B<br>深度盲測</button>
+        <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 軌道 B<br>年份盲測</button>
+        <button type="button" class="track-tab" id="tabMonth2026" onclick="switchTrack('M26')">🗓️ 2026 流月<br>今年速測</button>
         <button type="button" class="track-tab" id="tabTrackA" onclick="switchTrack('A')">🤖 軌道 A<br>網站原版</button>
-        <button type="button" class="track-tab" id="tabMissed" onclick="switchTrack('M')">📅 逐年反查<br>＆漏報登記</button>
+        <button type="button" class="track-tab" id="tabMissed" onclick="switchTrack('M')">📅 逐年反查<br>＆漏報</button>
       </div>
 
       <!-- Track B Container -->
       <div id="panelTrackB"></div>
+
+      <!-- 2026 Monthly Fast-Test Container -->
+      <div id="panelMonth2026" class="hidden"></div>
 
       <!-- Track A Container -->
       <div id="panelTrackA" class="hidden"></div>
@@ -1006,12 +1102,17 @@
 
       <div class="score-strip" id="boardSummaryGrid">
         <div class="score-box highlight">
-          <div class="score-lbl">🎯 軌道 B 總精確率</div>
+          <div class="score-lbl">🎯 軌道 B 年份</div>
           <div class="score-val" id="bdTrackB">—</div>
           <div class="score-sub" id="bdTrackBSub">0 條評分</div>
         </div>
+        <div class="score-box highlight">
+          <div class="score-lbl">🗓️ 2026 流月</div>
+          <div class="score-val" id="bdMonth">—</div>
+          <div class="score-sub" id="bdMonthSub">0 條評分</div>
+        </div>
         <div class="score-box">
-          <div class="score-lbl">🤖 軌道 A 總精確率</div>
+          <div class="score-lbl">🤖 軌道 A 原版</div>
           <div class="score-val" id="bdTrackA">—</div>
           <div class="score-sub" id="bdTrackASub">0 條評分</div>
         </div>
@@ -1567,7 +1668,10 @@ function calcZiWei(bz, flowYear) {
     });
   }
 
-  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, vAge, fyGan, fyZhi };
+  // flowYear DouJun (農曆正月流月宮位): 太歲宮(fyZhi)逆數生月(lm), 順數生時(hr)
+  const doujun = ((fyZhi - (lm - 1) + hr) % 12 + 12) % 12;
+
+  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, vAge, fyGan, fyZhi, doujun };
 }
 
 // ============================================================================
@@ -2000,23 +2104,195 @@ function buildBlindPredictionText({ age, stage, dir, sortedDoms, reasons, gz }) 
 }
 
 // ============================================================================
-// 5. FULL LIFETIME BACKTEST SCANNER (Birth → 2026)
+// 5. MEMORY ANCHORS, 2026 MONTHLY FAST-TEST & SCOPED BACKTEST SCANNER
 // ============================================================================
+const HK_YEAR_ANCHORS = {
+  2026: '丙午馬年・今年',
+  2025: 'AI 爆發・息口轉向',
+  2024: '盛事經濟・北上熱潮',
+  2023: '全面通關復常',
+  2022: '第五波疫情・WFH',
+  2021: '移民潮・消費券首發',
+  2020: '疫情爆發・口罩令開始',
+  2019: '社會風波・疫前最後一年',
+  2018: '山竹襲港・高鐵通車',
+  2017: '樓市大升・回歸20年',
+  2016: 'Pokémon GO 爆紅',
+  2015: '港股大時代',
+  2014: '佔領運動・iPhone 6',
+  2012: '首屆 DSE',
+  2011: '日本 311 地震',
+  2008: '金融海嘯・北京奧運',
+  2003: '沙士 SARS',
+  1997: '香港回歸・金融風暴'
+};
+
+function getYearMemoryAnchor(year) {
+  const diff = 2026 - year;
+  const ago = diff === 0 ? '今年' : diff === 1 ? '去年' : `${diff} 年前`;
+  const tag = HK_YEAR_ANCHORS[year];
+  return tag ? (diff === 0 ? `🕰️ ${tag}` : `🕰️ ${ago} · ${tag}`) : `🕰️ ${ago}`;
+}
+
+function getScopeMeta(scope) {
+  if (scope === '5y') return { key: '5y', label: '近 5 年（2022–2026）', short: '近5年', startYr: 2022 };
+  if (scope === 'all') return { key: 'all', label: '全人生（出生 → 2026）', short: '全人生', startYr: 1900 };
+  return { key: '10y', label: '近 10 年（2017–2026）', short: '近10年', startYr: 2017 };
+}
+
+function analyze2026Months(bz, zw2026) {
+  const fy = 2026;
+  const fg = ((fy - 4) % 10 + 10) % 10; // 丙=2
+  const fz = ((fy - 4) % 12 + 12) % 12; // 午=6
+  const curDY = bz.dayun.find(d => fy >= d.year && fy <= d.year + 9) || bz.dayun[0];
+  const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285,315];
+  const mStartG = (fg % 5) * 2 + 2; // 丙年五虎遁：庚寅正月
+  const baseZhis = bz.hasTime ? [bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz] : [bz.yz, bz.mz, bz.dz, curDY.z, fz];
+
+  const months = [];
+  for (let m = 1; m <= 12; m++) {
+    const mg = (mStartG + m - 1) % 10;
+    const mz = (2 + m - 1) % 12;
+    const tYr1 = (jieDegs[m - 1] === 285) ? fy + 1 : fy;
+    const tYr2 = (jieDegs[m] === 285 || m === 12) ? fy + 1 : fy;
+    const d1 = jdToDate(findSolarTerm(tYr1, jieDegs[m - 1]) + 8 / 24);
+    const d2 = jdToDate(findSolarTerm(tYr2, jieDegs[m]) + 8 / 24 - 1);
+    const dtRng = `${d1.month}/${String(d1.day).padStart(2,'0')} – ${d2.month}/${String(d2.day).padStart(2,'0')}`;
+    const solarLabel = `${d1.month}月`;
+    const mgSS = getShiShen(bz.dg, mg);
+
+    let score = 0;
+    const reasons = [];
+    const domSet = [];
+    const addDomTxt = (txt) => { if (!domSet.includes(txt)) domSet.push(txt); };
+
+    if (bz.favWx.includes(GAN_WX[mg])) { score += 1.0; reasons.push(`月干【${GAN[mg]}・${mgSS}】屬喜用${WX_NAME[GAN_WX[mg]]}助力`); }
+    else if (bz.avoidWx.includes(GAN_WX[mg])) { score -= 1.0; reasons.push(`月干【${GAN[mg]}・${mgSS}】屬忌神${WX_NAME[GAN_WX[mg]]}添壓`); }
+
+    if (bz.favWx.includes(ZHI_WX[mz])) { score += 1.5; reasons.push(`月支【${ZHI[mz]}】屬喜用${WX_NAME[ZHI_WX[mz]]}順氣`); }
+    else if (bz.avoidWx.includes(ZHI_WX[mz])) { score -= 1.5; reasons.push(`月支【${ZHI[mz]}】屬忌神${WX_NAME[ZHI_WX[mz]]}耗神`); }
+
+    const mRels = detectBranchRelations(baseZhis, [mz], bz.favWx, bz.avoidWx);
+    for (const r of mRels) {
+      if (r.t === 'bad') { score -= 1.5; reasons.push('八字' + r.txt.split('（')[0]); }
+      else if (r.t === 'warn') { score -= 0.7; reasons.push('八字' + r.txt.split('（')[0]); }
+      else if (r.t === 'good') { score += 0.8; reasons.push('八字' + r.txt.split('（')[0]); }
+    }
+
+    const dDayRel = detectBranchRelations([bz.dz], [mz], bz.favWx, bz.avoidWx);
+    const dMonRel = detectBranchRelations([bz.mz], [mz], bz.favWx, bz.avoidWx);
+    const dYrRel  = detectBranchRelations([bz.yz], [mz], bz.favWx, bz.avoidWx);
+
+    let zwPalName = '';
+    let zwNote = '';
+    let mJiPal = null, mLuPal = null, zwP = null, flPName = '', mJiStar = '', mLuStar = '', palJiCnt = 0;
+    if (bz.hasTime && zw2026) {
+      const zwZ = (zw2026.doujun + m - 1) % 12;
+      zwP = zw2026.palaces[zwZ];
+      zwPalName = zwP.name;
+      flPName = ZW_PAL[(fz - zwZ + 12) % 12];
+      // 港台三合飛星正法：流月四化由「流月落宮宮干 zwP.gan」起飛
+      const mSH = SIHUA[GAN[zwP.gan]];
+      mLuStar = mSH[0]; mJiStar = mSH[3];
+      mJiPal = zw2026.palaces.find(x => x.main.includes(mJiStar) || x.ji.includes(mJiStar));
+      mLuPal = zw2026.palaces.find(x => x.main.includes(mLuStar) || x.ji.includes(mLuStar));
+
+      palJiCnt = zwP.sihua.filter(s => s.type === '忌').length;
+      const palLuCnt = zwP.sihua.filter(s => s.type === '祿' || s.type === '科').length;
+      if (palJiCnt) { score -= 1.2 * palJiCnt; reasons.push(`紫微流月宮（本${zwP.name}）踩${zwP.sihua.filter(s=>s.type==='忌').map(s=>s.star+s.label).join('+')}`); }
+      if (palLuCnt) { score += 1.0 * palLuCnt; reasons.push(`紫微流月宮（本${zwP.name}）見${zwP.sihua.filter(s=>s.type==='祿'||s.type==='科').map(s=>s.star+s.label).join('+')}`); }
+      if (zwP.sha.length) { score -= 0.8 * zwP.sha.length; reasons.push(`紫微流月踩煞【${zwP.sha.join('・')}】`); }
+      if (mJiPal && mJiPal.sihua.some(s => s.type === '忌')) {
+        score -= 1.8;
+        reasons.push(`⚠️ 紫微月干【${mJiStar}化忌】疊入本${mJiPal.name}引爆雙忌`);
+      }
+      zwNote = `流月落本命【${zwP.name}（${zwP.gz}）】・流年【${flPName}】｜月祿【${mLuStar}】入${mLuPal ? mLuPal.name : '—'}、月忌【${mJiStar}】入${mJiPal ? mJiPal.name : '—'}`;
+    }
+
+    // Domain tags & crisp prediction
+    const hitPal = nm => zwP && (zwP.name === nm || flPName === nm || (mJiPal && mJiPal.name === nm) || (mLuPal && mLuPal.name === nm));
+    const isGood = score >= 0.4;
+    if (hitPal('官祿') || dMonRel.length || mgSS === '正官' || mgSS === '七殺') addDomTxt('💼 工作事業');
+    if (hitPal('財帛') || hitPal('兄弟') || ['武曲','太陰'].includes(mJiStar) || mgSS === '正財' || mgSS === '偏財' || mgSS === '劫財') addDomTxt('💰 財運開支');
+    if (hitPal('夫妻') || dDayRel.length || (zwP && (zwP.misc.includes('紅鸞') || zwP.misc.includes('天喜')))) addDomTxt('❤️ 感情人際');
+    if (hitPal('疾厄') || mRels.some(r => r.kind === 'sanxing') || (zwP && (zwP.sha.includes('擎羊') || zwP.sha.includes('火星') || zwP.sha.includes('鈴星')))) addDomTxt('🩺 身心睡眠');
+    if (hitPal('田宅') || hitPal('父母') || dYrRel.some(r => r.t !== 'good')) addDomTxt('🏠 家宅長輩');
+    if (!domSet.length) addDomTxt(isGood ? '✨ 整體順氣' : '⚡ 整體波動');
+
+    let predText = '';
+    if (isGood) {
+      if (domSet.includes('💰 財運開支')) predText = '今年財氣同收成特別醒神嘅月份：好易有花紅／佣金／額外進帳、投資順手，或者做咗一個覺得抵買嘅重要決定。';
+      else if (domSet.includes('❤️ 感情人際')) predText = '人緣同感情升溫月：約會氣氛特別好、易識到投契新朋友或得貴人拉一把，成個人心情明顯輕鬆晒。';
+      else predText = '今年最順手、最有進度嘅上升月：工作／計劃卡關位鬆開、表現被睇見，或者有件籌備咗一陣嘅事正式拍板過關。';
+    } else {
+      if (domSet.includes('💰 財運開支')) predText = '今年荷包或財務壓力特別重嘅月份：好易有突發大額開支、投資回吐，或者為咗錢銀／帳目煩到頭痕。';
+      else if (domSet.includes('❤️ 感情人際')) predText = '感情或人際易擦槍走火嘅月份：容易因講嘢太直、冷戰翻舊帳，或者遇到豬隊友／小人搞到你心煩氣躁。';
+      else if (domSet.includes('🩺 身心睡眠')) predText = '身心透支亮警號嘅月份：特別易病、發炎、跌撞小意外，或者工作壓力爆錶搞到失眠多夢、精神極疲倦。';
+      else predText = '今年最黑仔／最阻滯嘅壓力月：工作突然改期加單、上司或客戶難搞、計劃被煞停，成個月 feel 到處處碰壁。';
+    }
+
+    months.push({
+      m, gz: GAN[mg] + ZHI[mz], dtRng, solarLabel, mgSS,
+      score: Number(score.toFixed(2)),
+      domains: domSet.slice(0, 2),
+      reasons: reasons.length ? reasons : ['流月干支五行平緩過渡'],
+      zwNote, predText,
+      isFuture: m === 12 // 農曆十二月（2027/01/05–02/03）尚未發生，不納入盲測，作預告顯示
+    });
+  }
+
+  // Only blind-test completed / ongoing 2026 months (Months 1–11: Feb–Dec 2026)
+  const completed = months.filter(x => !x.isFuture);
+  const byHigh = [...completed].sort((a, b) => (b.score - a.score) || (b.m - a.m));
+  const byLow  = [...completed].sort((a, b) => (a.score - b.score) || (b.m - a.m));
+
+  const picks = [];
+  const takeUnique = (arr, maxN, kind) => {
+    let added = 0;
+    for (const item of arr) {
+      if (added >= maxN) break;
+      if (picks.some(p => p.m === item.m)) continue;
+      if (picks.some(p => p.mKind === kind && Math.abs(p.m - item.m) < 2)) continue;
+      picks.push({ ...item, mKind: kind });
+      added++;
+    }
+    if (added < maxN) {
+      for (const item of arr) {
+        if (added >= maxN) break;
+        if (picks.some(p => p.m === item.m)) continue;
+        picks.push({ ...item, mKind: kind });
+        added++;
+      }
+    }
+  };
+  takeUnique(byHigh, 2, 'high');
+  takeUnique(byLow, 2, 'low');
+  picks.sort((a, b) => a.m - b.m);
+
+  return {
+    allMonths: completed,
+    nextMonthPreview: months[11],
+    picks
+  };
+}
+
 function runFullLifetimeBacktest(payload) {
   const bz = calcBaZi(
     payload.solarY, payload.solarM, payload.solarD,
     payload.hr, payload.mn, payload.lon, payload.useTrueSolar,
     payload.gender, payload.hasTime
   );
+  const scope = payload.scope || 'all';
+  const scopeMeta = getScopeMeta(scope);
   const startScanYr = Math.min(2026, payload.solarY + 5);
   const allYears = [];
   for (let yr = startScanYr; yr <= 2026; yr++) {
     allYears.push(analyzeYearDeep(bz, yr));
   }
 
-  // --- Select Track B Picks (Strict Anti-Clustering: 1-2 Childhood + 5-6 Adulthood) ---
-  const childPool = allYears.filter(x => x.age >= 5 && x.age <= 17).sort((a, b) => b.intensity - a.intensity);
-  const adultPool = allYears.filter(x => x.age >= 18).sort((a, b) => b.intensity - a.intensity);
+  const scopeStartYr = Math.max(startScanYr, scopeMeta.startYr);
+  const scopeYears = allYears.filter(x => x.year >= scopeStartYr);
+  const activePool = scopeYears.length >= 3 ? scopeYears : allYears;
 
   const pickNonClustered = (pool, maxCount, minGap, minIntensity) => {
     const picked = [];
@@ -2026,55 +2302,99 @@ function runFullLifetimeBacktest(payload) {
       if (picked.some(p => Math.abs(p.year - item.year) < minGap)) continue;
       picked.push(item);
     }
-    // If strict gap yielded too few in adult pool, relax gap to 1
     if (picked.length < Math.min(maxCount, pool.length)) {
       for (const item of pool) {
         if (picked.length >= maxCount) break;
         if (picked.some(p => p.year === item.year)) continue;
-        if (picked.some(p => Math.abs(p.year - item.year) < 1)) continue;
         picked.push(item);
       }
     }
     return picked.sort((a, b) => a.year - b.year);
   };
 
-  const trackBChild = pickNonClustered(childPool, childPool.length >= 6 ? 2 : 1, 3, 24);
-  const adultTargetCount = adultPool.length >= 14 ? 6 : Math.max(3, Math.min(5, adultPool.length));
-  const trackBAdult = pickNonClustered(adultPool, adultTargetCount, 2, 18);
-  const trackBPicks = [...trackBChild, ...trackBAdult].sort((a, b) => a.year - b.year);
+  let trackBPicks = [];
+  let trackAPicks = [];
 
-  // --- Select Track A Picks (Pure Existing Website Score Algorithm: Top 3 Highest + Top 3 Lowest) ---
-  const adultOrAllA = allYears.filter(x => x.age >= 14);
-  const poolA = adultOrAllA.length >= 8 ? adultOrAllA : allYears;
-  const sortedHigh = [...poolA].sort((a, b) => (b.trackA.pts - a.trackA.pts) || (b.year - a.year));
-  const sortedLow  = [...poolA].sort((a, b) => (a.trackA.pts - b.trackA.pts) || (b.year - a.year));
+  if (scope === 'all') {
+    // Original Full-Lifetime Mode (100% preserved)
+    const childPool = allYears.filter(x => x.age >= 5 && x.age <= 17).sort((a, b) => b.intensity - a.intensity);
+    const adultPool = allYears.filter(x => x.age >= 18).sort((a, b) => b.intensity - a.intensity);
+    const trackBChild = pickNonClustered(childPool, childPool.length >= 6 ? 2 : 1, 3, 24);
+    const adultTargetCount = adultPool.length >= 14 ? 6 : Math.max(3, Math.min(5, adultPool.length));
+    const trackBAdult = pickNonClustered(adultPool, adultTargetCount, 2, 18);
+    trackBPicks = [...trackBChild, ...trackBAdult].sort((a, b) => a.year - b.year);
 
-  const trackAPicks = [];
-  const pushUniqueA = (arr, maxN, kind) => {
-    let added = 0;
-    for (const item of arr) {
-      if (added >= maxN) break;
-      if (trackAPicks.some(p => p.year === item.year)) continue;
-      if (trackAPicks.some(p => p.aKind === kind && Math.abs(p.year - item.year) < 2)) continue;
-      trackAPicks.push({ ...item, aKind: kind });
-      added++;
-    }
-  };
-  pushUniqueA(sortedHigh, 3, 'high');
-  pushUniqueA(sortedLow, 3, 'low');
-  trackAPicks.sort((a, b) => a.year - b.year);
+    const adultOrAllA = allYears.filter(x => x.age >= 14);
+    const poolA = adultOrAllA.length >= 8 ? adultOrAllA : allYears;
+    const sortedHigh = [...poolA].sort((a, b) => (b.trackA.pts - a.trackA.pts) || (b.year - a.year));
+    const sortedLow  = [...poolA].sort((a, b) => (a.trackA.pts - b.trackA.pts) || (b.year - a.year));
+    const pushUniqueA = (arr, maxN, kind) => {
+      let added = 0;
+      for (const item of arr) {
+        if (added >= maxN) break;
+        if (trackAPicks.some(p => p.year === item.year)) continue;
+        if (trackAPicks.some(p => p.aKind === kind && Math.abs(p.year - item.year) < 2)) continue;
+        trackAPicks.push({ ...item, aKind: kind });
+        added++;
+      }
+    };
+    pushUniqueA(sortedHigh, 3, 'high');
+    pushUniqueA(sortedLow, 3, 'low');
+    trackAPicks.sort((a, b) => a.year - b.year);
+  } else if (scope === '10y') {
+    // 近 10 年（2017–2026）：抽最強 4 個關鍵年（抗聚集、記憶最鮮明）
+    const sortedB = [...activePool].sort((a, b) => (b.intensity - a.intensity) || (b.year - a.year));
+    const targetB = activePool.length >= 7 ? 4 : Math.min(3, activePool.length);
+    trackBPicks = pickNonClustered(sortedB, targetB, 2, 12);
 
-  // Compute rank maps for X-Ray reverse lookup
+    const sortedHigh = [...activePool].sort((a, b) => (b.trackA.pts - a.trackA.pts) || (b.year - a.year));
+    const sortedLow  = [...activePool].sort((a, b) => (a.trackA.pts - b.trackA.pts) || (b.year - a.year));
+    const pushUniqueA = (arr, maxN, kind) => {
+      let added = 0;
+      for (const item of arr) {
+        if (added >= maxN) break;
+        if (trackAPicks.some(p => p.year === item.year)) continue;
+        trackAPicks.push({ ...item, aKind: kind });
+        added++;
+      }
+    };
+    pushUniqueA(sortedHigh, 2, 'high');
+    pushUniqueA(sortedLow, 2, 'low');
+    trackAPicks.sort((a, b) => a.year - b.year);
+  } else {
+    // 近 5 年（2022–2026）快閃版：抽最強 3 個關鍵年（允許相鄰年，免漏重要轉折）
+    const sortedB = [...activePool].sort((a, b) => (b.intensity - a.intensity) || (b.year - a.year));
+    trackBPicks = sortedB.slice(0, Math.min(3, activePool.length)).sort((a, b) => a.year - b.year);
+
+    const sortedHigh = [...activePool].sort((a, b) => (b.trackA.pts - a.trackA.pts) || (b.year - a.year));
+    const sortedLow  = [...activePool].sort((a, b) => (a.trackA.pts - b.trackA.pts) || (b.year - a.year));
+    const pushUniqueA = (arr, maxN, kind) => {
+      let added = 0;
+      for (const item of arr) {
+        if (added >= maxN) break;
+        if (trackAPicks.some(p => p.year === item.year)) continue;
+        trackAPicks.push({ ...item, aKind: kind });
+        added++;
+      }
+    };
+    pushUniqueA(sortedHigh, 2, 'high');
+    pushUniqueA(sortedLow, 1, 'low');
+    trackAPicks.sort((a, b) => a.year - b.year);
+  }
+
+  // Compute rank maps for X-Ray reverse lookup (across full lifetime)
   const rankBMap = {};
   [...allYears].sort((a, b) => b.intensity - a.intensity).forEach((x, idx) => { rankBMap[x.year] = idx + 1; });
   const rankAMap = {};
   [...allYears].sort((a, b) => Math.abs(b.trackA.pts - 60) - Math.abs(a.trackA.pts - 60)).forEach((x, idx) => { rankAMap[x.year] = idx + 1; });
 
   const zw2026 = bz.hasTime ? calcZiWei(bz, 2026) : null;
+  const month2026 = analyze2026Months(bz, zw2026);
 
   return {
-    bz, zw2026, allYears,
-    trackBPicks, trackAPicks,
+    bz, zw2026, scope, scopeMeta,
+    allYears, scopeYears: activePool,
+    trackBPicks, trackAPicks, month2026,
     rankBMap, rankAMap
   };
 }
@@ -2083,8 +2403,8 @@ function runFullLifetimeBacktest(payload) {
 // 6. APP STATE, INTERACTION & LOCALSTORAGE PERSISTENCE
 // ============================================================================
 const STORAGE_KEY = 'bazi_gathering_backtest_v1';
-let formState = { gender: 'M', cal: 'solar', timeMode: 'exact' };
-let currentSession = null; // { id, lockedAt, payload, engine, ratingsB, ratingsA, missedEvents }
+let formState = { gender: 'M', cal: 'solar', timeMode: 'exact', scope: '10y' };
+let currentSession = null; // { id, lockedAt, payload, engine, ratingsB, ratingsA, ratingsM, missedEvents }
 let activeTrackTab = 'B';
 
 function loadSessions() {
@@ -2122,6 +2442,15 @@ function setTimeMode(m) {
   document.getElementById('shichenWrap').classList.toggle('hidden', m !== 'shichen');
   document.getElementById('unknownTimeWrap').classList.toggle('hidden', m !== 'unknown');
 }
+function setScope(sc) {
+  formState.scope = sc;
+  document.getElementById('btnScope10y').classList.toggle('active', sc === '10y');
+  document.getElementById('btnScope5y').classList.toggle('active', sc === '5y');
+  document.getElementById('btnScopeAll').classList.toggle('active', sc === 'all');
+  const meta = getScopeMeta(sc);
+  const btn = document.getElementById('runBacktestBtn');
+  if (btn) btn.textContent = `🔒 鎖死盲測結果（${meta.label}）`;
+}
 
 function switchView(view) {
   document.getElementById('viewTest').classList.toggle('hidden', view !== 'test');
@@ -2135,9 +2464,11 @@ function switchView(view) {
 function switchTrack(t) {
   activeTrackTab = t;
   document.getElementById('tabTrackB').classList.toggle('active', t === 'B');
+  document.getElementById('tabMonth2026').classList.toggle('active', t === 'M26');
   document.getElementById('tabTrackA').classList.toggle('active', t === 'A');
   document.getElementById('tabMissed').classList.toggle('active', t === 'M');
   document.getElementById('panelTrackB').classList.toggle('hidden', t !== 'B');
+  document.getElementById('panelMonth2026').classList.toggle('hidden', t !== 'M26');
   document.getElementById('panelTrackA').classList.toggle('hidden', t !== 'A');
   document.getElementById('panelMissed').classList.toggle('hidden', t !== 'M');
 }
@@ -2184,6 +2515,7 @@ function runBacktest() {
 
   const payload = {
     name, gender: formState.gender, cal: formState.cal, isLeap,
+    scope: formState.scope,
     inputY: y, inputM: m, inputD: d,
     solarY, solarM, solarD,
     hr, mn, lon, useTrueSolar, hasTime, timeMode: formState.timeMode, timeLabel
@@ -2198,8 +2530,9 @@ function runBacktest() {
     lockedAt: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${stamp}`,
     payload,
     engine,
-    ratingsB: {}, // { [year]: { status: 'hit'|'half'|'miss', domOk: true|false|null, note: '' } }
+    ratingsB: {}, // { [year]: { status: 'hit'|'half'|'miss'|'skip', domOk: true|false|null, note: '' } }
     ratingsA: {},
+    ratingsM: {}, // { [m]: { status: 'hit'|'half'|'miss'|'skip', note: '' } }
     missedEvents: [] // [{ year, domain, note }]
   };
 
@@ -2226,8 +2559,9 @@ function renderCurrentSession() {
   const calTxt = payload.cal === 'lunar'
     ? `農曆 ${payload.inputY}-${payload.inputM}-${payload.inputD}（西曆 ${payload.solarY}-${payload.solarM}-${payload.solarD}）`
     : `西曆 ${payload.solarY}-${payload.solarM}-${payload.solarD}`;
-  document.getElementById('resMeta').textContent = `${calTxt} · ${payload.timeLabel}`;
+  document.getElementById('resMeta').textContent = `${calTxt} · ${payload.timeLabel} · 範圍：${engine.scopeMeta.label}`;
   document.getElementById('resStamp').textContent = `🔒 預測已於 ${lockedAt} 鎖死 · 買定離手`;
+  document.getElementById('curveTitle').textContent = `📈 ${engine.scopeMeta.label} 流年能量與轉折波形圖`;
 
   // Chart summary inside collapsible box
   const favTxt = bz.favWx.map(i => WX_NAME[i]).join('・');
@@ -2269,41 +2603,44 @@ function renderCurrentSession() {
 
   renderLifeCurveSvg();
   renderTrackBCards();
+  renderMonth2026Cards();
   renderTrackACards();
   renderMissedList();
   updateLiveScorecard();
 }
 
 function renderLifeCurveSvg() {
-  const { allYears, trackBPicks } = currentSession.engine;
-  if (!allYears.length) return;
+  const { scopeYears, trackBPicks } = currentSession.engine;
+  const plotYears = scopeYears;
+  if (!plotYears.length) return;
   const pickSet = new Set(trackBPicks.map(p => p.year));
-  const W = Math.max(540, allYears.length * 22 + 56);
+  const W = Math.max(520, plotYears.length * 24 + 56);
   const H = 158;
   const padL = 30, padR = 20, padT = 22, padB = 30;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  const xOf = i => padL + (allYears.length === 1 ? plotW / 2 : (i / (allYears.length - 1)) * plotW);
+  const xOf = i => padL + (plotYears.length === 1 ? plotW / 2 : (i / (plotYears.length - 1)) * plotW);
   const yOf = v => padT + ((100 - v) / 100) * plotH;
 
-  const pts = allYears.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.curveVal).toFixed(1)}`).join(' ');
+  const pts = plotYears.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.curveVal).toFixed(1)}`).join(' ');
   const midY = yOf(55).toFixed(1);
+  const labelEveryYear = plotYears.length <= 12;
 
   let dots = '';
   let labels = '';
-  allYears.forEach((d, i) => {
+  plotYears.forEach((d, i) => {
     const cx = xOf(i), cy = yOf(d.curveVal);
     const isPick = pickSet.has(d.year);
     if (isPick) {
       const col = d.dir === 'up' ? '#1b6347' : d.dir === 'shock' ? '#a32a2a' : '#b48230';
-      dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.2" fill="${col}" stroke="#fffdf8" stroke-width="2"/>`;
+      dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.6" fill="${col}" stroke="#fffdf8" stroke-width="2"/>`;
       const lblY = cy < 48 ? cy + 16 : cy - 10;
-      dots += `<text x="${cx.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${col}" stroke="#fffdf8" stroke-width="3" paint-order="stroke">${d.year}</text>`;
+      dots += `<text x="${cx.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${col}" stroke="#fffdf8" stroke-width="3" paint-order="stroke">${d.year}</text>`;
     } else {
-      dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.2" fill="#b4a790"/>`;
+      dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.6" fill="#b4a790"/>`;
     }
-    if (i === 0 || i === allYears.length - 1 || d.year % 5 === 0) {
+    if (labelEveryYear || i === 0 || i === plotYears.length - 1 || d.year % 5 === 0) {
       labels += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#7c7568">${d.year}</text>`;
     }
   });
@@ -2320,45 +2657,54 @@ function renderLifeCurveSvg() {
   `;
 }
 
-function buildRatingControlsHtml(track, yr, ratingObj) {
+function buildRatingControlsHtml(track, keyVal, ratingObj) {
   const st = ratingObj?.status || '';
   const domOk = ratingObj?.domOk;
   const note = ratingObj?.note || '';
+  const isMonth = track === 'M26';
   const showSub = (st === 'hit' || st === 'half');
+  const halfLbl = isMonth ? '🟡 差1個月 (0.5)' : '🟡 差1年 (0.5)';
+  const placeholderHit = isMonth ? '朋友備註（例：嗰個月加人工／大吵／病咗）' : '朋友備註（例：嗰年轉工／分手／買樓）';
 
   return `
     <div class="rate-row">
-      <button type="button" class="rate-btn ${st === 'hit' ? 'sel-hit' : ''}" onclick="setRating('${track}', ${yr}, 'hit')">✅ 準！(1.0)</button>
-      <button type="button" class="rate-btn ${st === 'half' ? 'sel-half' : ''}" onclick="setRating('${track}', ${yr}, 'half')">🟡 差1年 (0.5)</button>
-      <button type="button" class="rate-btn ${st === 'miss' ? 'sel-miss' : ''}" onclick="setRating('${track}', ${yr}, 'miss')">❌ 唔中 (0)</button>
+      <button type="button" class="rate-btn ${st === 'hit' ? 'sel-hit' : ''}" onclick="setRating('${track}', ${keyVal}, 'hit')">✅ 準 (1.0)</button>
+      <button type="button" class="rate-btn ${st === 'half' ? 'sel-half' : ''}" onclick="setRating('${track}', ${keyVal}, 'half')">${halfLbl}</button>
+      <button type="button" class="rate-btn ${st === 'miss' ? 'sel-miss' : ''}" onclick="setRating('${track}', ${keyVal}, 'miss')">❌ 唔中 (0)</button>
+      <button type="button" class="rate-btn ${st === 'skip' ? 'sel-skip' : ''}" onclick="setRating('${track}', ${keyVal}, 'skip')">🤷 唔記得</button>
     </div>
     ${showSub ? `
       <div class="sub-rate">
-        <div class="dom-check-row">
-          <span>事件領域啱唔啱？</span>
-          <button type="button" class="mini-pill ${domOk === true ? 'active-yes' : ''}" onclick="setDomOk('${track}', ${yr}, true)">👍 領域都準</button>
-          <button type="button" class="mini-pill ${domOk === false ? 'active-no' : ''}" onclick="setDomOk('${track}', ${yr}, false)">🔄 年份中但係別件事</button>
-        </div>
-        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="朋友備註（例：嗰年轉工／分手／買樓）" oninput="setNote('${track}', ${yr}, this.value)">
+        ${!isMonth ? `
+          <div class="dom-check-row">
+            <span>事件領域啱唔啱？</span>
+            <button type="button" class="mini-pill ${domOk === true ? 'active-yes' : ''}" onclick="setDomOk('${track}', ${keyVal}, true)">👍 領域都準</button>
+            <button type="button" class="mini-pill ${domOk === false ? 'active-no' : ''}" onclick="setDomOk('${track}', ${keyVal}, false)">🔄 年份中但係別件事</button>
+          </div>
+        ` : ''}
+        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="${placeholderHit}" oninput="setNote('${track}', ${keyVal}, this.value)">
       </div>
     ` : st === 'miss' ? `
       <div class="sub-rate">
-        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="備註（可留空，例：嗰年好平淡冇事發生）" oninput="setNote('${track}', ${yr}, this.value)">
+        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="備註（可留空，例：嗰段時間好平淡冇事發生）" oninput="setNote('${track}', ${keyVal}, this.value)">
+      </div>
+    ` : st === 'skip' ? `
+      <div class="sub-rate">
+        <div style="font-size:11.5px;color:var(--muted);">已標記為「唔記得」，此題會自動剔除出命中率分母，唔會誤計為唔中。</div>
       </div>
     ` : ''}
   `;
 }
 
 function renderTrackBCards() {
-  const { trackBPicks } = currentSession.engine;
+  const { trackBPicks, scope, scopeMeta } = currentSession.engine;
   const ratings = currentSession.ratingsB;
-  const childPicks = trackBPicks.filter(p => p.age < 18);
-  const adultPicks = trackBPicks.filter(p => p.age >= 18);
 
   const renderGroup = (list) => list.map(item => {
     const r = ratings[item.year] || {};
     const cls = r.status ? `rated-${r.status}` : '';
     const dirCls = item.dir === 'up' ? 'dir-up' : item.dir === 'shock' ? 'dir-shock' : 'dir-pivot';
+    const anchorTxt = getYearMemoryAnchor(item.year);
     return `
       <div class="tp-card ${cls}" id="cardB_${item.year}">
         <div class="tp-head">
@@ -2368,6 +2714,9 @@ function renderTrackBCards() {
             <span class="tp-age">實歲 ${item.age}（虛 ${item.vAge}）</span>
           </div>
           <span class="dir-pill ${dirCls}">${item.dirLabel}</span>
+        </div>
+        <div class="anchor-row">
+          <span class="anchor-chip">${anchorTxt}</span>
         </div>
         <div class="domain-row">
           ${item.domains.map(d => `<span class="dom-chip">${d.label}</span>`).join('')}
@@ -2386,22 +2735,106 @@ function renderTrackBCards() {
   }).join('');
 
   let html = '';
-  if (childPicks.length) {
-    html += `<div class="section-divider">🌱 童年 / 求學期關鍵年（18 歲前 · ${childPicks.length} 個）</div>`;
-    html += renderGroup(childPicks);
+  if (scope === 'all') {
+    const childPicks = trackBPicks.filter(p => p.age < 18);
+    const adultPicks = trackBPicks.filter(p => p.age >= 18);
+    if (childPicks.length) {
+      html += `<div class="section-divider">🌱 童年 / 求學期關鍵年（18 歲前 · ${childPicks.length} 個）</div>`;
+      html += renderGroup(childPicks);
+    }
+    html += `<div class="section-divider">🧭 成年後關鍵轉折年（18 歲至 2026 · ${adultPicks.length} 個）</div>`;
+    html += renderGroup(adultPicks);
+  } else {
+    html += `<div class="section-divider">🎯 ${scopeMeta.label} 最關鍵轉折年（${trackBPicks.length} 個 · 記憶最鮮明）</div>`;
+    html += renderGroup(trackBPicks);
+    html += `
+      <div style="background:var(--gold-bg);border:1px solid #e6d3ad;border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--gold);margin-top:6px;">
+        💡 <strong>想即場震撼多一浸？</strong> 撳上面 <strong>「🗓️ 2026 流月」</strong> 分頁，直接斷佢<strong>今年邊 2 個月最順、邊 2 個月最黑仔</strong>，碌手機相簿即刻對到！
+      </div>
+    `;
   }
-  html += `<div class="section-divider">🧭 成年後關鍵轉折年（18 歲至 2026 · ${adultPicks.length} 個）</div>`;
-  html += renderGroup(adultPicks);
   document.getElementById('panelTrackB').innerHTML = html;
 }
 
+function renderMonth2026Cards() {
+  const { month2026, bz } = currentSession.engine;
+  const ratings = currentSession.ratingsM;
+  const pickMSet = new Set(month2026.picks.map(p => p.m));
+
+  const maxAbs = Math.max(2.5, ...month2026.allMonths.map(x => Math.abs(x.score)));
+  const barsHtml = month2026.allMonths.map(x => {
+    const pct = Math.max(14, Math.min(100, Math.round(((x.score + maxAbs) / (2 * maxAbs)) * 100)));
+    const cls = x.score >= 0.8 ? 'm-hi' : x.score <= -0.8 ? 'm-lo' : 'm-mid';
+    const pk = pickMSet.has(x.m) ? 'm-pick' : '';
+    return `
+      <div class="m-col" title="農曆${x.m}月 (${x.dtRng}) 分數 ${x.score}">
+        <div class="m-bar ${cls} ${pk}" style="height:${pct}%"></div>
+        <div class="m-lbl">${x.solarLabel}</div>
+      </div>
+    `;
+  }).join('');
+
+  const stripHtml = `
+    <div class="month-strip-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <div style="font-size:14px;font-weight:800;color:var(--ink);">🗓️ 2026 丙午年・全年流月起伏速覽（2月 – 12月）</div>
+        <div style="font-size:11px;color:var(--muted);">金框＝盲測鎖定月份｜綠順紅震</div>
+      </div>
+      <div class="month-bars">${barsHtml}</div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">
+        📌 採用<strong>八字節氣月${bz.hasTime ? ' × 紫微流月宮干四化' : '（三柱純八字）'}</strong>推算；西曆日期為交節區間，農曆初一前後數日屬交替過渡期。只測已發生之 2–12 月（共抽 2 個最順月 ＋ 2 個最震月）。
+      </div>
+    </div>
+  `;
+
+  const cardsHtml = month2026.picks.map(item => {
+    const r = ratings[item.m] || {};
+    const cls = r.status ? `rated-${r.status}` : '';
+    const isHi = item.mKind === 'high';
+    const dirCls = isHi ? 'dir-up' : 'dir-shock';
+    const dirTxt = isHi ? '🟢 2026 最順高光月' : '🔴 2026 最震／壓力月';
+    return `
+      <div class="tp-card ${cls}" id="cardM_${item.m}">
+        <div class="tp-head">
+          <div class="tp-year-wrap">
+            <span class="tp-year" style="font-size:20px;">2026 年 ${item.dtRng}</span>
+            <span class="tp-gz">農曆${item.m}月・${item.gz}</span>
+          </div>
+          <span class="dir-pill ${dirCls}">${dirTxt}</span>
+        </div>
+        <div class="domain-row">
+          ${item.domains.map(d => `<span class="dom-chip">${d}</span>`).join('')}
+        </div>
+        <p class="tp-pred">${item.predText}</p>
+        <details class="tp-why">
+          <summary>🔍 睇流月星象依據（月評分 ${item.score >= 0 ? '+' : ''}${item.score}）</summary>
+          <ul>
+            ${item.reasons.map(tx => `<li>${tx}</li>`).join('')}
+            ${item.zwNote ? `<li>${item.zwNote}</li>` : ''}
+          </ul>
+        </details>
+        ${buildRatingControlsHtml('M26', item.m, r)}
+      </div>
+    `;
+  }).join('');
+
+  const nxt = month2026.nextMonthPreview;
+  const previewHtml = nxt ? `
+    <div style="background:var(--card-soft);border:1px dashed var(--border-strong);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--ink-soft);margin-top:4px;">
+      🔮 <strong>下月小預告（2027年 ${nxt.dtRng}・農曆12月 ${nxt.gz}）</strong>：分數 ${nxt.score >= 0 ? '+' : ''}${nxt.score}（${nxt.score >= 0.6 ? '偏順收官' : nxt.score <= -0.8 ? '偏壓守財' : '平穩過渡'}），因尚未發生，不計入今次盲測。
+    </div>
+  ` : '';
+
+  document.getElementById('panelMonth2026').innerHTML = stripHtml + cardsHtml + previewHtml;
+}
+
 function renderTrackACards() {
-  const { trackAPicks } = currentSession.engine;
+  const { trackAPicks, scopeMeta } = currentSession.engine;
   const ratings = currentSession.ratingsA;
 
   const intro = `
     <div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;">
-      🤖 <strong>軌道 A（純對照組）</strong>：100% 照抄主網站 <code>evalYearState()</code> 機械計分公式抽出最高 3 年 ＋ 最低 3 年（不加入天剋地沖、歲運並臨、紫微雙化忌）。用來驗證升級演算法到底拉升咗幾多命中率！
+      🤖 <strong>軌道 A（純對照組・${scopeMeta.short}）</strong>：100% 照抄主網站 <code>evalYearState()</code> 機械計分公式抽出該範圍內最高分與最低分年份（不加入天剋地沖、歲運並臨、紫微雙化忌）。用來驗證升級演算法到底拉升咗幾多命中率！
     </div>
   `;
 
@@ -2425,6 +2858,9 @@ function renderTrackACards() {
           </div>
           <span class="dir-pill ${dirCls}">${dirTxt}</span>
         </div>
+        <div class="anchor-row">
+          <span class="anchor-chip">${getYearMemoryAnchor(item.year)}</span>
+        </div>
         <p class="tp-pred" style="font-size:13.5px;">
           網站原版引擎判為 <strong>${isHigh ? '順勢上升高峰年' : '壓力震盪低谷年'}</strong>（大運 ${item.curDY.gz}・${item.trackA.dyStatus}）。觸發原因：${relTxt}。
         </p>
@@ -2436,34 +2872,43 @@ function renderTrackACards() {
   document.getElementById('panelTrackA').innerHTML = intro + cards;
 }
 
-function setRating(track, yr, status) {
-  const map = track === 'B' ? currentSession.ratingsB : currentSession.ratingsA;
-  const cur = map[yr] || { status: '', domOk: null, note: '' };
+function getRatingMap(track) {
+  if (track === 'B') return currentSession.ratingsB;
+  if (track === 'M26') return currentSession.ratingsM;
+  return currentSession.ratingsA;
+}
+
+function setRating(track, keyVal, status) {
+  const map = getRatingMap(track);
+  const cur = map[keyVal] || { status: '', domOk: null, note: '' };
   cur.status = (cur.status === status) ? '' : status;
-  if (cur.status === 'miss' || cur.status === '') cur.domOk = null;
-  map[yr] = cur;
+  if (cur.status === 'miss' || cur.status === 'skip' || cur.status === '') cur.domOk = null;
+  map[keyVal] = cur;
 
+  if (track === 'B') renderTrackBCards();
+  else if (track === 'M26') renderMonth2026Cards();
+  else renderTrackACards();
+  updateLiveScorecard();
+}
+function setDomOk(track, keyVal, val) {
+  const map = getRatingMap(track);
+  if (!map[keyVal]) map[keyVal] = { status: 'hit', domOk: val, note: '' };
+  else map[keyVal].domOk = (map[keyVal].domOk === val) ? null : val;
   if (track === 'B') renderTrackBCards(); else renderTrackACards();
   updateLiveScorecard();
 }
-function setDomOk(track, yr, val) {
-  const map = track === 'B' ? currentSession.ratingsB : currentSession.ratingsA;
-  if (!map[yr]) map[yr] = { status: 'hit', domOk: val, note: '' };
-  else map[yr].domOk = (map[yr].domOk === val) ? null : val;
-  if (track === 'B') renderTrackBCards(); else renderTrackACards();
-  updateLiveScorecard();
-}
-function setNote(track, yr, text) {
-  const map = track === 'B' ? currentSession.ratingsB : currentSession.ratingsA;
-  if (!map[yr]) map[yr] = { status: '', domOk: null, note: text };
-  else map[yr].note = text;
+function setNote(track, keyVal, text) {
+  const map = getRatingMap(track);
+  if (!map[keyVal]) map[keyVal] = { status: '', domOk: null, note: text };
+  else map[keyVal].note = text;
 }
 
-function calcTrackMetrics(picks, ratings) {
-  let rated = 0, pts = 0, hits = 0, halves = 0, misses = 0, domChecked = 0, domRight = 0;
+function calcTrackMetrics(picks, ratings, keyField = 'year') {
+  let rated = 0, skipped = 0, pts = 0, hits = 0, halves = 0, misses = 0, domChecked = 0, domRight = 0;
   for (const p of picks) {
-    const r = ratings[p.year];
+    const r = ratings ? ratings[p[keyField]] : null;
     if (!r || !r.status) continue;
+    if (r.status === 'skip') { skipped++; continue; }
     rated++;
     if (r.status === 'hit') { pts += 1; hits++; }
     else if (r.status === 'half') { pts += 0.5; halves++; }
@@ -2473,19 +2918,28 @@ function calcTrackMetrics(picks, ratings) {
   }
   const precision = rated > 0 ? (pts / rated) * 100 : null;
   const domAcc = domChecked > 0 ? (domRight / domChecked) * 100 : null;
-  return { total: picks.length, rated, pts, hits, halves, misses, precision, domChecked, domRight, domAcc };
+  return { total: picks.length, rated, skipped, pts, hits, halves, misses, precision, domChecked, domRight, domAcc };
+}
+
+function formatMetricSub(m) {
+  const skipTxt = m.skipped > 0 ? ` · 略${m.skipped}` : '';
+  return m.rated > 0 ? `${m.pts}/${m.rated}（已評${m.rated}/${m.total}${skipTxt}）` : (m.skipped > 0 ? `0/${m.total}（略過${m.skipped}）` : `0/${m.total} 已評`);
 }
 
 function updateLiveScorecard() {
-  const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB);
-  const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA);
+  const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB, 'year');
+  const mM = calcTrackMetrics(currentSession.engine.month2026.picks, currentSession.ratingsM, 'm');
+  const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA, 'year');
   const missedCnt = currentSession.missedEvents.length;
 
   document.getElementById('scTrackB').textContent = mB.precision !== null ? `${mB.precision.toFixed(0)}%` : '—';
-  document.getElementById('scTrackBSub').textContent = mB.rated > 0 ? `${mB.pts}/${mB.rated}（已評${mB.rated}/${mB.total}）` : `0/${mB.total} 已評`;
+  document.getElementById('scTrackBSub').textContent = formatMetricSub(mB);
+
+  document.getElementById('scMonth').textContent = mM.precision !== null ? `${mM.precision.toFixed(0)}%` : '—';
+  document.getElementById('scMonthSub').textContent = formatMetricSub(mM);
 
   document.getElementById('scTrackA').textContent = mA.precision !== null ? `${mA.precision.toFixed(0)}%` : '—';
-  document.getElementById('scTrackASub').textContent = mA.rated > 0 ? `${mA.pts}/${mA.rated}（已評${mA.rated}/${mA.total}）` : `0/${mA.total} 已評`;
+  document.getElementById('scTrackASub').textContent = formatMetricSub(mA);
 
   const caughtEvents = mB.hits + mB.halves * 0.5;
   const totalRealEvents = caughtEvents + missedCnt;
@@ -2584,18 +3038,20 @@ function renderMissedList() {
 function saveCurrentResult(goBoard = false) {
   if (!currentSession) return;
   const sessions = loadSessions();
-  const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB);
-  const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA);
+  const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB, 'year');
+  const mM = calcTrackMetrics(currentSession.engine.month2026.picks, currentSession.ratingsM, 'm');
+  const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA, 'year');
 
   const record = {
     id: currentSession.id,
     lockedAt: currentSession.lockedAt,
     payload: currentSession.payload,
     summary: {
+      scopeLabel: currentSession.engine.scopeMeta.short,
       pillars: currentSession.engine.bz.pillars.map(p => p.gz).join(' '),
       pattern: currentSession.engine.bz.pattern,
       primaryWx: WX_NAME[currentSession.engine.bz.primaryWx],
-      mB, mA,
+      mB, mM, mA,
       missedCount: currentSession.missedEvents.length
     },
     trackBPicks: currentSession.engine.trackBPicks.map(p => ({
@@ -2604,10 +3060,14 @@ function saveCurrentResult(goBoard = false) {
       intensity: p.intensity,
       reasons: p.reasons
     })),
+    month2026Picks: currentSession.engine.month2026.picks.map(p => ({
+      m: p.m, gz: p.gz, dtRng: p.dtRng, mKind: p.mKind, score: p.score, domains: p.domains
+    })),
     trackAPicks: currentSession.engine.trackAPicks.map(p => ({
       year: p.year, age: p.age, gz: p.gz, aKind: p.aKind, pts: p.trackA.pts
     })),
     ratingsB: currentSession.ratingsB,
+    ratingsM: currentSession.ratingsM,
     ratingsA: currentSession.ratingsA,
     missedEvents: currentSession.missedEvents
   };
@@ -2632,6 +3092,7 @@ function reopenSession(id) {
     payload: rec.payload,
     engine,
     ratingsB: rec.ratingsB || {},
+    ratingsM: rec.ratingsM || {},
     ratingsA: rec.ratingsA || {},
     missedEvents: rec.missedEvents || []
   };
@@ -2660,26 +3121,32 @@ function renderScoreboard() {
   const sessions = loadSessions();
   document.getElementById('savedCountBadge').textContent = sessions.length;
 
-  let bRated = 0, bPts = 0, bHits = 0, bHalves = 0, bDomChk = 0, bDomOk = 0;
+  let bRated = 0, bSkipped = 0, bPts = 0, bHits = 0, bHalves = 0, bDomChk = 0, bDomOk = 0;
+  let mRated = 0, mPts = 0;
   let aRated = 0, aPts = 0;
   let totalMissed = 0;
 
   for (const s of sessions) {
-    const mB = s.summary.mB, mA = s.summary.mA;
-    bRated += mB.rated; bPts += mB.pts; bHits += mB.hits; bHalves += mB.halves;
+    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM;
+    bRated += mB.rated; bSkipped += (mB.skipped || 0); bPts += mB.pts; bHits += mB.hits; bHalves += mB.halves;
     bDomChk += mB.domChecked; bDomOk += mB.domRight;
+    if (mM) { mRated += mM.rated; mPts += mM.pts; }
     aRated += mA.rated; aPts += mA.pts;
     totalMissed += s.summary.missedCount || 0;
   }
 
   const bPct = bRated > 0 ? (bPts / bRated) * 100 : null;
+  const mPct = mRated > 0 ? (mPts / mRated) * 100 : null;
   const aPct = aRated > 0 ? (aPts / aRated) * 100 : null;
   const caught = bHits + bHalves * 0.5;
   const recallPct = (caught + totalMissed) > 0 ? (caught / (caught + totalMissed)) * 100 : null;
   const domPct = bDomChk > 0 ? (bDomOk / bDomChk) * 100 : null;
 
   document.getElementById('bdTrackB').textContent = bPct !== null ? `${bPct.toFixed(1)}%` : '—';
-  document.getElementById('bdTrackBSub').textContent = `${bPts}/${bRated} 條已評`;
+  document.getElementById('bdTrackBSub').textContent = `${bPts}/${bRated} 條${bSkipped ? `（略${bSkipped}）` : ''}`;
+
+  document.getElementById('bdMonth').textContent = mPct !== null ? `${mPct.toFixed(1)}%` : '—';
+  document.getElementById('bdMonthSub').textContent = `${mPts}/${mRated} 月已評`;
 
   document.getElementById('bdTrackA').textContent = aPct !== null ? `${aPct.toFixed(1)}%` : '—';
   document.getElementById('bdTrackASub').textContent = `${aPts}/${aRated} 條已評`;
@@ -2703,15 +3170,17 @@ function renderScoreboard() {
   `;
 
   document.getElementById('boardFriendList').innerHTML = sessions.map(s => {
-    const mB = s.summary.mB, mA = s.summary.mA;
+    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM;
     const bTxt = mB.precision !== null ? `${mB.precision.toFixed(0)}% (${mB.pts}/${mB.rated})` : '未評';
+    const mTxt = (mM && mM.precision !== null) ? `${mM.precision.toFixed(0)}% (${mM.pts}/${mM.rated})` : '未評';
     const aTxt = mA.precision !== null ? `${mA.precision.toFixed(0)}% (${mA.pts}/${mA.rated})` : '未評';
+    const scTag = s.summary.scopeLabel || getScopeMeta(s.payload.scope || 'all').short;
     return `
       <div class="friend-row">
         <div class="friend-row-top">
           <div>
             <strong style="font-size:15px;">${escapeHtml(s.payload.name)}</strong>
-            <span style="font-size:12px;color:var(--muted);">（${s.payload.gender === 'M' ? '男' : '女'} · ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} · ${s.summary.pattern}）</span>
+            <span style="font-size:12px;color:var(--muted);">（${s.payload.gender === 'M' ? '男' : '女'} · ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} · ${scTag} · ${s.summary.pattern}）</span>
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" class="mini-pill" onclick="reopenSession('${s.id}')">重開評分</button>
@@ -2719,8 +3188,9 @@ function renderScoreboard() {
           </div>
         </div>
         <div class="friend-metrics">
-          <span>🎯 軌道 B：<strong>${bTxt}</strong></span>
-          <span>🤖 軌道 A：<strong>${aTxt}</strong></span>
+          <span>🎯 年份：<strong>${bTxt}</strong></span>
+          <span>🗓️ 2026流月：<strong>${mTxt}</strong></span>
+          <span>🤖 原版：<strong>${aTxt}</strong></span>
           <span>📝 漏報：<strong>${s.summary.missedCount || 0} 件</strong></span>
         </div>
       </div>
@@ -2740,18 +3210,28 @@ async function copyBacktestReport() {
   lines.push('');
 
   sessions.forEach((s, idx) => {
-    const mB = s.summary.mB, mA = s.summary.mA;
-    lines.push(`## ${idx + 1}. ${s.payload.name}（${s.payload.gender === 'M' ? '男' : '女'}｜西曆 ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} ${s.payload.timeLabel}）`);
+    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM;
+    const scTag = s.summary.scopeLabel || getScopeMeta(s.payload.scope || 'all').short;
+    lines.push(`## ${idx + 1}. ${s.payload.name}（${s.payload.gender === 'M' ? '男' : '女'}｜西曆 ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} ${s.payload.timeLabel}｜範圍：${scTag}）`);
     lines.push(`- 四柱：${s.summary.pillars}｜格局：${s.summary.pattern}｜第一藥神：${s.summary.primaryWx}`);
-    lines.push(`- 軌道 B 命中率：${mB.precision !== null ? mB.precision.toFixed(1) + '%' : '未評'} (${mB.pts}/${mB.rated})｜領域準確率：${mB.domAcc !== null ? mB.domAcc.toFixed(1) + '%' : '未標'}`);
-    lines.push(`- 軌道 A 命中率：${mA.precision !== null ? mA.precision.toFixed(1) + '%' : '未評'} (${mA.pts}/${mA.rated})`);
+    lines.push(`- 軌道 B 年份命中率：${mB.precision !== null ? mB.precision.toFixed(1) + '%' : '未評'} (${mB.pts}/${mB.rated}${mB.skipped ? `, 唔記得略過${mB.skipped}` : ''})｜領域準確率：${mB.domAcc !== null ? mB.domAcc.toFixed(1) + '%' : '未標'}`);
+    if (mM) lines.push(`- 2026 流月命中率：${mM.precision !== null ? mM.precision.toFixed(1) + '%' : '未評'} (${mM.pts}/${mM.rated}${mM.skipped ? `, 略過${mM.skipped}` : ''})`);
+    lines.push(`- 軌道 A 原版命中率：${mA.precision !== null ? mA.precision.toFixed(1) + '%' : '未評'} (${mA.pts}/${mA.rated})`);
     lines.push('- 軌道 B 逐年對答案：');
     s.trackBPicks.forEach(p => {
       const r = s.ratingsB?.[p.year] || {};
-      const stTxt = r.status === 'hit' ? '✅命中(1.0)' : r.status === 'half' ? '🟡差1年(0.5)' : r.status === 'miss' ? '❌唔中(0)' : '⬜未評';
+      const stTxt = r.status === 'hit' ? '✅命中(1.0)' : r.status === 'half' ? '🟡差1年(0.5)' : r.status === 'miss' ? '❌唔中(0)' : r.status === 'skip' ? '🤷唔記得(略過不計分)' : '⬜未評';
       const domTxt = r.domOk === true ? '[領域準]' : r.domOk === false ? '[領域不同]' : '';
       lines.push(`  * ${p.year}(${p.gz}·${p.age}歲) [${p.domains.join('/')}] -> ${stTxt} ${domTxt} ${r.note ? '備註:' + r.note : ''}`);
     });
+    if (s.month2026Picks?.length) {
+      lines.push('- 2026 流月速測對答案：');
+      s.month2026Picks.forEach(p => {
+        const r = s.ratingsM?.[p.m] || {};
+        const stTxt = r.status === 'hit' ? '✅命中(1.0)' : r.status === 'half' ? '🟡差1個月(0.5)' : r.status === 'miss' ? '❌唔中(0)' : r.status === 'skip' ? '🤷唔記得(略過)' : '⬜未評';
+        lines.push(`  * 2026 ${p.dtRng}(農${p.m}月·${p.gz}·${p.mKind==='high'?'最順':'最震'}) -> ${stTxt} ${r.note ? '備註:' + r.note : ''}`);
+      });
+    }
     if (s.missedEvents?.length) {
       lines.push('- 漏報真實大事：');
       s.missedEvents.forEach(ev => {
