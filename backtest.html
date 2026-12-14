@@ -2412,48 +2412,136 @@ function getTaohuaZhi(z) {
   return 0;
 }
 
+const ZW_FUQI_SHA_FLAW = {
+  '擎羊': '紫微夫妻宮坐【擎羊】：一鬧意見容易口硬唔肯認輸，最忌一時衝口而出講傷人狠話。',
+  '陀羅': '紫微夫妻宮坐【陀羅】：唔開心習慣收埋心底反覆糾結，最忌拖泥帶水、長期冷戰內耗。',
+  '火星': '紫微夫妻宮坐【火星】：拍拖來電快、脾氣亦嚟得急，最忌一時火遮眼衝動講分手或做決定。',
+  '鈴星': '紫微夫妻宮坐【鈴星】：表面冷靜唔出聲其實暗中扣分，最忌忍到臨界點先一次過翻舊帳爆煲。',
+  '地空': '紫微夫妻宮坐【地空】：對感情有精神潔癖同理想濾鏡，現實一有落差就好易突然心淡抽離。',
+  '地劫': '紫微夫妻宮坐【地劫】：感情投入容易忽冷忽熱或遇計劃外波折，最忌盲目付出失衡而冇晒安全感。'
+};
+
 function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
   const dzMainG = CANG_GAN[bz.dz][0][0];
   const dzSS = getShiShen(bz.dg, dzMainG);
   const baseTrait = LOVE_DZ_TRAITS[dzSS] || LOVE_DZ_TRAITS['正財'];
 
-  // Natal spouse star count & timing rhythm
+  // Natal spouse star distribution & early/late multi-factor calibration (天干顯透＋月支本氣，唔計微弱餘氣)
   const spouseSS = bz.gender === 'M' ? ['正財', '偏財'] : ['正官', '七殺'];
   const natalPillars = bz.hasTime ? bz.pillars : bz.pillars.slice(0, 3);
-  const spouseInYearMonth = natalPillars.slice(0, 2).some(p => spouseSS.includes(p.ss));
-  const spouseInDayHour = natalPillars.slice(2).some(p => spouseSS.includes(p.ss));
+  const yzMainSS = getShiShen(bz.dg, CANG_GAN[bz.yz][0][0]);
+  const mzMainSS = getShiShen(bz.dg, CANG_GAN[bz.mz][0][0]);
+  const spouseInYear = spouseSS.includes(natalPillars[0].ss) || spouseSS.includes(yzMainSS);
+  const spouseInMonth = spouseSS.includes(natalPillars[1].ss) || spouseSS.includes(mzMainSS);
+  const spouseInYearMonth = spouseInYear || spouseInMonth;
+  const spouseInDayHour = natalPillars.slice(2).some(p => spouseSS.includes(p.ss)) || spouseSS.includes(dzSS);
+  const spouseVisible = natalPillars.some(p => spouseSS.includes(p.ss));
   const dzFav = bz.favWx.includes(ZHI_WX[bz.dz]);
   const dzAvd = bz.avoidWx.includes(ZHI_WX[bz.dz]);
 
+  // Check early-adult DaYun (ages 20–27) for marriage tailwinds vs clash
+  const earlyDYs = bz.dayun.filter(d => d.age <= 27 && d.age + 9 >= 20);
+  const earlyDyBoost = earlyDYs.some(d => spouseSS.includes(getShiShen(bz.dg, d.g)) || isZhiCombine(d.z, bz.dz));
+  const earlyDyClash = earlyDYs.some(d => isZhiClash(d.z, bz.dz));
+
   let zwFuText = '';
-  let zwHasHardSha = false;
+  let zwFlawExtra = '';
   let zwFuLabel = '三柱模式（略過紫微夫妻宮）';
+  let qiJiList = [];
+  let qiHardShas = [];
+  let qiGoodStars = [];
+  let qiMainStars = [];
+  let qiHasQuan = false;
+
   if (bz.hasTime && zw2026) {
     const qiZ = (zw2026.ming - 2 + 12) % 12;
     const qiP = zw2026.palaces[qiZ];
     const oppP = zw2026.palaces[(qiZ + 6) % 12];
     const isBorr = qiP.main.length === 0;
     const stars = isBorr ? oppP.main : qiP.main;
+    qiMainStars = stars;
     zwFuLabel = `${qiP.gz}：${stars.join('・')}${isBorr ? '（借對宮）' : ''}${qiP.sha.length ? '＋' + qiP.sha.join('・') : ''}`;
     zwFuText = stars.map(s => ZW_LOVE_TRAIT[s]).filter(Boolean).join(' ');
-    const qiJi = qiP.sihua.some(s => s.layer === '生' && s.type === '忌');
-    zwHasHardSha = qiJi || qiP.sha.some(s => ['擎羊', '陀羅', '火星', '鈴星', '地空', '地劫'].includes(s));
+    qiJiList = qiP.sihua.filter(s => s.layer === '生' && s.type === '忌');
+    qiHardShas = qiP.sha.filter(s => ['擎羊', '陀羅', '火星', '鈴星', '地空', '地劫'].includes(s));
+    qiHasQuan = qiP.sihua.some(s => s.layer === '生' && s.type === '權');
+    const qiLuKe = qiP.sihua.filter(s => s.layer === '生' && (s.type === '祿' || s.type === '科'));
+    const qiHongXi = qiP.misc.filter(m => m === '紅鸞' || m === '天喜');
+    qiGoodStars = [...qiLuKe.map(x => x.star + '生' + x.type), ...qiHongXi, ...qiP.ji.filter(j => ['左輔', '右弼', '文昌', '文曲', '天魁', '天鉞', '祿存'].includes(j))];
+
+    // Star-specific relationship blindspot (never lump all 6 sha + ji into one canned sentence!)
+    const extraParts = [];
+    if (qiJiList.length) {
+      extraParts.push(`紫微夫妻宮見【${qiJiList[0].star}生年化忌】：天生對伴侶執著度與操心度極高，越在意越易胡思亂想、把小事放大成心結。`);
+    }
+    if (qiHardShas.length) {
+      extraParts.push(ZW_FUQI_SHA_FLAW[qiHardShas[0]]);
+      if (qiHardShas.length >= 2 && extraParts.length < 2) {
+        extraParts.push(`兼疊【${qiHardShas[1]}】，情緒起伏與拉扯感加倍。`);
+      }
+    } else if (!qiJiList.length) {
+      if (qiHasQuan) {
+        extraParts.push('紫微夫妻宮見【生年化權】：相處主導欲偏強，唔覺意想幫對方做決定，記得留返空間俾伴侶話事。');
+      } else if (qiP.ji.some(j => j === '左輔' || j === '右弼')) {
+        extraParts.push('紫微夫妻宮見【左輔／右弼】：兩人社交圈廣、異性緣或親友意見都多，最要守清界線感免生誤會。');
+      } else if (qiP.ji.some(j => j === '文昌' || j === '文曲')) {
+        extraParts.push('紫微夫妻宮見【昌曲】：重情調同精神默契，但容易諗太多細節而情緒敏感，有事直接開口好過估來估去。');
+      } else if (dzAvd) {
+        extraParts.push(`雖夫妻宮無重煞，但八字日支【${ZHI[bz.dz]}】為忌神，日常柴米油鹽同生活習慣磨合反而係最大考驗。`);
+      } else {
+        extraParts.push('紫微夫妻宮清純無重煞：相處底盤平和穩定，反而要防日子耐咗變「太老夫老妻」少咗新鮮感與儀式感。');
+      }
+    }
+    zwFlawExtra = extraParts.join(' ');
+  } else {
+    zwFlawExtra = dzAvd
+      ? `日支夫妻宮【${ZHI[bz.dz]}】屬命局忌神，相處上容易因為生活習慣或價值觀落差而暗生委屈。`
+      : dzFav
+        ? `日支夫妻宮【${ZHI[bz.dz]}】屬命局喜用，只要揀啱同頻對象，伴侶對你係實質加分同避風港。`
+        : '';
   }
 
-  let timingText = '屬於【中婚穩陣型（約 27–33 歲）】';
-  if (zwHasHardSha || (bz.gender === 'F' && (dzSS === '傷官' || bz.pillars[1].ss === '傷官')) || (bz.gender === 'M' && dzSS === '劫財')) {
-    timingText = '屬於【宜遲婚／先磨合型（29 歲後更穩）】——早年談戀愛特別容易遇唔啱頻率或因脾氣磨擦分合，越成熟越識揀對嘅人。';
-  } else if (spouseInYearMonth && !dzAvd) {
-    timingText = '屬於【桃花早開型（22–28 歲已見重要緣分）】——年輕時已容易遇到傾得埋嘅對象或萌生定下來念頭。';
-  } else if (spouseInDayHour && !spouseInYearMonth) {
-    timingText = '屬於【先拼事業後定情型（28–34 歲成家最佳）】——真正高質素、走到最後嘅對象多半喺中後期先出現。';
+  // Balanced 5-archetype Marriage Rhythm Calibration (prevents everyone getting "遲婚型")
+  let earlyScore = 0;
+  let lateScore = 0;
+  if (spouseInYear) earlyScore += 1.6;
+  if (spouseInMonth) earlyScore += 1.7;
+  if (dzFav) earlyScore += 1.0;
+  if (earlyDyBoost) earlyScore += 1.5;
+  if (qiGoodStars.length) earlyScore += Math.min(1.8, qiGoodStars.length * 0.8);
+  if (qiMainStars.some(s => ['天同', '太陰', '天相', '貪狼', '天府'].includes(s))) earlyScore += 0.7;
+
+  const hasSpouseFriction = qiJiList.length > 0 || qiHardShas.length > 0 || earlyDyClash ||
+    (bz.gender === 'F' && (dzSS === '傷官' || bz.pillars[1].ss === '傷官')) ||
+    (bz.gender === 'M' && (dzSS === '劫財' || bz.pillars[1].ss === '劫財'));
+
+  if (qiJiList.length) lateScore += 2.4;
+  if (qiHardShas.length >= 2) lateScore += 2.6;
+  else if (qiHardShas.length === 1) lateScore += 1.2; // Single sha = friction/磨合, NOT automatic late marriage!
+  if (qiMainStars.some(s => ['武曲', '七殺', '破軍', '巨門', '天梁'].includes(s))) lateScore += 0.8;
+  if (bz.gender === 'F' && (dzSS === '傷官' || bz.pillars[1].ss === '傷官')) lateScore += 1.8;
+  if (bz.gender === 'M' && (dzSS === '劫財' || bz.pillars[1].ss === '劫財')) lateScore += 1.6;
+  if (!spouseInYearMonth && spouseInDayHour) lateScore += 1.1;
+  if (!spouseVisible) lateScore += 1.3;
+  if (dzAvd) lateScore += 0.8;
+  if (earlyDyClash) lateScore += 1.2;
+
+  let timingText = '';
+  if (lateScore >= 3.6 && (lateScore - earlyScore) >= 1.2) {
+    timingText = '屬於【大器晚婚／精挑細選型（29–35 歲後最穩）】——原局感情門檻較高，早年拍拖容易遇唔同頻或因性格執拗消耗；越成熟、越睇清自己要咩，或者配年齡差／性格互補對象，婚姻反而越穩越長久。';
+  } else if (earlyScore >= 3.2 && lateScore <= 2.2) {
+    timingText = '屬於【桃花早開／早見正緣型（22–27 歲已易定情）】——年月早見配偶氣場或早運助婚，年輕時已容易遇到傾得埋、可以一齊成長嘅對象，唔使刻意拖到 30 歲先定下來。';
+  } else if (hasSpouseFriction && earlyScore >= 2.2 && lateScore >= 2.5) {
+    timingText = '屬於【先歷磨合後開花型（27–32 歲見真章）】——絕非冇桃花，反而係早段緣分來得急、要經歷 1–2 次刻骨銘心嘅磨合先摸清自己真正需要咩伴侶，試過錯頻之後先會穩穩遇見正緣。';
+  } else if (!spouseInYearMonth && (spouseInDayHour || !spouseVisible)) {
+    timingText = '屬於【先立業後成家型（28–33 歲企穩先定情）】——廿多歲重心往往放喺事業、學業或建立個人底氣，唔會為拍而拍；等你自己企穩陣腳之後，真正高質素、走到尾嘅對象先至出現。';
   } else {
-    timingText = '屬於【中婚穩陣型（約 26–32 歲）】——唔會亂閃婚，需要睇清對方性格同價值觀先肯投入長期關係。';
+    timingText = '屬於【中婚穩陣型（約 26–31 歲黃金窗口）】——感情底盤相對平穩，唔會衝動閃婚，一般經歷 1–2 段認真相處、睇清雙方價值觀與生活節奏後，喺 26–31 歲成家最長久順心。';
   }
 
   const profile = {
     dzSS, dzFav, dzAvd, zwFuLabel,
-    flaw: `${baseTrait.flaw}${zwHasHardSha ? ' 加上紫微夫妻宮見煞／忌，親密關係最忌一時衝動講傷人狠話。' : ''}`,
+    flaw: `${baseTrait.flaw}${zwFlawExtra ? ' ' + zwFlawExtra : ''}`,
     partner: `${baseTrait.partner}${zwFuText ? ' ' + zwFuText : ''}`,
     timing: timingText
   };
