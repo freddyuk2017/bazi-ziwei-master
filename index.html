@@ -1352,6 +1352,30 @@
   }
   .print-only { display: none; }
   /* Print / PDF Export Styles (Full-Color A4 Layout) */
+  /* Site Disclaimer Footer (Full on Screen, Ultra-Compact 2-Line Colophon in Print PDF) */
+  .site-disclaimer-footer {
+    margin-top: 22px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #faf6ec;
+    border: 1px solid #e2d7c0;
+    color: #5f5646;
+    font-size: 0.77rem;
+    line-height: 1.65;
+  }
+  .site-disclaimer-footer .disc-title {
+    font-weight: 800;
+    color: #78561a;
+    margin-bottom: 5px;
+    font-size: 0.8rem;
+  }
+  .site-disclaimer-footer ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+  .site-disclaimer-footer li { margin-bottom: 2px; }
+  .site-disclaimer-footer .disc-print-compact { display: none; }
+
   @media print {
     @page { size: A4 portrait; margin: 10mm 10mm; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -1405,7 +1429,11 @@
     .dayun-section .dy-head-title { font-size: 0.84rem !important; }
     .dayun-section .pill { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 0.69rem !important; padding: 1px 7px !important; }
     .zw-diag-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
-    .flow-months-section { break-before: page; page-break-before: always; }
+    .flow-months-section { break-before: page; page-break-before: always; padding: 10px 12px !important; }
+    .flow-months-section .small-note { font-size: 0.72rem !important; line-height: 1.32 !important; margin: -4px 0 5px !important; }
+    .flow-months-section .season-quad-strip { margin: 4px 0 6px !important; }
+    .flow-months-section .season-quad-item img { height: 52px !important; }
+    .flow-months-section table th, .flow-months-section table td { padding: 4.5px 6px !important; font-size: 0.74rem !important; line-height: 1.36 !important; }
     .season-quad-strip { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; margin: 6px 0 8px !important; }
     .season-quad-item img { height: 64px !important; }
     .season-quad-cap { padding: 4px 5px !important; font-size: 0.7rem !important; }
@@ -1458,6 +1486,9 @@
     .a90-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 7px !important; }
     .row2-stack { grid-template-columns: 1fr 1fr !important; }
     .cr-windows { grid-template-columns: 1fr 1fr !important; }
+    .site-disclaimer-footer { margin: 6px 0 0 !important; padding: 5px 8px !important; border-radius: 6px !important; background: #faf8f4 !important; border: 0.8px solid #d5cab5 !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+    .site-disclaimer-footer .disc-web-full { display: none !important; }
+    .site-disclaimer-footer .disc-print-compact { display: block !important; font-size: 6.6pt !important; line-height: 1.32 !important; color: #5b5346 !important; }
   }
 </style>
 </head>
@@ -1666,6 +1697,9 @@
     <section id="ritualStep3" class="ritual-panel">
       <div id="ritualOverviewOut"></div>
     </section>
+    <div style="margin-top:22px;text-align:center;font-size:0.74rem;color:#7a6f5e;line-height:1.55;padding:0 10px;">
+      📜 免責與私隱聲明：本網站屬傳統中華術數文化研究與自我探索參考，絕不構成投資、醫療、心理或法律建議；所有免費演算均於閣下裝置本地執行，絕不上傳生辰資料。© 2026 玄機合參・宋韻命格館（songyundestiny.com）
+    </div>
   </div>
 </div>
 
@@ -1974,6 +2008,20 @@
       </div>
     </div>
   </div>
+  <footer class="site-disclaimer-footer" aria-label="免責聲明與私隱條款">
+    <div class="disc-web-full">
+      <div class="disc-title">📜 免責聲明、私隱承諾與版權條款</div>
+      <ul>
+        <li><b>文化研究性質：</b>本網站及所提供之八字、紫微斗數、雙人合盤、擇日與起名報告，均屬傳統中華術數文化研究與個人自我探索參考，<b>絕不構成任何形式之投資理財建議、醫療診斷、心理治療或法律意見</b>；任何重大人生、財務、婚姻或健康決定，請務必自行審慎評估或諮詢相關註冊專業人士。</li>
+        <li><b>私隱保護承諾：</b>本網站所有免費排盤與圖表均於閣下瀏覽器本地運算，絕不上傳伺服器；付費客製化命書所收集之生辰資料僅作生成專屬 PDF 之用，交付後絕不公開或作第三方用途。</li>
+        <li><b>數碼商品條款：</b>付費完整版 PDF 屬一對一客製化數碼內容，經確認付款並完成交付後，恕不接受退款或更換。</li>
+        <li><b>版權聲明：</b>© 2026 玄機合參・宋韻命格館（songyundestiny.com）。報告文字與原創宋韻水墨畫作僅供個人收藏，未經授權請勿作商業轉售。</li>
+      </ul>
+    </div>
+    <div class="disc-print-compact">
+      <b>【免責與私隱聲明】</b>本報告屬傳統中華八字×紫微文化研究與個人自我探索參考，絕不構成投資、醫療、心理或法律建議；任何重大人生、財務與健康決定請自行審慎評估或諮詢註冊專業人士。生辰資料僅作本地演算與生成專屬 PDF 之用，數碼定制內容交付後恕不退換。© 2026 玄機合參・宋韻命格館（songyundestiny.com）版權所有，僅供個人收藏。
+    </div>
+  </footer>
 </div>
 
 <!-- Order & Payment Modal (Route B Commercial Ordering) -->
@@ -2181,7 +2229,7 @@ function openOrderModal(pkgKey = 'personal') {
     <div id="orderCopyStatus" class="small-note" style="color:var(--green);font-weight:700;min-height:18px;"></div>
     ${(!igBtn && !fbBtn) ? `<div class="small-note" style="background:#f7f2e4;padding:8px 10px;border-radius:8px;margin-top:4px;">💡 複製上面訊息後，直接貼去你搵到我哋嘅 <b>官方 IG DM 或 Facebook 專頁 Inbox</b>，我哋會發送 PayMe／FPS 收款碼並於 24 小時內交付專屬全彩 PDF！</div>` : ''}
     <div class="small-note" style="margin-top:6px;color:#554832;">📩 官方 IG：<b>@${PUBLIC_SHOP_CONFIG.igHandle}</b>　｜　📧 電郵下單／收件：<b>${PUBLIC_SHOP_CONFIG.email}</b></div>
-    <div class="small-note" style="margin-top:6px;color:#6c5c3d;">🔒 私隱保證：全程線上無須露面，所有生辰資料交付 PDF 後絕不作任何公開或留底用途。</div>
+    <div class="small-note" style="margin-top:6px;color:#6c5c3d;">🔒 私隱保證與免責：全程線上無須露面，所有生辰資料交付 PDF 後絕不公開留底。本服務屬傳統文化研究參考（非投資或醫療建議），一對一數碼定制 PDF 交付後恕不退換。</div>
   `;
   root.classList.add('open');
 }
