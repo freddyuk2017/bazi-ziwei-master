@@ -453,8 +453,8 @@
   /* Track Switcher */
   .track-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
     background: var(--bg-deep);
     padding: 5px;
     border-radius: 13px;
@@ -464,13 +464,31 @@
     border: none;
     background: transparent;
     color: var(--ink-soft);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
-    padding: 9px 4px;
+    padding: 8px 3px;
     border-radius: 9px;
     cursor: pointer;
     transition: all 0.15s;
     line-height: 1.25;
+  }
+  .love-profile-card {
+    background: linear-gradient(135deg, #fffdf9, #fdf3f2);
+    border: 1.5px solid #e6c2be;
+    border-radius: 15px;
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(163,42,42,0.06);
+  }
+  .love-trait-item {
+    background: rgba(255,255,255,0.82);
+    border: 1px solid #eedad7;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--ink);
   }
   .track-tab.active {
     background: var(--card);
@@ -851,8 +869,8 @@
 
       <div class="proto-strip">
         <span class="proto-tag">🎯 軌道 B：八字沖刑＋紫微雙化忌深度推演</span>
+        <span class="proto-tag">❤️ 感情專屬盲測：戀愛死穴・桃花婚動・分合年</span>
         <span class="proto-tag">🗓️ 2026 流月速測：最順×最震即場印證</span>
-        <span class="proto-tag">📐 精準 1.0｜差1期 0.5｜唔記得不計分</span>
       </div>
 
       <div class="form-group">
@@ -1010,32 +1028,38 @@
           <div class="score-sub" id="scTrackBSub">未評分</div>
         </div>
         <div class="score-box highlight">
+          <div class="score-lbl">❤️ 感情盲測</div>
+          <div class="score-val" id="scLove">—</div>
+          <div class="score-sub" id="scLoveSub">未評分</div>
+        </div>
+        <div class="score-box highlight">
           <div class="score-lbl">🗓️ 2026 流月</div>
           <div class="score-val" id="scMonth">—</div>
           <div class="score-sub" id="scMonthSub">未評分</div>
         </div>
         <div class="score-box">
-          <div class="score-lbl">🤖 原版對照</div>
-          <div class="score-val" id="scTrackA">—</div>
-          <div class="score-sub" id="scTrackASub">未評分</div>
-        </div>
-        <div class="score-box">
-          <div class="score-lbl">🧭 大事覆蓋率</div>
+          <div class="score-lbl">🧭 覆蓋 / 原版</div>
           <div class="score-val" id="scRecall">—</div>
           <div class="score-sub" id="scRecallSub">含漏報計算</div>
+          <div class="score-sub" id="scTrackASub" style="font-size:10px;opacity:0.8;">原版：—</div>
+          <span id="scTrackA" class="hidden">—</span>
         </div>
       </div>
 
       <!-- Track Switcher -->
       <div class="track-tabs">
-        <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 軌道 B<br>年份盲測</button>
-        <button type="button" class="track-tab" id="tabMonth2026" onclick="switchTrack('M26')">🗓️ 2026 流月<br>今年速測</button>
-        <button type="button" class="track-tab" id="tabTrackA" onclick="switchTrack('A')">🤖 軌道 A<br>網站原版</button>
-        <button type="button" class="track-tab" id="tabMissed" onclick="switchTrack('M')">📅 逐年反查<br>＆漏報</button>
+        <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 年份<br>軌道B</button>
+        <button type="button" class="track-tab" id="tabLove" onclick="switchTrack('L')">❤️ 感情<br>盲測</button>
+        <button type="button" class="track-tab" id="tabMonth2026" onclick="switchTrack('M26')">🗓️ 2026<br>流月</button>
+        <button type="button" class="track-tab" id="tabTrackA" onclick="switchTrack('A')">🤖 原版<br>軌道A</button>
+        <button type="button" class="track-tab" id="tabMissed" onclick="switchTrack('M')">📅 反查<br>漏報</button>
       </div>
 
       <!-- Track B Container -->
       <div id="panelTrackB"></div>
+
+      <!-- Love Exclusive Blind-Test Container -->
+      <div id="panelLove" class="hidden"></div>
 
       <!-- 2026 Monthly Fast-Test Container -->
       <div id="panelMonth2026" class="hidden"></div>
@@ -1107,19 +1131,21 @@
           <div class="score-sub" id="bdTrackBSub">0 條評分</div>
         </div>
         <div class="score-box highlight">
+          <div class="score-lbl">❤️ 感情盲測</div>
+          <div class="score-val" id="bdLove">—</div>
+          <div class="score-sub" id="bdLoveSub">0 條評分</div>
+        </div>
+        <div class="score-box highlight">
           <div class="score-lbl">🗓️ 2026 流月</div>
           <div class="score-val" id="bdMonth">—</div>
           <div class="score-sub" id="bdMonthSub">0 條評分</div>
         </div>
         <div class="score-box">
-          <div class="score-lbl">🤖 軌道 A 原版</div>
-          <div class="score-val" id="bdTrackA">—</div>
-          <div class="score-sub" id="bdTrackASub">0 條評分</div>
-        </div>
-        <div class="score-box">
-          <div class="score-lbl">🧭 總覆蓋率 Recall</div>
+          <div class="score-lbl">🧭 覆蓋 / 原版</div>
           <div class="score-val" id="bdRecall">—</div>
           <div class="score-sub" id="bdRecallSub">0 件大事</div>
+          <div class="score-sub" id="bdTrackASub" style="font-size:10px;opacity:0.8;">原版：—</div>
+          <span id="bdTrackA" class="hidden">—</span>
         </div>
       </div>
 
@@ -2276,6 +2302,225 @@ function analyze2026Months(bz, zw2026) {
   };
 }
 
+// ============================================================================
+// 5B. LOVE-EXCLUSIVE BLIND TEST ENGINE (戀愛畫像 + 桃花正緣婚動 + 分合考驗年)
+// ============================================================================
+const LOVE_DZ_TRAITS = {
+  '比肩': { flaw: '自尊心極強、講求平等獨立，一嘈交兩邊都唔肯先認低威，易變冷戰僵局。', partner: '另一半多數性格有主見、似戰友或同行朋友多過黐身情人，相處需要各自空間。' },
+  '劫財': { flaw: '口硬心軟兼好勝，容易對最親近嘅人講最倔強嘅說話，亦要防因錢銀／朋友意見傷感情。', partner: '另一半外向活躍、有個性甚至帶點衝勁，兩個人一拍即合但脾氣亦容易硬碰硬。' },
+  '食神': { flaw: '重感覺與生活情調，平時好錫人但唔鍾意被逼迫管束，一旦對方太囉嗦就會靜靜疏遠。', partner: '另一半偏溫和識享受生活、外形順眼或者識講笑氹人，相處舒服自在。' },
+  '傷官': { flaw: '對伴侶要求高、眼光挑剔，嘴快心直好易一句無心之失刺痛對方自尊（尤其女命最要收斂口鋒）。', partner: '另一半通常有才華、聰明或者外形出眾，但個性同樣鮮明，唔係任由你指揮嘅類型。' },
+  '偏財': { flaw: '鍾意新鮮感同大方爽快，最怕對方死板計較；感情初期熱烈，但要防三分鐘熱度或外界誘惑。', partner: '另一半頭腦靈活、社交手腕好或者經濟／事業野心強，屬於帶你見世面嘅類型。' },
+  '正財': { flaw: '務實重承諾，但有時太著重現實條件與分工計數，容易令浪漫感降溫。', partner: '另一半腳踏實地、顧家有責任感，男命易得賢內助，女命易遇踏實肯承擔嘅隊友。' },
+  '七殺': { flaw: '愛恨分明、控制欲或防備心重，容易愛上強勢或者帶點危險／虐戀感嘅對象，一唔啱心水就想徹底斬纜。', partner: '另一半氣場強、果斷有霸氣或者年紀／背景有差距，喺關係入面唔會處處遷就你。' },
+  '正官': { flaw: '重原則與面子，心入面有套標準尺，一旦對方唔夠成熟或失信，你就會默默扣分直至心淡。', partner: '另一半斯文得體、有正當專業／體面工作，作風穩陣傳統，重視名分與長期承諾。' },
+  '偏印': { flaw: '極度慢熱、內心戲多又易胡思亂想，明明好在意卻裝作無所謂，令對方覺得你捉摸唔透。', partner: '另一半有獨立思考或偏門專長、唔係隨波逐流嘅普通人，兩個人需要精神同頻先長久。' },
+  '正印': { flaw: '內心渴望被照顧同高度安全感，容易過度包容或者依賴對方情緒，委屈自己儲到爆先講。', partner: '另一半心地善良、有耐性同照顧欲（甚至帶點長輩／大哥哥大姐姐包容感），重視家庭溫暖。' }
+};
+
+const ZW_LOVE_TRAIT = {
+  '紫微': '配偶有主見、重體面兼自尊高，相處要俾足面子，唔可以當眾落佢台。',
+  '天機': '配偶聰明多變、腦筋轉得快，感情易有年紀差或遠距離／異地元素，忌過度猜度。',
+  '太陽': '配偶直率熱情但脾氣嚟得快，男命配偶能幹強勢、女命易遇有擔當但大男人嘅對象。',
+  '武曲': '配偶務實獨立但偏剛硬少甜言蜜語，感情最怕變成「兩條平行線」各忙各工作。',
+  '天同': '配偶溫和細心、重情緒價值同生活享受，但略帶孩子氣，需要互相哄氹。',
+  '廉貞': '桃花磁場極強、愛恨分明，感情非黑即白，易因佔有慾、桃花誤會或執念起風波。',
+  '天府': '配偶穩重實際、有生活質素追求，重視門當戶對與長遠經濟安全感。',
+  '太陰': '配偶溫柔細膩、重感覺與內在安全感，但也容易敏感悶喺心入面唔講。',
+  '貪狼': '極看重外貌氣質與相處趣味，異性緣旺、戀愛感強，最忌感情變得沉悶乏味。',
+  '巨門': '溝通係最大關鍵！最易「因誤會結合、因說話刻薄冷戰」，學識先讚後彈即刻順好多。',
+  '天相': '重視外表得體、禮貌同公平感，易透過親友／舊識介紹結緣，忌翻舊帳。',
+  '天梁': '易有年齡差或「照顧與被照顧」模式，伴侶成熟穩重但有時略為說教操心。',
+  '七殺': '感情節奏快、愛得直接濃烈，易閃戀或經歷刻骨銘心分合，忌衝動硬碰硬。',
+  '破軍': '感情觀反傳統、重感覺大過規矩，早年感情起伏較大，往往經歷重洗先遇到最夾嘅人。'
+};
+
+function getTaohuaZhi(z) {
+  // 申子辰見酉(9)、寅午戌見卯(3)、巳酉丑見午(6)、亥卯未見子(0)
+  if ([8, 0, 4].includes(z)) return 9;
+  if ([2, 6, 10].includes(z)) return 3;
+  if ([5, 9, 1].includes(z)) return 6;
+  return 0;
+}
+
+function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
+  const dzMainG = CANG_GAN[bz.dz][0][0];
+  const dzSS = getShiShen(bz.dg, dzMainG);
+  const baseTrait = LOVE_DZ_TRAITS[dzSS] || LOVE_DZ_TRAITS['正財'];
+
+  // Natal spouse star count & timing rhythm
+  const spouseSS = bz.gender === 'M' ? ['正財', '偏財'] : ['正官', '七殺'];
+  const natalPillars = bz.hasTime ? bz.pillars : bz.pillars.slice(0, 3);
+  const spouseInYearMonth = natalPillars.slice(0, 2).some(p => spouseSS.includes(p.ss));
+  const spouseInDayHour = natalPillars.slice(2).some(p => spouseSS.includes(p.ss));
+  const dzFav = bz.favWx.includes(ZHI_WX[bz.dz]);
+  const dzAvd = bz.avoidWx.includes(ZHI_WX[bz.dz]);
+
+  let zwFuText = '';
+  let zwHasHardSha = false;
+  let zwFuLabel = '三柱模式（略過紫微夫妻宮）';
+  if (bz.hasTime && zw2026) {
+    const qiZ = (zw2026.ming - 2 + 12) % 12;
+    const qiP = zw2026.palaces[qiZ];
+    const oppP = zw2026.palaces[(qiZ + 6) % 12];
+    const isBorr = qiP.main.length === 0;
+    const stars = isBorr ? oppP.main : qiP.main;
+    zwFuLabel = `${qiP.gz}：${stars.join('・')}${isBorr ? '（借對宮）' : ''}${qiP.sha.length ? '＋' + qiP.sha.join('・') : ''}`;
+    zwFuText = stars.map(s => ZW_LOVE_TRAIT[s]).filter(Boolean).join(' ');
+    const qiJi = qiP.sihua.some(s => s.layer === '生' && s.type === '忌');
+    zwHasHardSha = qiJi || qiP.sha.some(s => ['擎羊', '陀羅', '火星', '鈴星', '地空', '地劫'].includes(s));
+  }
+
+  let timingText = '屬於【中婚穩陣型（約 27–33 歲）】';
+  if (zwHasHardSha || (bz.gender === 'F' && (dzSS === '傷官' || bz.pillars[1].ss === '傷官')) || (bz.gender === 'M' && dzSS === '劫財')) {
+    timingText = '屬於【宜遲婚／先磨合型（29 歲後更穩）】——早年談戀愛特別容易遇唔啱頻率或因脾氣磨擦分合，越成熟越識揀對嘅人。';
+  } else if (spouseInYearMonth && !dzAvd) {
+    timingText = '屬於【桃花早開型（22–28 歲已見重要緣分）】——年輕時已容易遇到傾得埋嘅對象或萌生定下來念頭。';
+  } else if (spouseInDayHour && !spouseInYearMonth) {
+    timingText = '屬於【先拼事業後定情型（28–34 歲成家最佳）】——真正高質素、走到最後嘅對象多半喺中後期先出現。';
+  } else {
+    timingText = '屬於【中婚穩陣型（約 26–32 歲）】——唔會亂閃婚，需要睇清對方性格同價值觀先肯投入長期關係。';
+  }
+
+  const profile = {
+    dzSS, dzFav, dzAvd, zwFuLabel,
+    flaw: `${baseTrait.flaw}${zwHasHardSha ? ' 加上紫微夫妻宮見煞／忌，親密關係最忌一時衝動講傷人狠話。' : ''}`,
+    partner: `${baseTrait.partner}${zwFuText ? ' ' + zwFuText : ''}`,
+    timing: timingText
+  };
+
+  // Scan love-specific signals for candidate years (age >= 16)
+  const thY = getTaohuaZhi(bz.yz);
+  const thD = getTaohuaZhi(bz.dz);
+  const natalSS = natalPillars.map(p => p.ss);
+  const baseZhis = bz.hasTime ? [bz.yz, bz.mz, bz.dz, bz.hz] : [bz.yz, bz.mz, bz.dz];
+
+  const evalPool = scopeYears.filter(x => x.age >= 16);
+  const targetPool = evalPool.length >= 3 ? evalPool : allYears.filter(x => x.age >= 16);
+
+  const scored = targetPool.map(item => {
+    const yr = item.year;
+    const fyG = ((yr - 4) % 10 + 10) % 10;
+    const fyZ = ((yr - 4) % 12 + 12) % 12;
+    const fySS = getShiShen(bz.dg, fyG);
+    const fyZMainSS = getShiShen(bz.dg, CANG_GAN[fyZ][0][0]);
+
+    let up = 0, shock = 0;
+    const upReasons = [], shockReasons = [];
+
+    const isSpouseG = spouseSS.includes(fySS);
+    const isSpouseZ = spouseSS.includes(fyZMainSS);
+    if (isStemCombine(fyG, bz.dg) && isSpouseG) {
+      up += 28; upReasons.push(`八字【${GAN[fyG]}${fySS}五合日主】：極強正緣／拍拖定情／結婚之象`);
+    } else if (isSpouseG) {
+      up += 14; upReasons.push(`八字流年透出配偶星【${fySS}】：異性互動與戀愛機會明顯增加`);
+    }
+    if (isSpouseZ && !isZhiClash(fyZ, bz.dz)) {
+      up += 11; upReasons.push(`流年地支坐配偶星【${fyZMainSS}】：感情落實感強`);
+    }
+    if (isZhiCombine(fyZ, bz.dz)) {
+      up += 24; upReasons.push(`八字【流年${ZHI[fyZ]}六合日支${ZHI[bz.dz]}夫妻宮】：合動婚姻宮，極易拍拖、同居或談婚論嫁`);
+    }
+    if (fyZ === thY || fyZ === thD) {
+      up += 13; upReasons.push(`流年逢【咸池桃花（${ZHI[fyZ]}）】：異性緣與曖昧心動指數急升`);
+    }
+
+    // BaZi Shock signals on Spouse Palace
+    if (isStemClash(fyG, bz.dg) && isZhiClash(fyZ, bz.dz)) {
+      shock += 38; shockReasons.push(`八字【天剋地沖日柱夫妻宮（${GAN[bz.dg]}${ZHI[bz.dz]}）】：感情底盤猛烈震盪，最易分手、冷戰或婚變分水嶺`);
+    } else if (isZhiClash(fyZ, bz.dz)) {
+      shock += 25; shockReasons.push(`八字【流年${ZHI[fyZ]}正沖日支${ZHI[bz.dz]}夫妻宮】：感情動盪、拗頸冷戰、聚少離多或重大轉變`);
+    }
+    const dayRels = detectBranchRelations([bz.dz], [fyZ], bz.favWx, bz.avoidWx);
+    if (dayRels.some(r => r.kind === 'chuan')) {
+      shock += 15; shockReasons.push(`八字【日支夫妻宮相穿】：暗藏心結、猜忌或委屈感重`);
+    }
+    if (fyZ === bz.dz) {
+      shock += 13; shockReasons.push(`八字【日支夫妻宮伏吟】：感情反覆拉鋸、內心猶豫去留`);
+    }
+    if (bz.gender === 'F' && ((fySS === '傷官' && natalSS.includes('正官')) || (fySS === '正官' && natalSS.includes('傷官')))) {
+      shock += 17; shockReasons.push('女命【傷官見官】：對伴侶極易睇唔順眼起口角，防意氣分手');
+    }
+    if (bz.gender === 'M' && fySS === '劫財' && natalSS.some(s => s === '正財' || s === '偏財')) {
+      shock += 14; shockReasons.push('男命【劫財透出爭財】：防感情競爭、為錢銀或朋友拗頸傷和氣');
+    }
+
+    // Zi Wei Love Signals (when exact/shichen time available)
+    if (bz.hasTime) {
+      const zw = calcZiWei(bz, yr);
+      const fyMing = zw.palaces[zw.fyZhi];
+      const fyFuqi = zw.palaces[(zw.fyZhi - 2 + 12) % 12];
+      const fyGuan = zw.palaces[(zw.fyZhi + 4) % 12];
+      const hasHongXi = [fyMing, fyFuqi].some(p => p.misc.includes('紅鸞') || p.misc.includes('天喜'));
+      if (hasHongXi) {
+        up += 24; upReasons.push('紫微【紅鸞／天喜入流年命宮或夫妻宮】：正宗桃花開花、求婚、結婚或喜事大年');
+      }
+      const fuLu = fyFuqi.sihua.filter(s => s.type === '祿' || s.type === '權' || s.type === '科');
+      if (fuLu.length) {
+        up += 14 + (fuLu.some(s => s.layer === '流') ? 6 : 0);
+        upReasons.push(`紫微流年夫妻宮見【${fuLu.map(s => s.star + s.label).join('・')}】：感情升溫、有對象主動靠近或修成正果`);
+      }
+      const fuJis = [...fyFuqi.sihua.filter(s => s.type === '忌'), ...fyGuan.sihua.filter(s => s.type === '忌')];
+      if (fuJis.length >= 2 && fuJis.some(s => s.layer === '流')) {
+        shock += 28; shockReasons.push(`紫微【夫官線見雙化忌（${fuJis.map(s => s.star + s.label).join('＋')}）】：感情壓力爆錶，防重大誤會、情傷或分手`);
+      } else if (fyFuqi.sihua.some(s => s.type === '忌' && s.layer === '流')) {
+        shock += 17; shockReasons.push(`紫微流年夫妻宮見【流忌】：相處特別易鑽牛角尖、冷戰或為情所困`);
+      }
+      if (fyFuqi.sha.some(s => ['擎羊', '陀羅', '火星', '鈴星', '地空', '地劫'].includes(s)) && shock > 0) {
+        shock += 7; shockReasons.push(`流年夫妻宮疊煞【${fyFuqi.sha.join('・')}】：放大情緒拉扯`);
+      }
+    }
+
+    const net = up - shock;
+    const isUpDom = (up >= shock);
+    const predUp = up >= 42
+      ? '超強正緣／婚動大年：極大機會喺呢年遇到深刻對象、正式拍拖同居、求婚結婚，或者感情關係踏上重要新台階。'
+      : '桃花升溫／心動接觸年：異性緣明顯轉旺，單身易遇曖昧或展開新戀情，有伴侶者互動回暖、感情更貼近。';
+    const predShock = shock >= 36
+      ? '感情劇震／分合考驗大年：極易經歷刻骨銘心嘅分手、長期冷戰、第三者風波，或者感情關係面臨去留攤牌。'
+      : '感情磨擦／內耗考驗年：拍拖易為溝通方式、安全感或現實壓力鬧意見，單身亦易遇唔明朗曖昧而心力交瘁。';
+
+    return {
+      year: yr, age: item.age, vAge: item.vAge, gz: item.gz, curDY: item.curDY,
+      up, shock, net,
+      loveKind: isUpDom ? 'up' : 'shock',
+      upReasons, shockReasons,
+      predUp, predShock
+    };
+  });
+
+  const maxUp = targetPool.length <= 5 ? 2 : 2;
+  const maxShock = targetPool.length <= 5 ? 1 : 2;
+  const picks = [];
+
+  const byUp = [...scored].sort((a, b) => ((b.up - b.shock * 0.35) - (a.up - a.shock * 0.35)) || (b.year - a.year));
+  for (const x of byUp) {
+    if (picks.filter(p => p.loveKind === 'up').length >= maxUp) break;
+    if (x.up < 12 && picks.length > 0) break;
+    if (picks.some(p => p.year === x.year)) continue;
+    picks.push({
+      ...x, loveKind: 'up',
+      reasons: x.upReasons.length ? x.upReasons : ['配偶星或流年氣場平和順行'],
+      predText: x.predUp
+    });
+  }
+
+  const byShock = [...scored].sort((a, b) => ((b.shock - b.up * 0.25) - (a.shock - a.up * 0.25)) || (b.year - a.year));
+  for (const x of byShock) {
+    if (picks.filter(p => p.loveKind === 'shock').length >= maxShock) break;
+    if (x.shock < 12 && picks.some(p => p.loveKind === 'shock')) break;
+    if (picks.some(p => p.year === x.year)) continue;
+    picks.push({
+      ...x, loveKind: 'shock',
+      reasons: x.shockReasons.length ? x.shockReasons : ['流年夫妻宮有輕微拉扯或內耗考驗'],
+      predText: x.predShock
+    });
+  }
+
+  picks.sort((a, b) => a.year - b.year);
+  return { profile, picks };
+}
+
 function runFullLifetimeBacktest(payload) {
   const bz = calcBaZi(
     payload.solarY, payload.solarM, payload.solarD,
@@ -2390,11 +2635,12 @@ function runFullLifetimeBacktest(payload) {
 
   const zw2026 = bz.hasTime ? calcZiWei(bz, 2026) : null;
   const month2026 = analyze2026Months(bz, zw2026);
+  const loveTest = analyzeLoveBlindTest(bz, allYears, activePool, zw2026);
 
   return {
     bz, zw2026, scope, scopeMeta,
     allYears, scopeYears: activePool,
-    trackBPicks, trackAPicks, month2026,
+    trackBPicks, trackAPicks, month2026, loveTest,
     rankBMap, rankAMap
   };
 }
@@ -2464,10 +2710,12 @@ function switchView(view) {
 function switchTrack(t) {
   activeTrackTab = t;
   document.getElementById('tabTrackB').classList.toggle('active', t === 'B');
+  document.getElementById('tabLove').classList.toggle('active', t === 'L');
   document.getElementById('tabMonth2026').classList.toggle('active', t === 'M26');
   document.getElementById('tabTrackA').classList.toggle('active', t === 'A');
   document.getElementById('tabMissed').classList.toggle('active', t === 'M');
   document.getElementById('panelTrackB').classList.toggle('hidden', t !== 'B');
+  document.getElementById('panelLove').classList.toggle('hidden', t !== 'L');
   document.getElementById('panelMonth2026').classList.toggle('hidden', t !== 'M26');
   document.getElementById('panelTrackA').classList.toggle('hidden', t !== 'A');
   document.getElementById('panelMissed').classList.toggle('hidden', t !== 'M');
@@ -2533,6 +2781,7 @@ function runBacktest() {
     ratingsB: {}, // { [year]: { status: 'hit'|'half'|'miss'|'skip', domOk: true|false|null, note: '' } }
     ratingsA: {},
     ratingsM: {}, // { [m]: { status: 'hit'|'half'|'miss'|'skip', note: '' } }
+    ratingsL: {}, // { [year | 0 for profile]: { status: 'hit'|'half'|'miss'|'skip', note: '' } }
     missedEvents: [] // [{ year, domain, note }]
   };
 
@@ -2603,6 +2852,7 @@ function renderCurrentSession() {
 
   renderLifeCurveSvg();
   renderTrackBCards();
+  renderLoveCards();
   renderMonth2026Cards();
   renderTrackACards();
   renderMissedList();
@@ -2662,9 +2912,17 @@ function buildRatingControlsHtml(track, keyVal, ratingObj) {
   const domOk = ratingObj?.domOk;
   const note = ratingObj?.note || '';
   const isMonth = track === 'M26';
+  const isLove = track === 'L';
+  const isLoveProf = isLove && keyVal === 0;
   const showSub = (st === 'hit' || st === 'half');
-  const halfLbl = isMonth ? '🟡 差1個月 (0.5)' : '🟡 差1年 (0.5)';
-  const placeholderHit = isMonth ? '朋友備註（例：嗰個月加人工／大吵／病咗）' : '朋友備註（例：嗰年轉工／分手／買樓）';
+  const halfLbl = isMonth ? '🟡 差1個月 (0.5)' : isLoveProf ? '🟡 準一半 (0.5)' : '🟡 差1年 (0.5)';
+  const placeholderHit = isMonth
+    ? '朋友備註（例：嗰個月加人工／大吵／病咗）'
+    : isLoveProf
+      ? '朋友備註（例：中晒我死穴／真係鍾意呢類對象）'
+      : isLove
+        ? '朋友備註（例：嗰年拍拖／分手／求婚結婚）'
+        : '朋友備註（例：嗰年轉工／分手／買樓）';
 
   return `
     <div class="rate-row">
@@ -2675,7 +2933,7 @@ function buildRatingControlsHtml(track, keyVal, ratingObj) {
     </div>
     ${showSub ? `
       <div class="sub-rate">
-        ${!isMonth ? `
+        ${(!isMonth && !isLove) ? `
           <div class="dom-check-row">
             <span>事件領域啱唔啱？</span>
             <button type="button" class="mini-pill ${domOk === true ? 'active-yes' : ''}" onclick="setDomOk('${track}', ${keyVal}, true)">👍 領域都準</button>
@@ -2754,6 +3012,63 @@ function renderTrackBCards() {
     `;
   }
   document.getElementById('panelTrackB').innerHTML = html;
+}
+
+function renderLoveCards() {
+  const { loveTest, scopeMeta, bz } = currentSession.engine;
+  const ratings = currentSession.ratingsL;
+  const prof = loveTest.profile;
+  const rProf = ratings[0] || {};
+  const profCls = rProf.status ? `rated-${rProf.status}` : '';
+
+  const profileHtml = `
+    <div class="love-profile-card ${profCls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="font-size:15.5px;font-weight:900;color:var(--red);" class="serif">❤️ 先盲測底盤：你嘅戀愛死穴與伴侶畫像</div>
+        <span style="font-size:11.5px;color:var(--muted);">八字日支【${ZHI[bz.dz]}・${prof.dzSS}】× 紫微夫妻【${prof.zwFuLabel}】</span>
+      </div>
+      <div class="love-trait-item"><strong>⚡ 感情死穴與相處盲點：</strong>${prof.flaw}</div>
+      <div class="love-trait-item"><strong>👤 另一半性格畫像：</strong>${prof.partner}</div>
+      <div class="love-trait-item" style="margin-bottom:11px;"><strong>💍 適婚與感情節奏：</strong>${prof.timing}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 即場問朋友：呢段感情底盤畫像準唔準？</div>
+      ${buildRatingControlsHtml('L', 0, rProf)}
+    </div>
+  `;
+
+  const yearCardsHtml = loveTest.picks.map(item => {
+    const r = ratings[item.year] || {};
+    const cls = r.status ? `rated-${r.status}` : '';
+    const isUp = item.loveKind === 'up';
+    const dirCls = isUp ? 'dir-up' : 'dir-shock';
+    const dirTxt = isUp ? '💕 桃花正緣 / 婚動高發年' : '💔 感情震盪 / 分合考驗年';
+    return `
+      <div class="tp-card ${cls}" id="cardL_${item.year}">
+        <div class="tp-head">
+          <div class="tp-year-wrap">
+            <span class="tp-year">${item.year}</span>
+            <span class="tp-gz">${item.gz}年</span>
+            <span class="tp-age">實歲 ${item.age}</span>
+          </div>
+          <span class="dir-pill ${dirCls}">${dirTxt}</span>
+        </div>
+        <div class="anchor-row">
+          <span class="anchor-chip">${getYearMemoryAnchor(item.year)}</span>
+        </div>
+        <p class="tp-pred">${item.predText}</p>
+        <details class="tp-why">
+          <summary>🔍 睇八字夫妻宮×紫微紅鸞四化依據</summary>
+          <ul>
+            ${item.reasons.map(tx => `<li>${tx}</li>`).join('')}
+          </ul>
+        </details>
+        ${buildRatingControlsHtml('L', item.year, r)}
+      </div>
+    `;
+  }).join('');
+
+  const divider = `<div class="section-divider">💘 ${scopeMeta.label} 感情關鍵年份盲測（${loveTest.picks.length} 個 · 桃花正緣 vs 分合考驗）</div>`;
+  const emptyMsg = `<div class="card" style="font-size:13px;color:var(--muted);">受測者喺所選範圍內未滿 16 歲，請切換至更長年份範圍或直接睇上方感情底盤畫像。</div>`;
+  document.getElementById('panelLove').innerHTML = profileHtml + divider + (loveTest.picks.length ? yearCardsHtml : emptyMsg);
 }
 
 function renderMonth2026Cards() {
@@ -2874,6 +3189,7 @@ function renderTrackACards() {
 
 function getRatingMap(track) {
   if (track === 'B') return currentSession.ratingsB;
+  if (track === 'L') return currentSession.ratingsL;
   if (track === 'M26') return currentSession.ratingsM;
   return currentSession.ratingsA;
 }
@@ -2886,6 +3202,7 @@ function setRating(track, keyVal, status) {
   map[keyVal] = cur;
 
   if (track === 'B') renderTrackBCards();
+  else if (track === 'L') renderLoveCards();
   else if (track === 'M26') renderMonth2026Cards();
   else renderTrackACards();
   updateLiveScorecard();
@@ -2926,8 +3243,14 @@ function formatMetricSub(m) {
   return m.rated > 0 ? `${m.pts}/${m.rated}（已評${m.rated}/${m.total}${skipTxt}）` : (m.skipped > 0 ? `0/${m.total}（略過${m.skipped}）` : `0/${m.total} 已評`);
 }
 
+function calcLoveMetrics(lovePicks, ratingsL) {
+  const items = [{ key: 0 }, ...lovePicks.map(p => ({ key: p.year }))];
+  return calcTrackMetrics(items, ratingsL, 'key');
+}
+
 function updateLiveScorecard() {
   const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB, 'year');
+  const mL = calcLoveMetrics(currentSession.engine.loveTest.picks, currentSession.ratingsL);
   const mM = calcTrackMetrics(currentSession.engine.month2026.picks, currentSession.ratingsM, 'm');
   const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA, 'year');
   const missedCnt = currentSession.missedEvents.length;
@@ -2935,11 +3258,14 @@ function updateLiveScorecard() {
   document.getElementById('scTrackB').textContent = mB.precision !== null ? `${mB.precision.toFixed(0)}%` : '—';
   document.getElementById('scTrackBSub').textContent = formatMetricSub(mB);
 
+  document.getElementById('scLove').textContent = mL.precision !== null ? `${mL.precision.toFixed(0)}%` : '—';
+  document.getElementById('scLoveSub').textContent = formatMetricSub(mL);
+
   document.getElementById('scMonth').textContent = mM.precision !== null ? `${mM.precision.toFixed(0)}%` : '—';
   document.getElementById('scMonthSub').textContent = formatMetricSub(mM);
 
   document.getElementById('scTrackA').textContent = mA.precision !== null ? `${mA.precision.toFixed(0)}%` : '—';
-  document.getElementById('scTrackASub').textContent = formatMetricSub(mA);
+  document.getElementById('scTrackASub').textContent = mA.precision !== null ? `原版對照：${mA.precision.toFixed(0)}% (${mA.pts}/${mA.rated})` : '原版對照：未評';
 
   const caughtEvents = mB.hits + mB.halves * 0.5;
   const totalRealEvents = caughtEvents + missedCnt;
@@ -3039,6 +3365,7 @@ function saveCurrentResult(goBoard = false) {
   if (!currentSession) return;
   const sessions = loadSessions();
   const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB, 'year');
+  const mL = calcLoveMetrics(currentSession.engine.loveTest.picks, currentSession.ratingsL);
   const mM = calcTrackMetrics(currentSession.engine.month2026.picks, currentSession.ratingsM, 'm');
   const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA, 'year');
 
@@ -3051,7 +3378,7 @@ function saveCurrentResult(goBoard = false) {
       pillars: currentSession.engine.bz.pillars.map(p => p.gz).join(' '),
       pattern: currentSession.engine.bz.pattern,
       primaryWx: WX_NAME[currentSession.engine.bz.primaryWx],
-      mB, mM, mA,
+      mB, mL, mM, mA,
       missedCount: currentSession.missedEvents.length
     },
     trackBPicks: currentSession.engine.trackBPicks.map(p => ({
@@ -3060,6 +3387,9 @@ function saveCurrentResult(goBoard = false) {
       intensity: p.intensity,
       reasons: p.reasons
     })),
+    lovePicks: currentSession.engine.loveTest.picks.map(p => ({
+      year: p.year, age: p.age, gz: p.gz, loveKind: p.loveKind, reasons: p.reasons
+    })),
     month2026Picks: currentSession.engine.month2026.picks.map(p => ({
       m: p.m, gz: p.gz, dtRng: p.dtRng, mKind: p.mKind, score: p.score, domains: p.domains
     })),
@@ -3067,6 +3397,7 @@ function saveCurrentResult(goBoard = false) {
       year: p.year, age: p.age, gz: p.gz, aKind: p.aKind, pts: p.trackA.pts
     })),
     ratingsB: currentSession.ratingsB,
+    ratingsL: currentSession.ratingsL,
     ratingsM: currentSession.ratingsM,
     ratingsA: currentSession.ratingsA,
     missedEvents: currentSession.missedEvents
@@ -3092,6 +3423,7 @@ function reopenSession(id) {
     payload: rec.payload,
     engine,
     ratingsB: rec.ratingsB || {},
+    ratingsL: rec.ratingsL || {},
     ratingsM: rec.ratingsM || {},
     ratingsA: rec.ratingsA || {},
     missedEvents: rec.missedEvents || []
@@ -3122,20 +3454,23 @@ function renderScoreboard() {
   document.getElementById('savedCountBadge').textContent = sessions.length;
 
   let bRated = 0, bSkipped = 0, bPts = 0, bHits = 0, bHalves = 0, bDomChk = 0, bDomOk = 0;
+  let lRated = 0, lPts = 0;
   let mRated = 0, mPts = 0;
   let aRated = 0, aPts = 0;
   let totalMissed = 0;
 
   for (const s of sessions) {
-    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM;
+    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM, mL = s.summary.mL;
     bRated += mB.rated; bSkipped += (mB.skipped || 0); bPts += mB.pts; bHits += mB.hits; bHalves += mB.halves;
     bDomChk += mB.domChecked; bDomOk += mB.domRight;
+    if (mL) { lRated += mL.rated; lPts += mL.pts; }
     if (mM) { mRated += mM.rated; mPts += mM.pts; }
     aRated += mA.rated; aPts += mA.pts;
     totalMissed += s.summary.missedCount || 0;
   }
 
   const bPct = bRated > 0 ? (bPts / bRated) * 100 : null;
+  const lPct = lRated > 0 ? (lPts / lRated) * 100 : null;
   const mPct = mRated > 0 ? (mPts / mRated) * 100 : null;
   const aPct = aRated > 0 ? (aPts / aRated) * 100 : null;
   const caught = bHits + bHalves * 0.5;
@@ -3145,11 +3480,14 @@ function renderScoreboard() {
   document.getElementById('bdTrackB').textContent = bPct !== null ? `${bPct.toFixed(1)}%` : '—';
   document.getElementById('bdTrackBSub').textContent = `${bPts}/${bRated} 條${bSkipped ? `（略${bSkipped}）` : ''}`;
 
+  document.getElementById('bdLove').textContent = lPct !== null ? `${lPct.toFixed(1)}%` : '—';
+  document.getElementById('bdLoveSub').textContent = `${lPts}/${lRated} 題已評`;
+
   document.getElementById('bdMonth').textContent = mPct !== null ? `${mPct.toFixed(1)}%` : '—';
   document.getElementById('bdMonthSub').textContent = `${mPts}/${mRated} 月已評`;
 
   document.getElementById('bdTrackA').textContent = aPct !== null ? `${aPct.toFixed(1)}%` : '—';
-  document.getElementById('bdTrackASub').textContent = `${aPts}/${aRated} 條已評`;
+  document.getElementById('bdTrackASub').textContent = aPct !== null ? `原版：${aPct.toFixed(1)}% (${aPts}/${aRated})` : '原版：未評';
 
   document.getElementById('bdRecall').textContent = recallPct !== null ? `${recallPct.toFixed(1)}%` : '—';
   document.getElementById('bdRecallSub').textContent = `捉到 ${caught} / 漏 ${totalMissed}`;
@@ -3170,8 +3508,9 @@ function renderScoreboard() {
   `;
 
   document.getElementById('boardFriendList').innerHTML = sessions.map(s => {
-    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM;
+    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM, mL = s.summary.mL;
     const bTxt = mB.precision !== null ? `${mB.precision.toFixed(0)}% (${mB.pts}/${mB.rated})` : '未評';
+    const lTxt = (mL && mL.precision !== null) ? `${mL.precision.toFixed(0)}% (${mL.pts}/${mL.rated})` : '未評';
     const mTxt = (mM && mM.precision !== null) ? `${mM.precision.toFixed(0)}% (${mM.pts}/${mM.rated})` : '未評';
     const aTxt = mA.precision !== null ? `${mA.precision.toFixed(0)}% (${mA.pts}/${mA.rated})` : '未評';
     const scTag = s.summary.scopeLabel || getScopeMeta(s.payload.scope || 'all').short;
@@ -3189,6 +3528,7 @@ function renderScoreboard() {
         </div>
         <div class="friend-metrics">
           <span>🎯 年份：<strong>${bTxt}</strong></span>
+          <span>❤️ 感情：<strong>${lTxt}</strong></span>
           <span>🗓️ 2026流月：<strong>${mTxt}</strong></span>
           <span>🤖 原版：<strong>${aTxt}</strong></span>
           <span>📝 漏報：<strong>${s.summary.missedCount || 0} 件</strong></span>
@@ -3210,11 +3550,12 @@ async function copyBacktestReport() {
   lines.push('');
 
   sessions.forEach((s, idx) => {
-    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM;
+    const mB = s.summary.mB, mA = s.summary.mA, mM = s.summary.mM, mL = s.summary.mL;
     const scTag = s.summary.scopeLabel || getScopeMeta(s.payload.scope || 'all').short;
     lines.push(`## ${idx + 1}. ${s.payload.name}（${s.payload.gender === 'M' ? '男' : '女'}｜西曆 ${s.payload.solarY}-${s.payload.solarM}-${s.payload.solarD} ${s.payload.timeLabel}｜範圍：${scTag}）`);
     lines.push(`- 四柱：${s.summary.pillars}｜格局：${s.summary.pattern}｜第一藥神：${s.summary.primaryWx}`);
     lines.push(`- 軌道 B 年份命中率：${mB.precision !== null ? mB.precision.toFixed(1) + '%' : '未評'} (${mB.pts}/${mB.rated}${mB.skipped ? `, 唔記得略過${mB.skipped}` : ''})｜領域準確率：${mB.domAcc !== null ? mB.domAcc.toFixed(1) + '%' : '未標'}`);
+    if (mL) lines.push(`- 感情專屬盲測命中率：${mL.precision !== null ? mL.precision.toFixed(1) + '%' : '未評'} (${mL.pts}/${mL.rated}${mL.skipped ? `, 略過${mL.skipped}` : ''})`);
     if (mM) lines.push(`- 2026 流月命中率：${mM.precision !== null ? mM.precision.toFixed(1) + '%' : '未評'} (${mM.pts}/${mM.rated}${mM.skipped ? `, 略過${mM.skipped}` : ''})`);
     lines.push(`- 軌道 A 原版命中率：${mA.precision !== null ? mA.precision.toFixed(1) + '%' : '未評'} (${mA.pts}/${mA.rated})`);
     lines.push('- 軌道 B 逐年對答案：');
@@ -3224,6 +3565,17 @@ async function copyBacktestReport() {
       const domTxt = r.domOk === true ? '[領域準]' : r.domOk === false ? '[領域不同]' : '';
       lines.push(`  * ${p.year}(${p.gz}·${p.age}歲) [${p.domains.join('/')}] -> ${stTxt} ${domTxt} ${r.note ? '備註:' + r.note : ''}`);
     });
+    if (s.lovePicks?.length || s.ratingsL?.[0]) {
+      lines.push('- ❤️ 感情專屬盲測對答案：');
+      const rp = s.ratingsL?.[0] || {};
+      const rpTxt = rp.status === 'hit' ? '✅準(1.0)' : rp.status === 'half' ? '🟡準一半(0.5)' : rp.status === 'miss' ? '❌唔準(0)' : rp.status === 'skip' ? '🤷略過' : '⬜未評';
+      lines.push(`  * 感情底盤畫像 -> ${rpTxt} ${rp.note ? '備註:' + rp.note : ''}`);
+      (s.lovePicks || []).forEach(p => {
+        const r = s.ratingsL?.[p.year] || {};
+        const stTxt = r.status === 'hit' ? '✅命中(1.0)' : r.status === 'half' ? '🟡差1年(0.5)' : r.status === 'miss' ? '❌唔中(0)' : r.status === 'skip' ? '🤷唔記得(略過)' : '⬜未評';
+        lines.push(`  * ${p.year}(${p.gz}·${p.age}歲·${p.loveKind==='up'?'桃花/婚動':'感情考驗'}) -> ${stTxt} ${r.note ? '備註:' + r.note : ''}`);
+      });
+    }
     if (s.month2026Picks?.length) {
       lines.push('- 2026 流月速測對答案：');
       s.month2026Picks.forEach(p => {

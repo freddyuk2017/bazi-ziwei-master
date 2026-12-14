@@ -1906,7 +1906,7 @@
       <div id="t-bazi" class="tab-content">
         <div class="section">
           <h3>📜 八字大運詳批與藥神全書（完整典藏命書專享 🔒）</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">先喺左邊輸入生辰免費排盤，即可睇到你嘅四柱八字、格局定性同第一藥神；升級 18 頁完整專業典藏命書 PDF 即可解鎖古籍《窮通寶鑑》調候全批、藥神異性／貴人實戰全書及一生 8 步十年大運逐一詳批。</p>
+          <p style="color:var(--muted);font-size:0.88rem;">先喺左邊輸入生辰免費排盤，即可睇到你嘅四柱八字、格局定性同第一藥神；升級 16 頁完整專業典藏命書 PDF 即可解鎖古籍《窮通寶鑑》調候全批、藥神異性／貴人實戰全書、姻緣婚期與子女專論及一生 8 步十年大運逐一詳批。</p>
         </div>
       </div>
       <div id="t-ziwei" class="tab-content"></div>
@@ -2046,7 +2046,7 @@ const PUBLIC_SHOP_CONFIG = {
   payMethods: 'PayMe ／ 轉數快 FPS ／ AlipayHK',
   deliveryHours: '核實付款後 24 小時內經 IG DM／FB Inbox／電郵發送全彩高清 A4 PDF',
   prices: {
-    personal: { key:'personal', name:'📜 個人 15 頁專業典藏命書 PDF', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
+    personal: { key:'personal', name:'📜 個人 16 頁專業典藏命書 PDF', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
     compat:   { key:'compat',   name:'💞 雙人全方位合盤典藏命書 PDF', price:'HK$188', orig:'原價 HK$288', badge:'💍 情侶／已婚必睇' },
     family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' },
     zeday:    { key:'zeday',    name:'🗓️ 正統通勝擇日／起名方向精批', price:'HK$88',  orig:'原價 HK$138', badge:'✨ 實戰工具' }
@@ -2071,14 +2071,15 @@ function buildPricingTabHtml() {
           </div>
           <div class="price-tag">${pr.personal.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.personal.orig}</span></div>
           <ul class="price-bullets">
-            <li>✅ <b>全彩 18 頁 A4 典藏 PDF</b>（封面宋畫＋圖表＋專業全批）</li>
+            <li>✅ <b>全彩 16 頁 A4 典藏 PDF</b>（封面宋畫＋圖表＋專業全批）</li>
             <li>✅ <b>八字三層用神＋藥神五行實戰全書</b>（異性範圍、天乙貴人、行業方位數字）</li>
             <li>✅ <b>一生 8 步十年大運逐一詳批</b>（按人生階段直斷好壞，絕無 9 歲講事業）</li>
             <li>✅ <b>紫微斗數 12 宮全盤＋空劫煞星痛點掃描</b></li>
+            <li>✅ <b>💍 姻緣婚期窗口 ＋ 👶 添丁生仔年份與頭胎／二胎男女傾向</b></li>
             <li>✅ <b>指定流年六大範疇直斷 × 12 個月趨吉避凶詳表</b></li>
           </ul>
         </div>
-        <button type="button" class="btn btn-gold" onclick="openOrderModal('personal')">📩 立即預約個人 18 頁命書（${pr.personal.price}）</button>
+        <button type="button" class="btn btn-gold" onclick="openOrderModal('personal')">📩 立即預約個人 16 頁命書（${pr.personal.price}）</button>
       </div>
 
       <div class="price-card featured">
@@ -2107,7 +2108,7 @@ function buildPricingTabHtml() {
           </div>
           <div class="price-tag">${pr.family.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.family.orig}</span></div>
           <ul class="price-bullets">
-            <li>✅ <b>兩人各一份 18 頁個人專業命書 PDF</b>（合共 36 頁）</li>
+            <li>✅ <b>兩人各一份 16 頁個人專業命書 PDF</b>（合共 32 頁）</li>
             <li>✅ <b>一份雙人全方位合盤典藏 PDF</b>（含通關藥方＋12 個月紅綠燈）</li>
             <li>✅ <b>免費附送 1 項：</b>雙方雙重避沖擇日（嫁娶／搬屋／還神）或 BB 合參父母起名方向指南！</li>
           </ul>
@@ -3929,15 +3930,15 @@ function renderBaZiTab(p, bz, zw, thesis) {
           真正忌神 <span style="color:var(--red);font-weight:700">${bz.avoidWx.map(i=>WX_NAME[i]).join('・')}</span>
         </div>
         ${buildPublicLockCardHtml({
-          title: '解鎖完整 18 頁專業典藏命書 PDF（古籍調候 × 藥神全書 × 8 步十年大運）',
-          subtitle: '公開體驗版已幫你免費排好精準四柱與三層用神；想睇晒貫通全文嘅深層詳批與一生 80 年大運吉凶，可預約領取全彩 18 頁典藏 PDF！',
+          title: '解鎖完整 16 頁專業典藏命書 PDF（古籍調候 × 藥神全書 × 8 步十年大運）',
+          subtitle: '公開體驗版已幫你免費排好精準四柱與三層用神；想睇晒貫通全文嘅深層詳批與一生 80 年大運吉凶，可預約領取全彩 16 頁典藏 PDF！',
           pkgKey: 'personal',
           teaserNote: `已鎖定你嘅主軸格調【${thesis.styleTitle}】與第一急用藥神【${WX_NAME[bz.primaryWx]}】，完整命書包含針對你個人嘅 8 步十年大運逐一實話評語！`,
           items: [
             '📖 <b>《窮通寶鑑》原典調候＋五大範疇直斷</b>（事業定位、感情地雷、家庭長輩、守財習慣、先天體質）',
             '🧭 <b>藥神【' + WX_NAME[bz.primaryWx] + '】五行實戰落地全書</b>（異性外貌生辰範圍、個人天乙貴人生肖、旺財行業與河圖方位）',
             '⏳ <b>一生 8 步十年大運逐一詳批</b>（按童年／青春／打拼／中年／晚年分齡直斷，絕無罐頭套話）',
-            '📑 <b>附送全彩 18 頁 A4 高清典藏 PDF</b>（連紫微 12 宮全盤＋全年 12 流月趨吉避凶詳表）'
+            '📑 <b>附送全彩 16 頁 A4 高清典藏 PDF</b>（連紫微 12 宮全盤＋婚期子女專論＋全年 12 流月詳表）'
           ]
         })}
       </div>
@@ -4040,15 +4041,16 @@ function renderZiWeiTab(p, bz, zw) {
         <h3>🌟 紫微斗數本命主星圖鑑（${zw.juName}・命宮 ${mingPal.gz}・虛歲 ${zw.vAge} 歲）</h3>
         ${buildStarEmblemBarHtml(zw, false)}
         ${buildPublicLockCardHtml({
-          title: '解鎖紫微斗數 12 宮全盤 × 三合飛星銳利痛點掃描',
-          subtitle: '公開體驗版已展示你嘅本命故宮主星團扇圖鑑；完整 12 宮命盤圖、三層飛星四化（生年／大限／流年）同空劫疊忌直斷收錄於 18 頁完整專業命書 PDF 內。',
+          title: '解鎖紫微斗數 12 宮全盤 × 姻緣婚期與添丁子女專論',
+          subtitle: '公開體驗版已展示你嘅本命故宮主星團扇圖鑑；完整 12 宮命盤圖、三層飛星四化、空劫疊忌直斷及婚期生仔專論收錄於 16 頁完整專業命書 PDF 內。',
           pkgKey: 'personal',
-          teaserNote: `你的紫微命宮落【${mingPal.gz}】（${zw.juName}），現大限【${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}】，完整版已備齊 12 宮全盤與所有疊忌煞星防禦對策！`,
+          teaserNote: `你的紫微命宮落【${mingPal.gz}】（${zw.juName}），現大限【${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}】，完整版已備齊 12 宮全盤、婚期添丁窗口與煞星防禦對策！`,
           items: [
             '🏛️ <b>傳統 4×4 紫微 12 宮全盤圖</b>（含生年四化、大限四化、流年四化完整標註）',
             '🔪 <b>三合飛星六大痛點直斷</b>（命遷線廟旺三方、官祿、夫妻、交友田宅、財帛空劫露庫、疾厄體質）',
+            '💍 <b>姻緣婚期 × 添丁子女專論</b>（幾時結婚、幾時生仔、頭胎／二胎男女傾向古籍合參）',
             '🔥 <b>疊忌重災宮位即時掃描</b>（點出今年雙化忌最易爆雷嘅範疇與止損招數）',
-            '📑 <b>連同八字大運＋12 流月一次收錄於 18 頁全彩典藏 PDF</b>'
+            '📑 <b>連同八字大運＋12 流月一次收錄於 16 頁全彩典藏 PDF</b>'
           ]
         })}
       </div>
@@ -4251,14 +4253,14 @@ function renderFlowTab(p, bz, zw) {
         </div>
         ${buildPublicLockCardHtml({
           title: `解鎖 ${fy}（${GAN[fg]}${ZHI[fz]}）年六大範疇直斷 × 12 個流月逐月避坑表`,
-          subtitle: '免費新手圖解版已幫你標示今年最旺 3 個月與忍手 3 個月；想拎足全年工作、財富、愛情、家庭、人際、健康逐月具體部署與雙忌預警，請預約 18 頁完整專業命書 PDF！',
+          subtitle: '免費新手圖解版已幫你標示今年最旺 3 個月與忍手 3 個月；想拎足全年工作、財富、愛情、家庭、人際、健康逐月具體部署與雙忌預警，請預約 16 頁完整專業命書 PDF！',
           pkgKey: 'personal',
           teaserNote: `${fy} 年（${GAN[fg]}${ZHI[fz]}年）流年命宮落【${zw.palaces[fz].gz}】，完整命書逐月標示精確西曆節氣日期、紫微月祿月忌落宮及必避事項！`,
           items: [
             '🎯 <b>全年六大範疇全方位直斷</b>（工作事業、財富開支、愛情婚姻、家庭長輩、交友人際、身體健康）',
             '🗓️ <b>農 1 月至農 12 月精準西曆節氣全表</b>（逐月綜合吉凶評級＋只列本月真正觸動嘅範疇）',
             '⚠️ <b>月四化「疊忌引爆點」預警</b>（提早知道邊幾個月最忌簽約、轉工、借錢或拗撬）',
-            '📑 <b>附於 18 頁全彩 A4 典藏 PDF</b>（排版清晰，全年隨時翻查）'
+            '📑 <b>附於 16 頁全彩 A4 典藏 PDF</b>（排版清晰，全年隨時翻查）'
           ]
         })}
       </div>
@@ -7863,7 +7865,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
           <button class="btn btn-poster" style="padding:5px 11px;font-size:0.76rem;" onclick="downloadMobilePosterPng()">📱 一鍵下載 9:16 手機分享海報（IG Story / WhatsApp）</button>
           <button class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;border-color:#b89242;color:#7a5410;font-weight:700;" onclick="downloadLuckWallpaperPng(${bz.primaryWx})">📲 下載補${WX_NAME[bz.primaryWx]}開運鎖屏</button>
           <button class="btn btn-gold" style="width:auto;padding:6px 12px;font-size:0.78rem;" onclick="downloadPdfReport('easy')">📄 免費下載新手圖解 PDF (4頁)</button>
-          <button class="btn btn-sub" style="padding:5px 11px;font-size:0.76rem;border-color:#b88b2e;color:#7a5410;font-weight:700;" onclick="openOrderModal('personal')">🔓 升級 18 頁完整專業命書 PDF</button>
+          <button class="btn btn-sub" style="padding:5px 11px;font-size:0.76rem;border-color:#b88b2e;color:#7a5410;font-weight:700;" onclick="openOrderModal('personal')">🔓 升級 16 頁完整專業命書 PDF</button>
         </div>
       </div>
     </div>
@@ -7973,7 +7975,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
         `).join('')}
       </div>
       <div class="small-note no-print" style="margin-top:12px;text-align:center;">
-        想解鎖 <b>18 頁全彩典藏命書 PDF</b>（八字 8 步大運、紫微 12 宮全盤、全年 12 流月詳表與藥神異性／貴人全書）？
+        想解鎖 <b>16 頁全彩典藏命書 PDF</b>（八字 8 步大運、紫微 12 宮全盤、婚期生仔子女專論、全年 12 流月詳表與藥神異性／貴人全書）？
         <a href="javascript:void(0)" onclick="openOrderModal('personal')" style="color:var(--gold);font-weight:800;text-decoration:underline;margin-left:4px;">按此查看價目及預約下單 →</a>
       </div>
     </div>
@@ -8259,7 +8261,7 @@ function renderRitualOverview() {
 
     <div class="ritual-portal-bar no-print">
       <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false)">🎨 展開免費完整圖表＋下載 4 頁新手 PDF</button>
-      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">💎 預約 18 頁完整典藏命書 PDF（HK$128）</button>
+      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">💎 預約 16 頁完整典藏命書 PDF（HK$128）</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="openDirectCompatEntry()">💞 免費試玩雙人合盤</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="goRitualStep(1)">🔄 幫親友再起一盤</button>
     </div>
