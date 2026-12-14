@@ -866,8 +866,24 @@
     background: #fdecee;
     color: #a32a3c;
   }
-  .mc-bt-card.mc-baby .mc-bt-pct { background: #e8f5ee; color: var(--jade); }
+  .mc-bt-pct.tier-hi { background: #9f2638; color: #fffdf8; }
+  .mc-bt-pct.tier-mid { background: #fdecee; color: #9f2638; }
+  .mc-bt-pct.tier-low { background: #f4efe6; color: #6e5a3b; }
+  .mc-bt-card.mc-baby .mc-bt-pct.tier-hi { background: var(--jade); color: #fffdf8; }
+  .mc-bt-card.mc-baby .mc-bt-pct.tier-mid { background: #e6f4ec; color: var(--jade); }
+  .mc-bt-card.mc-baby .mc-bt-pct.tier-low { background: #f4efe6; color: #6e5a3b; }
+  .mc-bt-bar-bg { height: 6px; background: #ede6d8; border-radius: 999px; overflow: hidden; margin: 5px 0 4px; }
+  .mc-bt-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d87a87, #9f2638); }
+  .mc-bt-card.mc-baby .mc-bt-bar-fill { background: linear-gradient(90deg, #52a482, #1b6347); }
+  .mc-bt-dy { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 3px; }
+  .mc-bt-gender-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+  .mc-bt-gbox { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
+  .mc-bt-gbadge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-top: 2px; }
+  .mc-bt-gbadge.g-boy { background: #e8f1fb; color: #1d4e89; }
+  .mc-bt-gbadge.g-girl { background: #fdebf0; color: #a12c56; }
+  .mc-bt-gbadge.g-mix { background: #f3eee3; color: #6b5634; }
   .mc-bt-why { font-size: 12px; color: var(--ink-soft); line-height: 1.5; margin-top: 3px; }
+  @media (max-width: 520px) { .mc-bt-gender-grid { grid-template-columns: 1fr; } }
   .mc-bt-future {
     font-size: 11.8px;
     color: var(--ink-soft);
@@ -2572,39 +2588,113 @@ function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
 
   picks.sort((a, b) => a.year - b.year);
 
-  // --- 💍 高機率結婚窗口年（回測：實歲 20–46 至 2026；未來參考：2027–2033） ---
-  // --- 👶 高機率生仔／添丁窗口年（回測：實歲 21–46 至 2026；未來參考：2027–2033） ---
+  // --- 💍 高機率結婚窗口年（大運×流年雙共振・嚴選 Top 3・拉開高低分差） ---
+  // --- 👶 高機率生仔／添丁窗口年（大運×流年雙共振・嚴選 Top 3）＋ 頭胎／二胎男女傾向 ---
   const isSanHePair = (a, b) => [[8,0,4],[11,3,7],[2,6,10],[5,9,1]].some(g => g.includes(a) && g.includes(b) && a !== b);
   const boySS = bz.gender === 'M' ? '七殺' : '傷官';
   const girlSS = bz.gender === 'M' ? '正官' : '食神';
   const childSSAll = [boySS, girlSS];
+
+  const getActiveDY = (yr) => bz.dayun.find(d => yr >= d.year && yr <= d.year + 9) || bz.dayun[0];
+  const calibratePct = (rawSc, hasTime) => {
+    // 誠實校準分數：4柱落 50–91 分（只有大運＋流年超強雙共振先過 82 分，絕唔全部 95–99 分）；3柱上限 80 分
+    const floor = hasTime ? 48 : 44;
+    const ceil = hasTime ? 91 : 80;
+    const minR = hasTime ? 18 : 12;
+    const maxR = hasTime ? 102 : 60;
+    const t = Math.max(0, Math.min(1, (rawSc - minR) / (maxR - minR)));
+    return Math.round(floor + Math.pow(t, 0.92) * (ceil - floor));
+  };
+  const pickTopSpaced = (pool, maxN, minGap, minSc) => {
+    const sorted = [...pool].sort((a, b) => (b.sc - a.sc) || (b.dyResonance - a.dyResonance) || (b.year - a.year));
+    const chosen = [];
+    for (const item of sorted) {
+      if (chosen.length >= maxN) break;
+      if (item.sc < minSc && chosen.length >= 1) break;
+      if (chosen.some(c => Math.abs(c.year - item.year) < minGap)) continue;
+      chosen.push(item);
+    }
+    // If strict gap left < 2 items and pool has strong candidates separated by >= 2 yrs, relax once
+    if (chosen.length < Math.min(2, sorted.length) && minGap > 2) {
+      for (const item of sorted) {
+        if (chosen.length >= maxN) break;
+        if (item.sc < minSc) break;
+        if (chosen.some(c => Math.abs(c.year - item.year) < 2)) continue;
+        chosen.push(item);
+      }
+    }
+    // 保留高低排序（🥇 首選主峰 -> 🥈 次選強窗 -> 🥉 備選窗口），同時避免相近分數全部同分
+    return chosen.map((c, idx) => {
+      let pct = calibratePct(c.sc, bz.hasTime);
+      if (idx > 0 && pct >= chosen[idx - 1]._pct) pct = Math.max(48, chosen[idx - 1]._pct - 3);
+      c._pct = pct;
+      const tier = pct >= 80 ? { cls: 'tier-hi', lbl: '🔥 極強共振' } : pct >= 68 ? { cls: 'tier-mid', lbl: '✨ 強勢窗口' } : { cls: 'tier-low', lbl: '🌤️ 中等機會' };
+      return { ...c, pct, tierCls: tier.cls, tierLbl: tier.lbl };
+    });
+  };
 
   const evalMarryYear = (yr) => {
     const fg = ((yr - 4) % 10 + 10) % 10;
     const fz = ((yr - 4) % 12 + 12) % 12;
     const fySS = getShiShen(bz.dg, fg);
     const fyZSS = getShiShen(bz.dg, CANG_GAN[fz][0][0]);
-    let sc = 0;
-    const hits = [];
-    if (isStemCombine(fg, bz.dg) && spouseSS.includes(fySS)) { sc += 28; hits.push(`${GAN[fg]}${fySS}五合日主（正緣定局）`); }
-    else if (spouseSS.includes(fySS)) { sc += 14; hits.push(`流年透${fySS}配偶星`); }
-    if (spouseSS.includes(fyZSS) && !isZhiClash(fz, bz.dz)) { sc += 11; hits.push(`地支坐${fyZSS}`); }
-    if (isZhiCombine(fz, bz.dz)) { sc += 24; hits.push(`${ZHI[fz]}${ZHI[bz.dz]}六合夫妻宮`); }
-    else if (isSanHePair(fz, bz.dz)) { sc += 13; hits.push('三合引動日支夫妻宮'); }
-    if (fz === thY || fz === thD) { sc += 10; hits.push('咸池桃花星到'); }
+    const dy = getActiveDY(yr);
+    const dySS = dy ? getShiShen(bz.dg, dy.g) : '';
+    const dyZSS = dy ? getShiShen(bz.dg, CANG_GAN[dy.z][0][0]) : '';
 
+    let dySc = 0, yrSc = 0;
+    const dyHits = [], yrHits = [];
+
+    // 1. 大運／大限底氣（大運定局）
+    if (dy) {
+      if (isStemCombine(dy.g, bz.dg) && spouseSS.includes(dySS)) { dySc += 16; dyHits.push(`大運${dy.gz}五合日主正緣`); }
+      else if (spouseSS.includes(dySS)) { dySc += 10; dyHits.push(`大運${dy.gz}透${dySS}配偶星`); }
+      if (isZhiCombine(dy.z, bz.dz)) { dySc += 13; dyHits.push(`大運${ZHI[dy.z]}六合夫妻宮`); }
+      else if (spouseSS.includes(dyZSS) && !isZhiClash(dy.z, bz.dz)) { dySc += 7; dyHits.push(`大運坐${dyZSS}`); }
+      if (isZhiClash(dy.z, bz.dz)) { dySc -= 7; }
+    }
+
+    // 2. 流年應期（流年觸發）
+    if (isStemCombine(fg, bz.dg) && spouseSS.includes(fySS)) { yrSc += 22; yrHits.push(`${GAN[fg]}${fySS}五合日主`); }
+    else if (spouseSS.includes(fySS)) { yrSc += 10; yrHits.push(`流年透${fySS}`); }
+    if (spouseSS.includes(fyZSS) && !isZhiClash(fz, bz.dz)) { yrSc += 8; yrHits.push(`地支坐${fyZSS}`); }
+    if (isZhiCombine(fz, bz.dz)) { yrSc += 18; yrHits.push(`${ZHI[fz]}${ZHI[bz.dz]}六合夫妻宮`); }
+    else if (isSanHePair(fz, bz.dz)) { yrSc += 9; yrHits.push('三合動夫妻宮'); }
+    if (fz === thY || fz === thD) { yrSc += 7; yrHits.push('咸池桃花到'); }
+
+    let dxLabel = dy ? `八字大運 ${dy.gz}` : '';
     if (bz.hasTime) {
       const zwY = calcZiWei(bz, yr);
+      dxLabel = `大運 ${dy ? dy.gz : '—'} × 紫微【${zwY.curDX.pal}】大限`;
+      const dxPal = zwY.palaces[zwY.curDX.z];
+      const dxFuqi = zwY.palaces[(zwY.curDX.z - 2 + 12) % 12];
+      if (['夫妻', '子女', '田宅', '福德'].includes(zwY.curDX.pal) || dxPal.misc.includes('紅鸞') || dxPal.misc.includes('天喜')) {
+        dySc += 8; dyHits.push(`行【${zwY.curDX.pal}】大限利成家`);
+      }
+      if (dxFuqi.sihua.some(s => ['祿', '權', '科'].includes(s.type) && (s.layer === '限' || s.layer === '生'))) {
+        dySc += 8; dyHits.push('大限夫妻見吉化');
+      }
+      if (dxFuqi.sihua.some(s => s.type === '忌' && s.layer === '限')) { dySc -= 8; }
+
       const fyMing = zwY.palaces[zwY.fyZhi];
       const fyFuqi = zwY.palaces[(zwY.fyZhi - 2 + 12) % 12];
       const hasHX = [fyMing, fyFuqi].some(x => x.misc.includes('紅鸞') || x.misc.includes('天喜'));
-      if (hasHX) { sc += 26; hits.push('紫微紅鸞／天喜入命或夫妻宮'); }
+      if (hasHX) { yrSc += 20; yrHits.push('紫微紅鸞／天喜入命或夫妻'); }
       const fuLK = fyFuqi.sihua.filter(s => ['祿', '權', '科'].includes(s.type));
-      if (fuLK.length) { sc += 15; hits.push(`流年夫妻見${fuLK.map(s => s.star + s.label).join('・')}`); }
-      if (fyFuqi.sihua.some(s => s.type === '忌' && s.layer === '流')) { sc -= 10; }
+      if (fuLK.length) { yrSc += 11; yrHits.push(`流年夫妻見${fuLK.map(s => s.star + s.label).join('・')}`); }
+      if (fyFuqi.sihua.some(s => s.type === '忌' && s.layer === '流')) { yrSc -= 12; }
     }
-    if (isZhiClash(fz, bz.dz)) { sc -= 12; }
-    return { year: yr, age: yr - bz.solar.y, gz: GAN[fg] + ZHI[fz], sc, hits: hits.slice(0, 3) };
+    if (isZhiClash(fz, bz.dz)) { yrSc -= 14; }
+
+    // 大運＋流年雙共振獎勵；無大運支撐則衰減，避免普通流年亂上榜
+    const dyResonance = (dySc >= 8 && yrSc >= 18) ? 1 : 0;
+    let totalSc = dySc + yrSc + (dyResonance ? 10 : 0);
+    if (dySc <= 0) totalSc = Math.round(totalSc * 0.72);
+    const hits = dyResonance
+      ? [`✨ 大運×流年雙共振（${dyHits[0] || dxLabel}）`, ...yrHits.slice(0, 2)]
+      : [...dyHits.slice(0, 1), ...yrHits.slice(0, 2)];
+
+    return { year: yr, age: yr - bz.solar.y, gz: GAN[fg] + ZHI[fz], sc: totalSc, dyResonance, dxLabel, hits };
   };
 
   const evalBabyYear = (yr) => {
@@ -2612,36 +2702,65 @@ function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
     const fz = ((yr - 4) % 12 + 12) % 12;
     const fySS = getShiShen(bz.dg, fg);
     const fyZSS = getShiShen(bz.dg, CANG_GAN[fz][0][0]);
-    let sc = 0;
-    const hits = [];
+    const dy = getActiveDY(yr);
+    const dySS = dy ? getShiShen(bz.dg, dy.g) : '';
+    const dyZSS = dy ? getShiShen(bz.dg, CANG_GAN[dy.z][0][0]) : '';
+
+    let dySc = 0, yrSc = 0;
+    const dyHits = [], yrHits = [];
     let warnAnTai = false;
-    if (childSSAll.includes(fySS)) { sc += 18; hits.push(`流年透子女星【${fySS}】`); }
-    if (childSSAll.includes(fyZSS)) { sc += 14; hits.push(`地支坐子女星【${fyZSS}】`); }
+
+    if (dy) {
+      if (childSSAll.includes(dySS)) { dySc += 11; dyHits.push(`大運${dy.gz}透子女星【${dySS}】`); }
+      if (bz.hasTime && isZhiCombine(dy.z, bz.hz)) { dySc += 13; dyHits.push(`大運${ZHI[dy.z]}六合時支子女宮`); }
+      else if (childSSAll.includes(dyZSS)) { dySc += 7; dyHits.push(`大運坐子女星【${dyZSS}】`); }
+    }
+
+    if (childSSAll.includes(fySS)) { yrSc += 14; yrHits.push(`流年透子女星【${fySS}】`); }
+    if (childSSAll.includes(fyZSS)) { yrSc += 10; yrHits.push(`地支坐子女星【${fyZSS}】`); }
+
+    let dxLabel = dy ? `八字大運 ${dy.gz}` : '';
     if (bz.hasTime) {
-      if (isZhiCombine(fz, bz.hz)) { sc += 22; hits.push(`${ZHI[fz]}${ZHI[bz.hz]}六合時支子女宮`); }
-      else if (isSanHePair(fz, bz.hz)) { sc += 13; hits.push('三合引動時支子女宮'); }
-      else if (isZhiClash(fz, bz.hz)) { sc += 9; hits.push('沖動時支子女宮（懷孕宜多安胎）'); }
+      if (isZhiCombine(fz, bz.hz)) { yrSc += 17; yrHits.push(`${ZHI[fz]}${ZHI[bz.hz]}六合時支子女宮`); }
+      else if (isSanHePair(fz, bz.hz)) { yrSc += 9; yrHits.push('三合引動時支子女宮'); }
+      else if (isZhiClash(fz, bz.hz)) { yrSc += 6; yrHits.push('沖動時支子女宮（宜安胎）'); }
 
       const zwY = calcZiWei(bz, yr);
+      dxLabel = `大運 ${dy ? dy.gz : '—'} × 紫微【${zwY.curDX.pal}】大限`;
+      const dxZiNv = zwY.palaces[(zwY.curDX.z - 3 + 12) % 12];
+      if (['子女', '田宅', '夫妻'].includes(zwY.curDX.pal)) { dySc += 7; dyHits.push(`行【${zwY.curDX.pal}】大限利成家添丁`); }
+      if (dxZiNv.sihua.some(s => ['祿', '權', '科'].includes(s.type) && (s.layer === '限' || s.layer === '生')) || dxZiNv.misc.includes('天喜') || dxZiNv.misc.includes('紅鸞')) {
+        dySc += 9; dyHits.push('大限子女宮見吉化／喜星');
+      }
+      if (dxZiNv.sihua.some(s => s.type === '忌' && s.layer === '限')) { dySc -= 7; }
+
       const fyMing = zwY.palaces[zwY.fyZhi];
       const fyZiNv = zwY.palaces[(zwY.fyZhi - 3 + 12) % 12];
-      if (fyZiNv.misc.includes('天喜') || fyZiNv.misc.includes('紅鸞')) { sc += 25; hits.push('紫微天喜／紅鸞入流年子女宮'); }
-      else if (fyMing.misc.includes('天喜') || fyMing.misc.includes('紅鸞')) { sc += 12; hits.push('天喜／紅鸞照流年命宮'); }
+      if (fyZiNv.misc.includes('天喜') || fyZiNv.misc.includes('紅鸞')) { yrSc += 20; yrHits.push('紫微天喜／紅鸞入流年子女宮'); }
+      else if (fyMing.misc.includes('天喜') || fyMing.misc.includes('紅鸞')) { yrSc += 9; yrHits.push('天喜／紅鸞照流年命宮'); }
 
       const znLK = fyZiNv.sihua.filter(s => ['祿', '權', '科'].includes(s.type));
-      if (znLK.length) { sc += 16; hits.push(`流年子女宮見${znLK.map(s => s.star + s.label).join('・')}`); }
+      if (znLK.length) { yrSc += 12; yrHits.push(`流年子女見${znLK.map(s => s.star + s.label).join('・')}`); }
       const znJiStars = fyZiNv.ji.filter(s => ['左輔', '右弼', '文昌', '文曲', '祿存'].includes(s));
-      if (znJiStars.length) { sc += 10; hits.push(`流年子女宮會吉星【${znJiStars.join('・')}】`); }
+      if (znJiStars.length) { yrSc += 7; yrHits.push(`流年子女會【${znJiStars.join('・')}】`); }
       warnAnTai = fyZiNv.sihua.some(s => s.type === '忌' && s.layer === '流') || fyZiNv.sha.length >= 2;
-      if (warnAnTai) { sc -= 8; }
+      if (warnAnTai) { yrSc -= 9; }
     } else {
-      if (isZhiCombine(fz, bz.dz)) { sc += 8; hits.push('合動日支家宅氣場'); }
+      if (isZhiCombine(fz, bz.dz)) { yrSc += 6; yrHits.push('合動日支家宅氣場'); }
     }
-    return { year: yr, age: yr - bz.solar.y, gz: GAN[fg] + ZHI[fz], sc, hits: hits.slice(0, 3), warnAnTai };
+
+    const dyResonance = (dySc >= 7 && yrSc >= 16) ? 1 : 0;
+    let totalSc = dySc + yrSc + (dyResonance ? 10 : 0);
+    if (dySc <= 0) totalSc = Math.round(totalSc * 0.72);
+    const hits = dyResonance
+      ? [`✨ 大運×流年雙共振（${dyHits[0] || dxLabel}）`, ...yrHits.slice(0, 2)]
+      : [...dyHits.slice(0, 1), ...yrHits.slice(0, 2)];
+
+    return { year: yr, age: yr - bz.solar.y, gz: GAN[fg] + ZHI[fz], sc: totalSc, dyResonance, dxLabel, hits, warnAnTai };
   };
 
-  const marryMinScore = bz.hasTime ? 22 : 14;
-  const babyMinScore = bz.hasTime ? 22 : 14;
+  const marryMinScore = bz.hasTime ? 24 : 14;
+  const babyMinScore = bz.hasTime ? 24 : 14;
 
   const marryPastPool = [];
   const marryEndPast = Math.min(2026, bz.solar.y + 46);
@@ -2649,22 +2768,16 @@ function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
     const r = evalMarryYear(yr);
     if (r.sc >= marryMinScore && r.hits.length) marryPastPool.push(r);
   }
-  const marryPast = marryPastPool
-    .sort((a, b) => (b.sc - a.sc) || (b.year - a.year))
-    .slice(0, 4)
-    .sort((a, b) => a.year - b.year);
+  const marryPast = pickTopSpaced(marryPastPool, 3, 3, marryMinScore);
 
   const marryFuturePool = [];
   const futStartM = Math.max(2027, bz.solar.y + 20);
   const futEndM = Math.min(2033, bz.solar.y + 48);
   for (let yr = futStartM; yr <= futEndM; yr++) {
     const r = evalMarryYear(yr);
-    if (r.sc >= marryMinScore && r.hits.length) marryFuturePool.push(r);
+    if (r.sc >= marryMinScore + 4 && r.hits.length) marryFuturePool.push(r);
   }
-  const marryFuture = marryFuturePool
-    .sort((a, b) => (b.sc - a.sc) || (a.year - b.year))
-    .slice(0, 3)
-    .sort((a, b) => a.year - b.year);
+  const marryFuture = pickTopSpaced(marryFuturePool, 2, 3, marryMinScore + 4);
 
   const babyPastPool = [];
   const babyEndPast = Math.min(2026, bz.solar.y + 46);
@@ -2672,24 +2785,87 @@ function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
     const r = evalBabyYear(yr);
     if (r.sc >= babyMinScore && r.hits.length) babyPastPool.push(r);
   }
-  const babyPast = babyPastPool
-    .sort((a, b) => (b.sc - a.sc) || (b.year - a.year))
-    .slice(0, 4)
-    .sort((a, b) => a.year - b.year);
+  const babyPast = pickTopSpaced(babyPastPool, 3, 2, babyMinScore);
 
   const babyFuturePool = [];
   const futStartB = Math.max(2027, bz.solar.y + 21);
   const futEndB = Math.min(2033, bz.solar.y + 48);
   for (let yr = futStartB; yr <= futEndB; yr++) {
     const r = evalBabyYear(yr);
-    if (r.sc >= babyMinScore && r.hits.length) babyFuturePool.push(r);
+    if (r.sc >= babyMinScore + 4 && r.hits.length) babyFuturePool.push(r);
   }
-  const babyFuture = babyFuturePool
-    .sort((a, b) => (b.sc - a.sc) || (a.year - b.year))
-    .slice(0, 3)
-    .sort((a, b) => a.year - b.year);
+  const babyFuture = pickTopSpaced(babyFuturePool, 2, 2, babyMinScore + 4);
 
-  return { profile, picks, marryPast, marryFuture, babyPast, babyFuture };
+  // --- 👦👧 頭胎／二胎生仔定生女機率推演（《三命通會》時柱子女星 × 《紫微斗數全書》子女宮陰陽） ---
+  let babyGender = null;
+  if (bz.hasTime && zw2026) {
+    const ZW_YANG_STARS = ['紫微','太陽','武曲','廉貞','貪狼','七殺','破軍','天府','天梁'];
+    const ZW_YIN_STARS  = ['太陰','天同','天機','天相','巨門'];
+    const znZ = (zw2026.ming - 3 + 12) % 12;
+    const znP = zw2026.palaces[znZ];
+    const oppTianP = zw2026.palaces[(znZ + 6) % 12];
+    const znBorrowed = znP.main.length === 0;
+    const znStars = znBorrowed ? oppTianP.main : znP.main;
+
+    // First Baby (頭胎)
+    let b1Score = 0;
+    const b1Basis = [];
+    const hgSS = bz.pillars[3].ss;
+    const hzMainSS = getShiShen(bz.dg, CANG_GAN[bz.hz][0][0]);
+    if (hgSS === boySS) { b1Score += 2; b1Basis.push(`時干見【${boySS}】偏男`); }
+    else if (hgSS === girlSS) { b1Score -= 2; b1Basis.push(`時干見【${girlSS}】偏女`); }
+    else { b1Score += (bz.hg % 2 === 0) ? 1 : -1; b1Basis.push(`時干【${GAN[bz.hg]}】屬${bz.hg % 2 === 0 ? '陽' : '陰'}`); }
+    if (hzMainSS === boySS) { b1Score += 1.5; b1Basis.push(`時支本氣藏【${boySS}】`); }
+    else if (hzMainSS === girlSS) { b1Score -= 1.5; b1Basis.push(`時支本氣藏【${girlSS}】`); }
+    else { b1Score += (bz.hz % 2 === 0) ? 0.5 : -0.5; }
+
+    const z1 = znStars[0] || '', z2 = znStars[1] || '';
+    if (ZW_YANG_STARS.includes(z1)) { b1Score += 2; b1Basis.push(`子女宮【${z1}${znBorrowed ? '(借)' : ''}】陽星`); }
+    else if (ZW_YIN_STARS.includes(z1)) { b1Score -= 2; b1Basis.push(`子女宮【${z1}${znBorrowed ? '(借)' : ''}】陰星`); }
+    const yangAux = znP.ji.filter(s => ['左輔', '文昌', '天魁'].includes(s));
+    const yinAux = znP.ji.filter(s => ['右弼', '文曲', '天鉞'].includes(s));
+    if (yangAux.length) b1Score += 0.8 * yangAux.length;
+    if (yinAux.length) b1Score -= 0.8 * yinAux.length;
+    b1Score += (znZ % 2 === 0) ? 0.5 : -0.5;
+
+    const toGenderProb = (sc, labelPrefix) => {
+      // Honest calibrated probability: capped at 74% (never fake 95%!)
+      const boyPct = Math.max(26, Math.min(74, Math.round(50 + sc * 4.2)));
+      const girlPct = 100 - boyPct;
+      if (boyPct >= 58) return { tag: `👦 ${labelPrefix}偏男（約 ${boyPct}% 男 / ${girlPct}% 女）`, cls: 'g-boy', gender: 'boy', boyPct, girlPct };
+      if (girlPct >= 58) return { tag: `👧 ${labelPrefix}偏女（約 ${girlPct}% 女 / ${boyPct}% 男）`, cls: 'g-girl', gender: 'girl', boyPct, girlPct };
+      return { tag: `⚖️ ${labelPrefix}男女參半（約 ${boyPct}% 男 / ${girlPct}% 女）`, cls: 'g-mix', gender: 'mix', boyPct, girlPct };
+    };
+    const first = { ...toGenderProb(b1Score, '頭胎'), basis: b1Basis.slice(0, 3) };
+
+    // Second Baby (二胎)
+    let b2Score = 0;
+    const b2Basis = [];
+    const hzSub = CANG_GAN[bz.hz].slice(1).map(([cg]) => getShiShen(bz.dg, cg));
+    const otherSS = [bz.pillars[0].ss, bz.pillars[1].ss, getShiShen(bz.dg, CANG_GAN[bz.mz][0][0]), getShiShen(bz.dg, CANG_GAN[bz.dz][0][0])];
+    if (hzSub.includes(boySS)) { b2Score += 1.5; b2Basis.push(`時支中餘氣藏【${boySS}】`); }
+    if (hzSub.includes(girlSS)) { b2Score -= 1.5; b2Basis.push(`時支中餘氣藏【${girlSS}】`); }
+    const hasOB = otherSS.includes(boySS), hasOG = otherSS.includes(girlSS);
+    if (hasOB && !hasOG) { b2Score += 1.2; b2Basis.push(`他柱見【${boySS}】`); }
+    else if (hasOG && !hasOB) { b2Score -= 1.2; b2Basis.push(`他柱見【${girlSS}】`); }
+    else if (hasOB && hasOG) {
+      b2Score += (first.gender === 'boy' ? -1.4 : first.gender === 'girl' ? 1.4 : 0);
+      b2Basis.push('男女雙子星並見（易湊好字）');
+    }
+    const ref2 = z2 || oppTianP.main[0] || '';
+    if (ref2) {
+      if (ZW_YANG_STARS.includes(ref2)) { b2Score += 1.8; b2Basis.push(`${z2 ? '副星' : '對宮田宅'}【${ref2}】陽星`); }
+      else if (ZW_YIN_STARS.includes(ref2)) { b2Score -= 1.8; b2Basis.push(`${z2 ? '副星' : '對宮田宅'}【${ref2}】陰星`); }
+    }
+    if (Math.abs(b2Score) < 0.6 && first.gender !== 'mix') {
+      b2Score += (first.gender === 'boy' ? -0.9 : 0.9);
+      b2Basis.push('古法陰陽交替參斷');
+    }
+    const second = { ...toGenderProb(b2Score, '二胎'), basis: b2Basis.slice(0, 3) };
+    babyGender = { first, second };
+  }
+
+  return { profile, picks, marryPast, marryFuture, babyPast, babyFuture, babyGender };
 }
 
 function runFullLifetimeBacktest(payload) {
@@ -3250,6 +3426,7 @@ function renderLoveCards() {
     `;
   }).join('');
 
+  const rankTags = ['🥇 首選主峰', '🥈 次選強窗', '🥉 備選窗口'];
   const rMarry = ratings[-1] || {};
   const marryCls = rMarry.status ? `rated-${rMarry.status}` : '';
   const marryPast = loveTest.marryPast || [];
@@ -3257,19 +3434,21 @@ function renderLoveCards() {
   const marryHtml = `
     <div class="mc-bt-card mc-marry ${marryCls}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-        <div style="font-size:15.5px;font-weight:900;color:#9f2638;" class="serif">💍 幾時高機率結婚？（適婚期至 2026 回測）</div>
-        <span style="font-size:11px;color:var(--muted);">掃描實歲 20–46 歲 · Top ${marryPast.length || 0} 婚動窗</span>
+        <div style="font-size:15.5px;font-weight:900;color:#9f2638;" class="serif">💍 幾時高機率結婚？（大運共振 Top ${marryPast.length || 0}）</div>
+        <span style="font-size:11px;color:var(--muted);">按高低排位 · 強制相隔 ≥3 年</span>
       </div>
       <div style="font-size:12px;color:var(--muted);line-height:1.5;">
-        結合八字配偶星五合／夫妻宮六合三合${bz.hasTime ? ' × 紫微紅鸞天喜與流年夫妻四化' : '（三柱純八字；補填時辰可疊加紫微紅鸞天喜）'}。
+        依「<strong>大運定局、流年應期</strong>」嚴選最有機會 3 個主峰（錯過首峰順延次峰；已婚再遇則主感情升溫／家宅喜事，絕非結幾次婚）。${bz.hasTime ? '' : '（三柱模式上限 80 分，補填時辰可疊加紫微大限與紅鸞）'}
       </div>
       <div class="mc-bt-list">
-        ${marryPast.length ? marryPast.map(w => `
+        ${marryPast.length ? marryPast.map((w, idx) => `
           <div class="mc-bt-row">
             <div class="mc-bt-top">
-              <span class="mc-bt-yr">${w.year} ${w.gz}年 <span style="font-size:12.5px;font-weight:700;color:var(--gold);">（實歲 ${w.age} 歲）</span></span>
-              <span class="mc-bt-pct">婚動指數 ${Math.min(99, (bz.hasTime ? 55 : 52) + w.sc)}%</span>
+              <span class="mc-bt-yr">${rankTags[idx] || ''} · ${w.year} ${w.gz}年 <span style="font-size:12.5px;font-weight:700;color:var(--gold);">（實歲 ${w.age} 歲）</span></span>
+              <span class="mc-bt-pct ${w.tierCls}">${w.tierLbl} · ${w.pct}分</span>
             </div>
+            <div class="mc-bt-bar-bg"><div class="mc-bt-bar-fill" style="width:${w.pct}%"></div></div>
+            <div class="mc-bt-dy">🧭 ${w.dxLabel}</div>
             <div class="anchor-row" style="margin-bottom:3px;"><span class="anchor-chip">${getYearMemoryAnchor(w.year)}</span></div>
             <div class="mc-bt-why">依據：${w.hits.join(' ＋ ')}</div>
           </div>
@@ -3277,11 +3456,11 @@ function renderLoveCards() {
       </div>
       ${marryFuture.length ? `
         <div class="mc-bt-future">
-          🔮 <strong>未來婚動窗口參考（2027–2033・未發生不計分）</strong>：${marryFuture.map(w => `<b>${w.year} ${w.gz}年</b>（${w.age}歲）`).join(' · ')}
+          🔮 <strong>未來婚動主峰參考（2027–2033・未發生不計分）</strong>：${marryFuture.map(w => `<b>${w.year} ${w.gz}年</b>（${w.age}歲・${w.pct}分）`).join(' · ')}
         </div>
       ` : ''}
       ${marryPast.length ? `
-        <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 問朋友：實際結婚（或求婚／訂婚／同居）年份有冇中以上窗口？（未婚直接撳跳過）</div>
+        <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 問朋友：實際結婚（或求婚／訂婚／同居）年份有冇中以上 Top 3 窗口？（未婚直接撳跳過）</div>
         ${buildRatingControlsHtml('L', -1, rMarry)}
       ` : ''}
     </div>
@@ -3291,36 +3470,62 @@ function renderLoveCards() {
   const babyCls = rBaby.status ? `rated-${rBaby.status}` : '';
   const babyPast = loveTest.babyPast || [];
   const babyFuture = loveTest.babyFuture || [];
+  const bg = loveTest.babyGender;
+  const genderBoxHtml = bg ? `
+    <div style="margin:8px 0 4px;font-size:12.5px;font-weight:800;color:var(--ink);">👦👧 生仔定生女機率傾向（時柱子女星 × 紫微子女宮）</div>
+    <div class="mc-bt-gender-grid">
+      <div class="mc-bt-gbox">
+        <div style="font-weight:800;color:var(--ink);">🥇 第一胎（頭胎）</div>
+        <div><span class="mc-bt-gbadge ${bg.first.cls}">${bg.first.tag}</span></div>
+        <div style="font-size:11.2px;color:var(--muted);margin-top:4px;">依據：${bg.first.basis.join('；')}</div>
+      </div>
+      <div class="mc-bt-gbox">
+        <div style="font-weight:800;color:var(--ink);">🥈 第二胎（二胎）</div>
+        <div><span class="mc-bt-gbadge ${bg.second.cls}">${bg.second.tag}</span></div>
+        <div style="font-size:11.2px;color:var(--muted);margin-top:4px;">依據：${bg.second.basis.join('；')}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.45;">
+      📌 機率依《三命通會》時柱子女星 ×《紫微斗數全書》子女宮陰陽校準（上限 74%，絕不誇大；實際亦受配偶命盤與醫學染色體影響）。
+    </div>
+  ` : `
+    <div class="mc-bt-future" style="margin-top:6px;">
+      👦👧 <strong>生仔定生女機率：</strong>推演頭胎／二胎男女傾向必須睇「八字時柱子女宮 × 紫微子女宮」，補填出生時辰即可即時解鎖！
+    </div>
+  `;
   const babyHtml = `
     <div class="mc-bt-card mc-baby ${babyCls}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-        <div style="font-size:15.5px;font-weight:900;color:var(--jade);" class="serif">👶 幾時高機率生仔／添丁？（適育期至 2026 回測）</div>
-        <span style="font-size:11px;color:var(--muted);">掃描實歲 21–46 歲 · Top ${babyPast.length || 0} 添丁窗</span>
+        <div style="font-size:15.5px;font-weight:900;color:var(--jade);" class="serif">👶 幾時高機率生仔／添丁？（大運共振 Top ${babyPast.length || 0}）</div>
+        <span style="font-size:11px;color:var(--muted);">按高低排位 · 強制相隔 ≥2 年</span>
       </div>
       <div style="font-size:12px;color:var(--muted);line-height:1.5;">
         ${bz.hasTime
-          ? '結合八字子女星透出／時支子女宮六合三合 × 紫微天喜紅鸞與流年子女宮吉化（懷孕年份與出世年份相隔約 1 年均屬命中範圍）。'
-          : '⚠️ 目前為三柱未知時辰模式，無法排時支子女宮與紫微子女宮，僅憑流年子女星參考；補填出生時辰準度會大幅提升！'}
+          ? '依「<strong>大運＋流年雙共振</strong>」嚴選最易懷孕／添丁嘅 3 個高峰年（絕非每個窗都要生；懷孕年與出世年隔約 1 年均屬命中）。'
+          : '⚠️ 目前為三柱未知時辰模式，無法排時支子女宮與紫微子女宮，僅憑大運流年子女星參考（上限 80 分）；補填出生時辰準度大增！'}
       </div>
       <div class="mc-bt-list">
-        ${babyPast.length ? babyPast.map(w => `
+        ${babyPast.length ? babyPast.map((w, idx) => `
           <div class="mc-bt-row">
             <div class="mc-bt-top">
-              <span class="mc-bt-yr">${w.year} ${w.gz}年 <span style="font-size:12.5px;font-weight:700;color:var(--gold);">（實歲 ${w.age} 歲）</span></span>
-              <span class="mc-bt-pct">${w.warnAnTai ? '添丁(宜安胎) ' : '添丁指數 '}${Math.min(99, (bz.hasTime ? 55 : 52) + w.sc)}%</span>
+              <span class="mc-bt-yr">${rankTags[idx] || ''} · ${w.year} ${w.gz}年 <span style="font-size:12.5px;font-weight:700;color:var(--gold);">（實歲 ${w.age} 歲）</span></span>
+              <span class="mc-bt-pct ${w.tierCls}">${w.warnAnTai ? '宜安胎 · ' : w.tierLbl + ' · '}${w.pct}分</span>
             </div>
+            <div class="mc-bt-bar-bg"><div class="mc-bt-bar-fill" style="width:${w.pct}%"></div></div>
+            <div class="mc-bt-dy">🧭 ${w.dxLabel}</div>
             <div class="anchor-row" style="margin-bottom:3px;"><span class="anchor-chip">${getYearMemoryAnchor(w.year)}</span></div>
             <div class="mc-bt-why">依據：${w.hits.join(' ＋ ')}</div>
           </div>
         `).join('') : '<div style="font-size:12.5px;color:var(--muted);padding:6px 2px;">受測者截至 2026 尚未踏入 21 歲適育回測期，可先睇下方未來窗口參考。</div>'}
       </div>
+      ${genderBoxHtml}
       ${babyFuture.length ? `
         <div class="mc-bt-future">
-          🔮 <strong>未來添丁窗口參考（2027–2033・未發生不計分）</strong>：${babyFuture.map(w => `<b>${w.year} ${w.gz}年</b>（${w.age}歲）`).join(' · ')}
+          🔮 <strong>未來添丁主峰參考（2027–2033・未發生不計分）</strong>：${babyFuture.map(w => `<b>${w.year} ${w.gz}年</b>（${w.age}歲・${w.pct}分）`).join(' · ')}
         </div>
       ` : ''}
       ${babyPast.length ? `
-        <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 問朋友：實際懷孕／生仔年份有冇中以上窗口？（未生育直接撳跳過）</div>
+        <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 問朋友：實際懷孕／生仔年份（及頭胎男女傾向）有冇中以上推演？（未生育直接撳跳過）</div>
         ${buildRatingControlsHtml('L', -2, rBaby)}
       ` : ''}
     </div>
