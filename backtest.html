@@ -826,6 +826,59 @@
     opacity: 1;
   }
 
+  .mc-bt-card {
+    background: linear-gradient(180deg, #fffdf9, #fbf6eb);
+    border: 1.5px solid #dfc89e;
+    border-radius: 15px;
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(68,48,18,0.06);
+  }
+  .mc-bt-card.mc-marry { border-color: #e4b6be; background: linear-gradient(180deg, #fffcfd, #fdf4f5); }
+  .mc-bt-card.mc-baby  { border-color: #b7d7c7; background: linear-gradient(180deg, #fbfffd, #f2faf5); }
+  .mc-bt-card.rated-hit { border-color: var(--jade); background: #f6fcf9; }
+  .mc-bt-card.rated-half { border-color: #d49b27; background: #fffcf2; }
+  .mc-bt-card.rated-miss { border-color: #d6a4a4; background: #fef9f9; opacity: 0.9; }
+  .mc-bt-card.rated-skip { border-color: #cbd5e1; background: #f8fafc; opacity: 0.78; }
+  .mc-bt-list { display: grid; gap: 8px; margin: 10px 0 11px; }
+  .mc-bt-row {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid #b83a4b;
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .mc-bt-card.mc-baby .mc-bt-row { border-left-color: var(--jade); }
+  .mc-bt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .mc-bt-yr { font-size: 15.5px; font-weight: 900; color: var(--ink); }
+  .mc-bt-pct {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fdecee;
+    color: #a32a3c;
+  }
+  .mc-bt-card.mc-baby .mc-bt-pct { background: #e8f5ee; color: var(--jade); }
+  .mc-bt-why { font-size: 12px; color: var(--ink-soft); line-height: 1.5; margin-top: 3px; }
+  .mc-bt-future {
+    font-size: 11.8px;
+    color: var(--ink-soft);
+    background: rgba(246,241,230,0.8);
+    border: 1px dashed var(--border-strong);
+    border-radius: 9px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+
   .hidden { display: none !important; }
 
   @media (max-width: 520px) {
@@ -869,7 +922,7 @@
 
       <div class="proto-strip">
         <span class="proto-tag">🎯 軌道 B：八字沖刑＋紫微雙化忌深度推演</span>
-        <span class="proto-tag">❤️ 感情專屬盲測：戀愛死穴・桃花婚動・分合年</span>
+        <span class="proto-tag">❤️ 感情婚育盲測：戀愛死穴・結婚年・生仔年</span>
         <span class="proto-tag">🗓️ 2026 流月速測：最順×最震即場印證</span>
       </div>
 
@@ -1028,7 +1081,7 @@
           <div class="score-sub" id="scTrackBSub">未評分</div>
         </div>
         <div class="score-box highlight">
-          <div class="score-lbl">❤️ 感情盲測</div>
+          <div class="score-lbl">❤️ 感情婚育</div>
           <div class="score-val" id="scLove">—</div>
           <div class="score-sub" id="scLoveSub">未評分</div>
         </div>
@@ -1049,7 +1102,7 @@
       <!-- Track Switcher -->
       <div class="track-tabs">
         <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 年份<br>軌道B</button>
-        <button type="button" class="track-tab" id="tabLove" onclick="switchTrack('L')">❤️ 感情<br>盲測</button>
+        <button type="button" class="track-tab" id="tabLove" onclick="switchTrack('L')">❤️ 感情<br>婚育</button>
         <button type="button" class="track-tab" id="tabMonth2026" onclick="switchTrack('M26')">🗓️ 2026<br>流月</button>
         <button type="button" class="track-tab" id="tabTrackA" onclick="switchTrack('A')">🤖 原版<br>軌道A</button>
         <button type="button" class="track-tab" id="tabMissed" onclick="switchTrack('M')">📅 反查<br>漏報</button>
@@ -2518,7 +2571,125 @@ function analyzeLoveBlindTest(bz, allYears, scopeYears, zw2026) {
   }
 
   picks.sort((a, b) => a.year - b.year);
-  return { profile, picks };
+
+  // --- 💍 高機率結婚窗口年（回測：實歲 20–46 至 2026；未來參考：2027–2033） ---
+  // --- 👶 高機率生仔／添丁窗口年（回測：實歲 21–46 至 2026；未來參考：2027–2033） ---
+  const isSanHePair = (a, b) => [[8,0,4],[11,3,7],[2,6,10],[5,9,1]].some(g => g.includes(a) && g.includes(b) && a !== b);
+  const boySS = bz.gender === 'M' ? '七殺' : '傷官';
+  const girlSS = bz.gender === 'M' ? '正官' : '食神';
+  const childSSAll = [boySS, girlSS];
+
+  const evalMarryYear = (yr) => {
+    const fg = ((yr - 4) % 10 + 10) % 10;
+    const fz = ((yr - 4) % 12 + 12) % 12;
+    const fySS = getShiShen(bz.dg, fg);
+    const fyZSS = getShiShen(bz.dg, CANG_GAN[fz][0][0]);
+    let sc = 0;
+    const hits = [];
+    if (isStemCombine(fg, bz.dg) && spouseSS.includes(fySS)) { sc += 28; hits.push(`${GAN[fg]}${fySS}五合日主（正緣定局）`); }
+    else if (spouseSS.includes(fySS)) { sc += 14; hits.push(`流年透${fySS}配偶星`); }
+    if (spouseSS.includes(fyZSS) && !isZhiClash(fz, bz.dz)) { sc += 11; hits.push(`地支坐${fyZSS}`); }
+    if (isZhiCombine(fz, bz.dz)) { sc += 24; hits.push(`${ZHI[fz]}${ZHI[bz.dz]}六合夫妻宮`); }
+    else if (isSanHePair(fz, bz.dz)) { sc += 13; hits.push('三合引動日支夫妻宮'); }
+    if (fz === thY || fz === thD) { sc += 10; hits.push('咸池桃花星到'); }
+
+    if (bz.hasTime) {
+      const zwY = calcZiWei(bz, yr);
+      const fyMing = zwY.palaces[zwY.fyZhi];
+      const fyFuqi = zwY.palaces[(zwY.fyZhi - 2 + 12) % 12];
+      const hasHX = [fyMing, fyFuqi].some(x => x.misc.includes('紅鸞') || x.misc.includes('天喜'));
+      if (hasHX) { sc += 26; hits.push('紫微紅鸞／天喜入命或夫妻宮'); }
+      const fuLK = fyFuqi.sihua.filter(s => ['祿', '權', '科'].includes(s.type));
+      if (fuLK.length) { sc += 15; hits.push(`流年夫妻見${fuLK.map(s => s.star + s.label).join('・')}`); }
+      if (fyFuqi.sihua.some(s => s.type === '忌' && s.layer === '流')) { sc -= 10; }
+    }
+    if (isZhiClash(fz, bz.dz)) { sc -= 12; }
+    return { year: yr, age: yr - bz.solar.y, gz: GAN[fg] + ZHI[fz], sc, hits: hits.slice(0, 3) };
+  };
+
+  const evalBabyYear = (yr) => {
+    const fg = ((yr - 4) % 10 + 10) % 10;
+    const fz = ((yr - 4) % 12 + 12) % 12;
+    const fySS = getShiShen(bz.dg, fg);
+    const fyZSS = getShiShen(bz.dg, CANG_GAN[fz][0][0]);
+    let sc = 0;
+    const hits = [];
+    let warnAnTai = false;
+    if (childSSAll.includes(fySS)) { sc += 18; hits.push(`流年透子女星【${fySS}】`); }
+    if (childSSAll.includes(fyZSS)) { sc += 14; hits.push(`地支坐子女星【${fyZSS}】`); }
+    if (bz.hasTime) {
+      if (isZhiCombine(fz, bz.hz)) { sc += 22; hits.push(`${ZHI[fz]}${ZHI[bz.hz]}六合時支子女宮`); }
+      else if (isSanHePair(fz, bz.hz)) { sc += 13; hits.push('三合引動時支子女宮'); }
+      else if (isZhiClash(fz, bz.hz)) { sc += 9; hits.push('沖動時支子女宮（懷孕宜多安胎）'); }
+
+      const zwY = calcZiWei(bz, yr);
+      const fyMing = zwY.palaces[zwY.fyZhi];
+      const fyZiNv = zwY.palaces[(zwY.fyZhi - 3 + 12) % 12];
+      if (fyZiNv.misc.includes('天喜') || fyZiNv.misc.includes('紅鸞')) { sc += 25; hits.push('紫微天喜／紅鸞入流年子女宮'); }
+      else if (fyMing.misc.includes('天喜') || fyMing.misc.includes('紅鸞')) { sc += 12; hits.push('天喜／紅鸞照流年命宮'); }
+
+      const znLK = fyZiNv.sihua.filter(s => ['祿', '權', '科'].includes(s.type));
+      if (znLK.length) { sc += 16; hits.push(`流年子女宮見${znLK.map(s => s.star + s.label).join('・')}`); }
+      const znJiStars = fyZiNv.ji.filter(s => ['左輔', '右弼', '文昌', '文曲', '祿存'].includes(s));
+      if (znJiStars.length) { sc += 10; hits.push(`流年子女宮會吉星【${znJiStars.join('・')}】`); }
+      warnAnTai = fyZiNv.sihua.some(s => s.type === '忌' && s.layer === '流') || fyZiNv.sha.length >= 2;
+      if (warnAnTai) { sc -= 8; }
+    } else {
+      if (isZhiCombine(fz, bz.dz)) { sc += 8; hits.push('合動日支家宅氣場'); }
+    }
+    return { year: yr, age: yr - bz.solar.y, gz: GAN[fg] + ZHI[fz], sc, hits: hits.slice(0, 3), warnAnTai };
+  };
+
+  const marryMinScore = bz.hasTime ? 22 : 14;
+  const babyMinScore = bz.hasTime ? 22 : 14;
+
+  const marryPastPool = [];
+  const marryEndPast = Math.min(2026, bz.solar.y + 46);
+  for (let yr = bz.solar.y + 20; yr <= marryEndPast; yr++) {
+    const r = evalMarryYear(yr);
+    if (r.sc >= marryMinScore && r.hits.length) marryPastPool.push(r);
+  }
+  const marryPast = marryPastPool
+    .sort((a, b) => (b.sc - a.sc) || (b.year - a.year))
+    .slice(0, 4)
+    .sort((a, b) => a.year - b.year);
+
+  const marryFuturePool = [];
+  const futStartM = Math.max(2027, bz.solar.y + 20);
+  const futEndM = Math.min(2033, bz.solar.y + 48);
+  for (let yr = futStartM; yr <= futEndM; yr++) {
+    const r = evalMarryYear(yr);
+    if (r.sc >= marryMinScore && r.hits.length) marryFuturePool.push(r);
+  }
+  const marryFuture = marryFuturePool
+    .sort((a, b) => (b.sc - a.sc) || (a.year - b.year))
+    .slice(0, 3)
+    .sort((a, b) => a.year - b.year);
+
+  const babyPastPool = [];
+  const babyEndPast = Math.min(2026, bz.solar.y + 46);
+  for (let yr = bz.solar.y + 21; yr <= babyEndPast; yr++) {
+    const r = evalBabyYear(yr);
+    if (r.sc >= babyMinScore && r.hits.length) babyPastPool.push(r);
+  }
+  const babyPast = babyPastPool
+    .sort((a, b) => (b.sc - a.sc) || (b.year - a.year))
+    .slice(0, 4)
+    .sort((a, b) => a.year - b.year);
+
+  const babyFuturePool = [];
+  const futStartB = Math.max(2027, bz.solar.y + 21);
+  const futEndB = Math.min(2033, bz.solar.y + 48);
+  for (let yr = futStartB; yr <= futEndB; yr++) {
+    const r = evalBabyYear(yr);
+    if (r.sc >= babyMinScore && r.hits.length) babyFuturePool.push(r);
+  }
+  const babyFuture = babyFuturePool
+    .sort((a, b) => (b.sc - a.sc) || (a.year - b.year))
+    .slice(0, 3)
+    .sort((a, b) => a.year - b.year);
+
+  return { profile, picks, marryPast, marryFuture, babyPast, babyFuture };
 }
 
 function runFullLifetimeBacktest(payload) {
@@ -2914,22 +3085,35 @@ function buildRatingControlsHtml(track, keyVal, ratingObj) {
   const isMonth = track === 'M26';
   const isLove = track === 'L';
   const isLoveProf = isLove && keyVal === 0;
+  const isLoveMarry = isLove && keyVal === -1;
+  const isLoveBaby = isLove && keyVal === -2;
   const showSub = (st === 'hit' || st === 'half');
+  const hitLbl = isLoveMarry ? '✅ 中結婚年 (1.0)' : isLoveBaby ? '✅ 中生仔年 (1.0)' : '✅ 準 (1.0)';
   const halfLbl = isMonth ? '🟡 差1個月 (0.5)' : isLoveProf ? '🟡 準一半 (0.5)' : '🟡 差1年 (0.5)';
+  const skipLbl = isLoveMarry ? '🤷 未婚/跳過' : isLoveBaby ? '🤷 未生/跳過' : '🤷 唔記得';
+  const skipNote = isLoveMarry
+    ? '已標記為「未婚／跳過」，此題會自動剔除出命中率分母，唔會誤計為唔中。'
+    : isLoveBaby
+      ? '已標記為「未生／跳過」，此題會自動剔除出命中率分母，唔會誤計為唔中。'
+      : '已標記為「唔記得」，此題會自動剔除出命中率分母，唔會誤計為唔中。';
   const placeholderHit = isMonth
     ? '朋友備註（例：嗰個月加人工／大吵／病咗）'
     : isLoveProf
       ? '朋友備註（例：中晒我死穴／真係鍾意呢類對象）'
-      : isLove
-        ? '朋友備註（例：嗰年拍拖／分手／求婚結婚）'
-        : '朋友備註（例：嗰年轉工／分手／買樓）';
+      : isLoveMarry
+        ? '朋友備註（例：2021年結婚／2020年求婚同居）'
+        : isLoveBaby
+          ? '朋友備註（例：2022年頭胎／2023年懷孕生仔）'
+          : isLove
+            ? '朋友備註（例：嗰年拍拖／分手／求婚結婚）'
+            : '朋友備註（例：嗰年轉工／分手／買樓）';
 
   return `
     <div class="rate-row">
-      <button type="button" class="rate-btn ${st === 'hit' ? 'sel-hit' : ''}" onclick="setRating('${track}', ${keyVal}, 'hit')">✅ 準 (1.0)</button>
+      <button type="button" class="rate-btn ${st === 'hit' ? 'sel-hit' : ''}" onclick="setRating('${track}', ${keyVal}, 'hit')">${hitLbl}</button>
       <button type="button" class="rate-btn ${st === 'half' ? 'sel-half' : ''}" onclick="setRating('${track}', ${keyVal}, 'half')">${halfLbl}</button>
       <button type="button" class="rate-btn ${st === 'miss' ? 'sel-miss' : ''}" onclick="setRating('${track}', ${keyVal}, 'miss')">❌ 唔中 (0)</button>
-      <button type="button" class="rate-btn ${st === 'skip' ? 'sel-skip' : ''}" onclick="setRating('${track}', ${keyVal}, 'skip')">🤷 唔記得</button>
+      <button type="button" class="rate-btn ${st === 'skip' ? 'sel-skip' : ''}" onclick="setRating('${track}', ${keyVal}, 'skip')">${skipLbl}</button>
     </div>
     ${showSub ? `
       <div class="sub-rate">
@@ -2944,11 +3128,11 @@ function buildRatingControlsHtml(track, keyVal, ratingObj) {
       </div>
     ` : st === 'miss' ? `
       <div class="sub-rate">
-        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="備註（可留空，例：嗰段時間好平淡冇事發生）" oninput="setNote('${track}', ${keyVal}, this.value)">
+        <input type="text" class="note-input" value="${escapeAttr(note)}" placeholder="備註（可留空，例：實際係某年發生／完全冇中）" oninput="setNote('${track}', ${keyVal}, this.value)">
       </div>
     ` : st === 'skip' ? `
       <div class="sub-rate">
-        <div style="font-size:11.5px;color:var(--muted);">已標記為「唔記得」，此題會自動剔除出命中率分母，唔會誤計為唔中。</div>
+        <div style="font-size:11.5px;color:var(--muted);">${skipNote}</div>
       </div>
     ` : ''}
   `;
@@ -3066,9 +3250,85 @@ function renderLoveCards() {
     `;
   }).join('');
 
+  const rMarry = ratings[-1] || {};
+  const marryCls = rMarry.status ? `rated-${rMarry.status}` : '';
+  const marryPast = loveTest.marryPast || [];
+  const marryFuture = loveTest.marryFuture || [];
+  const marryHtml = `
+    <div class="mc-bt-card mc-marry ${marryCls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+        <div style="font-size:15.5px;font-weight:900;color:#9f2638;" class="serif">💍 幾時高機率結婚？（適婚期至 2026 回測）</div>
+        <span style="font-size:11px;color:var(--muted);">掃描實歲 20–46 歲 · Top ${marryPast.length || 0} 婚動窗</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;">
+        結合八字配偶星五合／夫妻宮六合三合${bz.hasTime ? ' × 紫微紅鸞天喜與流年夫妻四化' : '（三柱純八字；補填時辰可疊加紫微紅鸞天喜）'}。
+      </div>
+      <div class="mc-bt-list">
+        ${marryPast.length ? marryPast.map(w => `
+          <div class="mc-bt-row">
+            <div class="mc-bt-top">
+              <span class="mc-bt-yr">${w.year} ${w.gz}年 <span style="font-size:12.5px;font-weight:700;color:var(--gold);">（實歲 ${w.age} 歲）</span></span>
+              <span class="mc-bt-pct">婚動指數 ${Math.min(99, (bz.hasTime ? 55 : 52) + w.sc)}%</span>
+            </div>
+            <div class="anchor-row" style="margin-bottom:3px;"><span class="anchor-chip">${getYearMemoryAnchor(w.year)}</span></div>
+            <div class="mc-bt-why">依據：${w.hits.join(' ＋ ')}</div>
+          </div>
+        `).join('') : '<div style="font-size:12.5px;color:var(--muted);padding:6px 2px;">受測者截至 2026 尚未踏入 20 歲適婚回測期，可先睇下方未來窗口參考。</div>'}
+      </div>
+      ${marryFuture.length ? `
+        <div class="mc-bt-future">
+          🔮 <strong>未來婚動窗口參考（2027–2033・未發生不計分）</strong>：${marryFuture.map(w => `<b>${w.year} ${w.gz}年</b>（${w.age}歲）`).join(' · ')}
+        </div>
+      ` : ''}
+      ${marryPast.length ? `
+        <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 問朋友：實際結婚（或求婚／訂婚／同居）年份有冇中以上窗口？（未婚直接撳跳過）</div>
+        ${buildRatingControlsHtml('L', -1, rMarry)}
+      ` : ''}
+    </div>
+  `;
+
+  const rBaby = ratings[-2] || {};
+  const babyCls = rBaby.status ? `rated-${rBaby.status}` : '';
+  const babyPast = loveTest.babyPast || [];
+  const babyFuture = loveTest.babyFuture || [];
+  const babyHtml = `
+    <div class="mc-bt-card mc-baby ${babyCls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+        <div style="font-size:15.5px;font-weight:900;color:var(--jade);" class="serif">👶 幾時高機率生仔／添丁？（適育期至 2026 回測）</div>
+        <span style="font-size:11px;color:var(--muted);">掃描實歲 21–46 歲 · Top ${babyPast.length || 0} 添丁窗</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;">
+        ${bz.hasTime
+          ? '結合八字子女星透出／時支子女宮六合三合 × 紫微天喜紅鸞與流年子女宮吉化（懷孕年份與出世年份相隔約 1 年均屬命中範圍）。'
+          : '⚠️ 目前為三柱未知時辰模式，無法排時支子女宮與紫微子女宮，僅憑流年子女星參考；補填出生時辰準度會大幅提升！'}
+      </div>
+      <div class="mc-bt-list">
+        ${babyPast.length ? babyPast.map(w => `
+          <div class="mc-bt-row">
+            <div class="mc-bt-top">
+              <span class="mc-bt-yr">${w.year} ${w.gz}年 <span style="font-size:12.5px;font-weight:700;color:var(--gold);">（實歲 ${w.age} 歲）</span></span>
+              <span class="mc-bt-pct">${w.warnAnTai ? '添丁(宜安胎) ' : '添丁指數 '}${Math.min(99, (bz.hasTime ? 55 : 52) + w.sc)}%</span>
+            </div>
+            <div class="anchor-row" style="margin-bottom:3px;"><span class="anchor-chip">${getYearMemoryAnchor(w.year)}</span></div>
+            <div class="mc-bt-why">依據：${w.hits.join(' ＋ ')}</div>
+          </div>
+        `).join('') : '<div style="font-size:12.5px;color:var(--muted);padding:6px 2px;">受測者截至 2026 尚未踏入 21 歲適育回測期，可先睇下方未來窗口參考。</div>'}
+      </div>
+      ${babyFuture.length ? `
+        <div class="mc-bt-future">
+          🔮 <strong>未來添丁窗口參考（2027–2033・未發生不計分）</strong>：${babyFuture.map(w => `<b>${w.year} ${w.gz}年</b>（${w.age}歲）`).join(' · ')}
+        </div>
+      ` : ''}
+      ${babyPast.length ? `
+        <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">👇 問朋友：實際懷孕／生仔年份有冇中以上窗口？（未生育直接撳跳過）</div>
+        ${buildRatingControlsHtml('L', -2, rBaby)}
+      ` : ''}
+    </div>
+  `;
+
   const divider = `<div class="section-divider">💘 ${scopeMeta.label} 感情關鍵年份盲測（${loveTest.picks.length} 個 · 桃花正緣 vs 分合考驗）</div>`;
   const emptyMsg = `<div class="card" style="font-size:13px;color:var(--muted);">受測者喺所選範圍內未滿 16 歲，請切換至更長年份範圍或直接睇上方感情底盤畫像。</div>`;
-  document.getElementById('panelLove').innerHTML = profileHtml + divider + (loveTest.picks.length ? yearCardsHtml : emptyMsg);
+  document.getElementById('panelLove').innerHTML = profileHtml + marryHtml + babyHtml + divider + (loveTest.picks.length ? yearCardsHtml : emptyMsg);
 }
 
 function renderMonth2026Cards() {
@@ -3243,14 +3503,19 @@ function formatMetricSub(m) {
   return m.rated > 0 ? `${m.pts}/${m.rated}（已評${m.rated}/${m.total}${skipTxt}）` : (m.skipped > 0 ? `0/${m.total}（略過${m.skipped}）` : `0/${m.total} 已評`);
 }
 
-function calcLoveMetrics(lovePicks, ratingsL) {
-  const items = [{ key: 0 }, ...lovePicks.map(p => ({ key: p.year }))];
+function calcLoveMetrics(loveTestOrPicks, ratingsL) {
+  const isObj = loveTestOrPicks && !Array.isArray(loveTestOrPicks);
+  const lovePicks = isObj ? (loveTestOrPicks.picks || []) : (loveTestOrPicks || []);
+  const items = [{ key: 0 }];
+  if (isObj && loveTestOrPicks.marryPast?.length) items.push({ key: -1 });
+  if (isObj && loveTestOrPicks.babyPast?.length) items.push({ key: -2 });
+  lovePicks.forEach(p => items.push({ key: p.year }));
   return calcTrackMetrics(items, ratingsL, 'key');
 }
 
 function updateLiveScorecard() {
   const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB, 'year');
-  const mL = calcLoveMetrics(currentSession.engine.loveTest.picks, currentSession.ratingsL);
+  const mL = calcLoveMetrics(currentSession.engine.loveTest, currentSession.ratingsL);
   const mM = calcTrackMetrics(currentSession.engine.month2026.picks, currentSession.ratingsM, 'm');
   const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA, 'year');
   const missedCnt = currentSession.missedEvents.length;
@@ -3365,7 +3630,7 @@ function saveCurrentResult(goBoard = false) {
   if (!currentSession) return;
   const sessions = loadSessions();
   const mB = calcTrackMetrics(currentSession.engine.trackBPicks, currentSession.ratingsB, 'year');
-  const mL = calcLoveMetrics(currentSession.engine.loveTest.picks, currentSession.ratingsL);
+  const mL = calcLoveMetrics(currentSession.engine.loveTest, currentSession.ratingsL);
   const mM = calcTrackMetrics(currentSession.engine.month2026.picks, currentSession.ratingsM, 'm');
   const mA = calcTrackMetrics(currentSession.engine.trackAPicks, currentSession.ratingsA, 'year');
 
@@ -3390,6 +3655,8 @@ function saveCurrentResult(goBoard = false) {
     lovePicks: currentSession.engine.loveTest.picks.map(p => ({
       year: p.year, age: p.age, gz: p.gz, loveKind: p.loveKind, reasons: p.reasons
     })),
+    marryPast: (currentSession.engine.loveTest.marryPast || []).map(w => ({ year: w.year, age: w.age, gz: w.gz, sc: w.sc })),
+    babyPast: (currentSession.engine.loveTest.babyPast || []).map(w => ({ year: w.year, age: w.age, gz: w.gz, sc: w.sc })),
     month2026Picks: currentSession.engine.month2026.picks.map(p => ({
       m: p.m, gz: p.gz, dtRng: p.dtRng, mKind: p.mKind, score: p.score, domains: p.domains
     })),
@@ -3565,11 +3832,21 @@ async function copyBacktestReport() {
       const domTxt = r.domOk === true ? '[領域準]' : r.domOk === false ? '[領域不同]' : '';
       lines.push(`  * ${p.year}(${p.gz}·${p.age}歲) [${p.domains.join('/')}] -> ${stTxt} ${domTxt} ${r.note ? '備註:' + r.note : ''}`);
     });
-    if (s.lovePicks?.length || s.ratingsL?.[0]) {
-      lines.push('- ❤️ 感情專屬盲測對答案：');
+    if (s.lovePicks?.length || s.ratingsL?.[0] || s.ratingsL?.[-1] || s.ratingsL?.[-2]) {
+      lines.push('- ❤️ 感情婚育專屬盲測對答案：');
       const rp = s.ratingsL?.[0] || {};
       const rpTxt = rp.status === 'hit' ? '✅準(1.0)' : rp.status === 'half' ? '🟡準一半(0.5)' : rp.status === 'miss' ? '❌唔準(0)' : rp.status === 'skip' ? '🤷略過' : '⬜未評';
       lines.push(`  * 感情底盤畫像 -> ${rpTxt} ${rp.note ? '備註:' + rp.note : ''}`);
+      if (s.marryPast?.length || s.ratingsL?.[-1]) {
+        const rm = s.ratingsL?.[-1] || {};
+        const rmTxt = rm.status === 'hit' ? '✅中結婚年(1.0)' : rm.status === 'half' ? '🟡差1年(0.5)' : rm.status === 'miss' ? '❌唔中(0)' : rm.status === 'skip' ? '🤷未婚/跳過' : '⬜未評';
+        lines.push(`  * 💍 高機率結婚年 [${(s.marryPast || []).map(w => w.year + '(' + w.age + '歲)').join(', ')}] -> ${rmTxt} ${rm.note ? '備註:' + rm.note : ''}`);
+      }
+      if (s.babyPast?.length || s.ratingsL?.[-2]) {
+        const rb = s.ratingsL?.[-2] || {};
+        const rbTxt = rb.status === 'hit' ? '✅中生仔年(1.0)' : rb.status === 'half' ? '🟡差1年(0.5)' : rb.status === 'miss' ? '❌唔中(0)' : rb.status === 'skip' ? '🤷未生/跳過' : '⬜未評';
+        lines.push(`  * 👶 高機率生仔年 [${(s.babyPast || []).map(w => w.year + '(' + w.age + '歲)').join(', ')}] -> ${rbTxt} ${rb.note ? '備註:' + rb.note : ''}`);
+      }
       (s.lovePicks || []).forEach(p => {
         const r = s.ratingsL?.[p.year] || {};
         const stTxt = r.status === 'hit' ? '✅命中(1.0)' : r.status === 'half' ? '🟡差1年(0.5)' : r.status === 'miss' ? '❌唔中(0)' : r.status === 'skip' ? '🤷唔記得(略過)' : '⬜未評';
