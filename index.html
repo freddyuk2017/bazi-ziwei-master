@@ -1563,6 +1563,26 @@
     font-size: 0.83rem;
     line-height: 1.58;
   }
+    .silk-pick-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.4px solid #d5c195;
+    background: #fffdf8;
+    color: #4f4028;
+    font-size: 0.77rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .silk-pick-btn:hover { border-color: #9e7324; background: #fff7e6; }
+  .silk-pick-btn.active {
+    border-color: #9f2626;
+    background: linear-gradient(135deg, #fff5ee 0%, #f8ebd0 100%);
+    color: #7a1c1a;
+    box-shadow: 0 2px 8px rgba(159, 38, 38, 0.15);
+  }
+
   .cult-growth-pill {
     display: inline-block;
     margin-top: 6px;
@@ -4188,10 +4208,14 @@ function buildSoulPortraitAndCultivation(p, bz, zw) {
     { id: 'q3', axis: '⚡ 壓力底牌關', cue: stressCue, gateName: st.gateName, q: st.q, opts: st.opts, lowFix: st.lowFix, highPraise: st.highPraise }
   ];
 
+  const inkMeta = (typeof resolveInkPaintingMeta === 'function') ? resolveInkPaintingMeta(p, bz) : { src: 'assets/seasons/autumn.webp', title: '宋韻原畫' };
+  const defaultSilkStyle = (typeof resolveDefaultSilkStyle === 'function') ? resolveDefaultSilkStyle(bz) : 'ivory';
   return {
     birthKey,
     userName: p.name,
     flowYear: p.flowYear,
+    mStar0,
+    patKey,
     socialTagLabel,
     workTagLabel: `八字【${bz.pattern}】× 官祿【${guan.stars.join('・')}】`,
     stressCue,
@@ -4202,14 +4226,955 @@ function buildSoulPortraitAndCultivation(p, bz, zw) {
     stressDeep: st.deep,
     remedy: st.remedy,
     stressKey,
+    defaultSilkStyle,
+    inkSrc: inkMeta.src,
+    inkTitle: inkMeta.title,
+    baseQuestions: questions,
     questions
   };
 }
 
-// --- Cultivation Assessment State, Persistence & PNG Check-in Card ---
+// ============================================================================
+// 5A-2B. ANTI-SELF-DECEPTION SCENARIO QUIZ BANK (128 NEUTRAL SCENARIOS)
+//        + MUSEUM SILK TAROT CARD ENGINE (文士暖米黃古絹 × 武士故宮石青絹)
+// ============================================================================
+
+// Verified ISO/IEC 18004 QR Version 2-M (25x25) for "https://songyundestiny.com"
+const SONGYUN_QR_25 = [
+  "1111111001111010101111111",
+  "1000001000111101101000001",
+  "1011101010111011101011101",
+  "1011101011100111001011101",
+  "1011101010101010101011101",
+  "1000001010100011001000001",
+  "1111111010101010101111111",
+  "0000000010010001100000000",
+  "1011111001100111001111100",
+  "0111010010010100100100010",
+  "1101111110101001010111011",
+  "1010010111011010110000001",
+  "0100011000001110011110111",
+  "1001110100101100100101010",
+  "1010011010100111110111011",
+  "1011100010000001100110001",
+  "1000101100111111111110100",
+  "0000000010110110100011000",
+  "1111111001000000101010111",
+  "1000001011010010100011000",
+  "1011101010111101111110100",
+  "1011101011110100011011111",
+  "1011101011000111100001101",
+  "1000001000111000111111001",
+  "1111111010001110010111111"
+];
+
+// --- Extra 2 fresh neutral life scenarios per archetype (+ base 1 = 3 scenarios each!) ---
+// Every option sounds equally plausible & adult; rendered order is Fisher-Yates shuffled every round!
+const SOUL_MING_EXTRA_Q = {
+  '紫微': [
+    {
+      q: '大班朋友去食飯，你特登介紹咗間你覺得好正嘅餐廳，結果有兩個朋友全程皺眉話一般。你會？',
+      opts: [
+        { sc: 3, txt: '笑住話「口味人人唔同，下次交俾你揀場！」完全唔放喺心上' },
+        { sc: 2, txt: '當場禮貌打圓場，心入面順手記低呢兩個朋友嘅飲食口味' },
+        { sc: 1, txt: '表面依然大方招待，但心底決定以後唔再主動幫呢班人做搞手' }
+      ]
+    },
+    {
+      q: '開會或者小組討論時，一個資歷淺過你嘅新人直接指出你個提議有盲點。你第一時間會點接？',
+      opts: [
+        { sc: 3, txt: '即場公開讚佢睇得細，順手將佢個補充融入方案一齊推進' },
+        { sc: 2, txt: '先冷靜聽完佢講咩，散會之後自己靜靜地消化再決定改唔改' },
+        { sc: 1, txt: '先補充返你原本點解咁設計，等大家明白成個大局唔係咁簡單' }
+      ]
+    }
+  ],
+  '天機': [
+    {
+      q: '同好朋友傾完一輪電話，對方臨收線突然靜咗兩秒講句「咁遲啲再傾啦」。掛線之後你通常會？',
+      opts: [
+        { sc: 3, txt: '當佢剛巧有事忙或者收線訊號差，轉頭做返自己嘢唔多諗' },
+        { sc: 2, txt: '回想一下頭先有冇講錯咩，諗一兩分鐘覺得無咩特別就放過自己' },
+        { sc: 1, txt: '忍唔住喺腦海重播返頭先對話，順手睇埋佢 IG 有冇出新動態' }
+      ]
+    },
+    {
+      q: '你幫屋企人或者另一半揀生日禮物，見到兩款都幾靚嘅選擇。你通常嘅節奏係？',
+      opts: [
+        { sc: 3, txt: '睇清對方最近講過想要咩，三分鐘內果斷買落唔再回頭格價' },
+        { sc: 2, txt: '影低兩張相問多一兩個信得過嘅朋友意見，收齊參考先拍板' },
+        { sc: 1, txt: '行晒成個商場再上網睇評價比較優缺點，買完仲驚對方中唔中意' }
+      ]
+    }
+  ],
+  '太陽': [
+    {
+      q: '放工已經攰到想即刻返屋企攤抖，突然有個唔算太熟嘅舊同事問你可唔可以幫手睇份急件。你會？',
+      opts: [
+        { sc: 3, txt: '坦白講今晚狀態唔許可，建議佢聽朝先睇或者問另一位同事' },
+        { sc: 2, txt: '講明只可以幫佢快速望十分鐘俾方向，夠鐘就準時收工' },
+        { sc: 1, txt: '見佢好似幾趕幾慘，硬係話「好啦發過嚟睇下」，搞到自己又遲食飯' }
+      ]
+    },
+    {
+      q: '你自己其實經歷緊一段幾大壓力嘅低潮期，老友約出嚟飲嘢問你「最近點呀？」你通常點答？',
+      opts: [
+        { sc: 3, txt: '坦白分享一兩件真係覺得攰嘅事，俾好朋友都有機會撐下你' },
+        { sc: 2, txt: '輕輕提兩句最近幾忙，好快轉去問返對方近況唔想掃興' },
+        { sc: 1, txt: '笑住講「一切順利啦！」，全程做氣氛組幫大家解決煩惱' }
+      ]
+    }
+  ],
+  '武曲': [
+    {
+      q: '身邊好朋友興致勃勃同你講想轉行做一件你覺得風險極高嘅事。你最自然嘅回應方式係？',
+      opts: [
+        { sc: 3, txt: '先肯定佢嘅熱情同勇氣，再笑住話「不如我幫你計埋最壞預算做軍師」' },
+        { sc: 2, txt: '先聽佢講完，再用客觀條列式同佢分析三個最現實嘅門檻' },
+        { sc: 1, txt: '為咗唔想佢行冤枉路，直接一針見血幫佢拆穿入面最唔實際嘅位' }
+      ]
+    },
+    {
+      q: '同屋企人或者伴侶傾緊家庭開支／旅行預算，大家意見有啲分歧。你多數會？',
+      opts: [
+        { sc: 3, txt: '先照顧好大家嘅期待同感受，再一齊搵個中間平衡數字' },
+        { sc: 2, txt: '直接攤開明細表講事實，雖然語氣偏實事求是但願意一齊商量' },
+        { sc: 1, txt: '覺得數字講晒理據，直接按最划算最合理嗰套拍板慳返拗撬' }
+      ]
+    }
+  ],
+  '天同': [
+    {
+      q: '同朋友夾份買禮物或者夾飯錢，對方忘記咗俾返錢已經過咗兩個星期。你通常會？',
+      opts: [
+        { sc: 3, txt: '大方輕鬆發個訊息連埋 PayMe 連結：「順手提一提你上次飯錢呀～」' },
+        { sc: 2, txt: '等下次見面或者傾開其他話題先順便輕輕提一句' },
+        { sc: 1, txt: '覺得為少少錢開口好尷尬，心諗算啦當請佢食，下次唔好再做墊底' }
+      ]
+    },
+    {
+      q: '餐廳送錯咗一道你其實唔太想食嘅菜，侍應又睇落好忙好慌張。你多數點做？',
+      opts: [
+        { sc: 3, txt: '禮貌清晰同佢講返落錯單，微笑等佢換返原本嗰道菜' },
+        { sc: 2, txt: '如果價錢差唔多又唔係好抗拒，就順手幫佢打圓場照食算數' },
+        { sc: 1, txt: '唔想令對方尷尬或者被隔離枱望住，默默食晒再決定下次唔再嚟' }
+      ]
+    }
+  ],
+  '廉貞': [
+    {
+      q: '茶餘飯後聚會，朋友開玩笑當眾提返你幾年前一單幾尷尬嘅往事，全場笑得好開心。你當時嘅反應最似邊種？',
+      opts: [
+        { sc: 3, txt: '笑住自嘲多兩句順勢接落去，令氣氛更輕鬆，轉頭就唔再提' },
+        { sc: 2, txt: '順住話題反開返佢一個無傷大雅嘅玩笑，輕輕扳回一城大家繼續笑' },
+        { sc: 1, txt: '保持禮貌微笑唔駁嘴，但心入面悄悄幫呢位朋友嘅距離退後半步' }
+      ]
+    },
+    {
+      q: '你真心當對方係信得過嘅人，但發現佢喺背後同其他人輕輕吐槽過你一句。你會？',
+      opts: [
+        { sc: 3, txt: '分清只係普通發牢騷定係惡意傷害，無傷大雅嘅就直接翻頁唔內耗' },
+        { sc: 2, txt: '心裡會有啲介意，但會搵個自然場合大方傾開睇佢點講' },
+        { sc: 1, txt: '表面依然客客氣氣唔拆穿，但由嗰日開始自動將對方降級做普通點頭之交' }
+      ]
+    }
+  ],
+  '天府': [
+    {
+      q: '有個識咗唔算好耐、但條件唔錯嘅新朋友好熱情邀你一齊搞個興趣企劃／周末活動。你通常會？',
+      opts: [
+        { sc: 3, txt: '先用低門檻試玩一次睇下夾唔夾，合拍先再深入合作' },
+        { sc: 2, txt: '先禮貌應承研究下，暗中觀察佢辦事靠唔靠譜一輪先作準' },
+        { sc: 1, txt: '覺得摸唔清對方底細同節奏，婉拒咗繼續同熟悉班底玩最穩陣' }
+      ]
+    },
+    {
+      q: '去到一個陌生場合認識新圈子，大家輪流分享自己近況同煩惱。你通常嘅節奏係？',
+      opts: [
+        { sc: 3, txt: '自然大方分享一兩件真實近況，唔刻意設防亦唔過度交底' },
+        { sc: 2, txt: '主力做傾聽者同回應氣氛，自己嘅事輕輕帶過最舒服' },
+        { sc: 1, txt: '全程保持禮貌得體微笑，但絕對唔會向未深交嘅人透露真實想法' }
+      ]
+    }
+  ],
+  '太陰': [
+    {
+      q: '你花咗好多心機準備一餐飯或者一份小禮物，對方收到只係簡單講咗句「多謝晒」就繼續睇手機。你會？',
+      opts: [
+        { sc: 3, txt: '笑住直接問佢「快啲拆開睇下中唔中意啦！」，用輕鬆方式表達期待' },
+        { sc: 2, txt: '心裡閃過一絲小失落，但提醒自己對方可能只係唔識表達反應' },
+        { sc: 1, txt: '唔會出聲破壞氣氛，但內心默默覺得自己係咪太自作多情' }
+      ]
+    },
+    {
+      q: '喺一個群組入面，你打咗一段幾用心嘅分享，結果過咗半個鐘都未有人覆。你通常點？',
+      opts: [
+        { sc: 3, txt: '覺得大家返工忙好正常，放低電話做自己嘢完全唔掛心' },
+        { sc: 2, txt: '隔一陣望下有冇人已讀，過咗半日就會忘記咗呢件事' },
+        { sc: 1, txt: '心入面暗暗諗自己係咪講得太長太悶，以後喺群組寧願潛水多啲' }
+      ]
+    }
+  ],
+  '貪狼': [
+    {
+      q: '週末原本計劃好喺屋企靜靜地完成一件拖咗幾星期嘅個人目標，突然有朋友臨時約去一個極吸引嘅新派對／市集。你會？',
+      opts: [
+        { sc: 3, txt: '先專心做完今日定落嗰節進度，有餘時間先輕裝過去玩一陣' },
+        { sc: 2, txt: '內心好掙扎，最後決定兩邊各分一半時間，盡量唔想錯過精彩' },
+        { sc: 1, txt: '覺得好玩嘅局難得一遇，即刻換衫出門，屋企件事聽日先再搞' }
+      ]
+    },
+    {
+      q: '你最近對一門新興趣（如攝影、咖啡、樂器）好有熱情，剛買齊基本裝備又見到另一項更潮嘅新玩意。你多數會？',
+      opts: [
+        { sc: 3, txt: '先把手上呢項玩到有啲成績，列個清單遲啲再逐樣解鎖' },
+        { sc: 2, txt: '先去體驗班試玩一堂過下癮，再決定主要深耕邊一樣' },
+        { sc: 1, txt: '覺得人生應該多方面探索，兩邊一齊開坑，邊樣今日有靈感就玩邊樣' }
+      ]
+    }
+  ],
+  '巨門': [
+    {
+      q: '朋友好興奮咁分享一個網紅大推嘅爆款產品或者理財觀點，你一眼已經睇穿入面有明顯邏輯漏洞。你會？',
+      opts: [
+        { sc: 3, txt: '先順住佢興致傾兩句，再用提問方式輕輕帶出兩個值得留意嘅細節' },
+        { sc: 2, txt: '睇下對方係咪真係準備落手，如果只係吹水就笑下算數唔特登拆台' },
+        { sc: 1, txt: '本住為朋友好嘅心，直接清晰指出個破綻免得佢中伏' }
+      ]
+    },
+    {
+      q: '同同事／家人傾緊一件事，對方講法明顯前後矛盾。你當時最自然會？',
+      opts: [
+        { sc: 3, txt: '唔急住捉語病，先確認大家共同目標係咩，柔和帶返去重點' },
+        { sc: 2, txt: '輕輕提一句「咦頭先好似唔係咁講喎」，點到即止俾位佢落台' },
+        { sc: 1, txt: '即場把前後兩句對照講清楚，覺得理唔清事實就無辦法繼續傾' }
+      ]
+    }
+  ],
+  '天相': [
+    {
+      q: '兩個好朋友各自同你呻對方唔啱，仲暗示想你企喺佢嗰邊講句公道話。你通常會？',
+      opts: [
+        { sc: 3, txt: '保持中立講事實但唔代佢哋做裁判，溫和建議佢哋自己傾清' },
+        { sc: 2, txt: '兩邊都細心安撫兼幫大家講好說話，盡量做和事佬保住大家體面' },
+        { sc: 1, txt: '覺得好為難怕得失任何一邊，結果自己夾喺中間最消耗心神' }
+      ]
+    },
+    {
+      q: '出街前你準備好一身自己覺得好舒服嘅穿搭，臨出門屋企人／朋友隨口話「今日著呢件好似麻麻地」。你會？',
+      opts: [
+        { sc: 3, txt: '笑住話「我覺得好襯喎！」，照自己心情出門完全唔受影響' },
+        { sc: 2, txt: '企喺鏡前再望多兩眼，覺得真係有啲道理先換，否則照舊' },
+        { sc: 1, txt: '心裡即刻有啲介意喺街會唔會唔夠得體，轉頭返房換過另一套' }
+      ]
+    }
+  ],
+  '天梁': [
+    {
+      q: '見到身邊一個年輕朋友或者後輩正準備行一條你當年踩過坑嘅彎路。你最自然會點處理？',
+      opts: [
+        { sc: 3, txt: '輕鬆分享一句當年經驗就收口，尊重佢自己體驗同承擔決定' },
+        { sc: 2, txt: '忍唔住提佢兩三個最關鍵嘅避坑位，見到佢無咩反應先停低' },
+        { sc: 1, txt: '好上心咁幫佢由頭到尾拆解晒利弊，希望佢唔使好似自己以前咁辛苦' }
+      ]
+    },
+    {
+      q: '朋友搵你傾感情或者工作煩惱，其實佢只係想呻一輪唔係想搵解決方案。你通常會？',
+      opts: [
+        { sc: 3, txt: '專心陪佢呻同俾情緒支持，除非佢開口問否則唔主動講大道理' },
+        { sc: 2, txt: '先安慰一陣，臨尾仲係忍唔住幫佢總結兩條理性建議' },
+        { sc: 1, txt: '見佢咁迷惘，即刻認真幫佢剖析問題根源同點樣先係最正確做法' }
+      ]
+    }
+  ],
+  '七殺': [
+    {
+      q: '同一個拍檔／隊友夾做一件重要事，佢連續兩次都拖到臨尾先交貨。你通常會？',
+      opts: [
+        { sc: 3, txt: '平靜約佢定清楚中段檢查點，如果再夾唔到先按機制平和調整分工' },
+        { sc: 2, txt: '先直接同佢講明底線，俾多最後一次機會睇佢有冇改善' },
+        { sc: 1, txt: '覺得靠人不如靠自己，乾脆接手晒核心部分自己快刀搞掂算數' }
+      ]
+    },
+    {
+      q: '當你決定展開一個大改變（例如轉環境、戒掉一個舊習慣），你嘅風格通常係？',
+      opts: [
+        { sc: 3, txt: '計清過渡安排同緩衝期，一旦準備就緒就果斷俐落推進' },
+        { sc: 2, txt: '心裡決定咗就即刻加速行動，細節邊行邊修正' },
+        { sc: 1, txt: '說轉就轉、絕唔拖泥帶水，寧願承擔陣痛都要一刀切破局' }
+      ]
+    }
+  ],
+  '破軍': [
+    {
+      q: '一間你去開好多年嘅餐廳或者用開好耐嘅工作流程，其實運作得幾順，但你越睇越覺得悶。你多數會？',
+      opts: [
+        { sc: 3, txt: '保留最核心好用嗰部分，每隔一排加少少新元素令自己保持新鮮感' },
+        { sc: 2, txt: '先喺小範圍試下全新玩法，證實更好先慢慢替換舊模式' },
+        { sc: 1, txt: '覺得人一定要破舊立新，興致一到就會大刀闊斧換晒全新一套' }
+      ]
+    },
+    {
+      q: '去旅行前大家原本一早編好行程表，去到當地你無意中發現一條超正嘅冷門小路／隱世景點。你會？',
+      opts: [
+        { sc: 3, txt: '同旅伴商量下睇可唔可以微調半日行程，兼顧大家原本想去嘅地方' },
+        { sc: 2, txt: '力推大家一齊轉去探險，覺得旅行最精彩就係計劃之外嘅驚喜' },
+        { sc: 1, txt: '即刻興起話「拆咗舊行程啦，行呢邊肯定好玩十倍！」' }
+      ]
+    }
+  ]
+};
+
+const SOUL_WORK_EXTRA_Q = {
+  '傷官配印格': [
+    {
+      q: '你同朋友約好去一間高評價人氣餐廳，去到發現前面要排 45 分鐘，隔籬又有幾間未試過嘅新店。你通常會？',
+      opts: [
+        { sc: 3, txt: '「既然特登過嚟就排埋佢，趁呢 45 分鐘傾下計或者睇下附近有咩行。」' },
+        { sc: 2, txt: '「先拎籌，順便行去隔籬望下菜單同評價，邊間吸引啲先再決定。」' },
+        { sc: 1, txt: '「唔使企喺度白等啦，不如即刻試隔籬間新店，可能仲有驚喜！」' }
+      ]
+    },
+    {
+      q: '你學緊一項要累積半年先見功力嘅新技能（如外語、樂器、設計），練到第二個月覺得好似無咩進步。你會？',
+      opts: [
+        { sc: 3, txt: '知所有基本功都有平台期，繼續按原本節奏每日穩步練習' },
+        { sc: 2, txt: '邊照練邊上網研究有冇其他更聰明嘅輔助練習方法' },
+        { sc: 1, txt: '懷疑係咪套教材太慢，忍唔住即刻換過另一套新方法重新嚟過' }
+      ]
+    }
+  ],
+  '傷官格': [
+    {
+      q: '團隊或者屋企開會決定用一個你覺得明顯唔夠聰明嘅舊方法去做件事。你當時最真實嘅反應係？',
+      opts: [
+        { sc: 3, txt: '用對方最關心嘅好處去包裝你個改良點子，等佢自己覺得新方法更抵' },
+        { sc: 2, txt: '先照大隊行一步，同時間自己暗中整好個靚版樣本再拎出嚟驚艷大家' },
+        { sc: 1, txt: '直接點出舊方法邊度浪費時間，覺得有更好做法就應該即刻轉' }
+      ]
+    },
+    {
+      q: '當你交出一份自己好滿意、好有創意嘅作品，對方卻提出一堆好瑣碎嘅修改意見。你會？',
+      opts: [
+        { sc: 3, txt: '先分清邊啲係核心原則、邊啲係微調，守住靈魂其餘爽快配合' },
+        { sc: 2, txt: '心入面有少少唔耐煩，但冷靜一陣都會照對方角度執一執' },
+        { sc: 1, txt: '覺得對方根本未睇明你嘅精髓，忍唔住逐點解釋點解原本最好' }
+      ]
+    }
+  ],
+  '食神格': [
+    {
+      q: '你有一項人人都讚你做得好出色嘅手藝或專長，身邊朋友鼓勵你拎出嚟做副業或者放大規模。你通常會？',
+      opts: [
+        { sc: 3, txt: '幫自己定個輕鬆但清晰嘅時間表，先小規模推出試下市場反應' },
+        { sc: 2, txt: '覺得好似幾有意思，得閒就慢慢構思下，等一切準備好先再算' },
+        { sc: 1, txt: '笑住話「而家當興趣玩最開心啦，變咗任務驚自己有壓力唔再享受」' }
+      ]
+    },
+    {
+      q: '長假期有四日完全無安排，你最理想又最常出現嘅過法係？',
+      opts: [
+        { sc: 3, txt: '每日做一件有成就感嘅小事，其餘時間盡情享受美食同放鬆' },
+        { sc: 2, txt: '先hea足頭兩日充電，臨開工前一日先趕工完成原本想做嘅清單' },
+        { sc: 1, txt: '徹底隨心所欲瞓到自然醒、食好嘢睇戲，乜清單都唔想理' }
+      ]
+    }
+  ],
+  '食傷制殺格': [
+    {
+      q: '一個原本好平順嘅日常項目突然殺出個棘手大難題，全組人都呆咗。你內心嘅感覺通常係？',
+      opts: [
+        { sc: 3, txt: '冷靜拆解先後緩急，分好工大家一齊穩步拆彈而唔係自己硬扛' },
+        { sc: 2, txt: '腎上腺素即刻上升覺得有挑戰性，主動攬咗最難嗰part返嚟搞' },
+        { sc: 1, txt: '一頭栽入去通宵拆局，搞掂晒先發現自己成個人攰到無電' }
+      ]
+    },
+    {
+      q: '當生活同工作連續幾個月都異常平淡順暢、無咩特別大挑戰時，你多數會？',
+      opts: [
+        { sc: 3, txt: '趁順風期好好養精蓄銳兼整理系統，為下一輪大機會儲彈藥' },
+        { sc: 2, txt: '覺得有啲太安靜，忍唔住幫自己加一個新目標過下解題癮' },
+        { sc: 1, txt: '好似反而提唔起勁，成日要等到臨近死線先激發到最高效率' }
+      ]
+    }
+  ],
+  '殺印相生格': [
+    {
+      q: '家庭或者公司突然有件幾重責任嘅大任務無人肯接，氣氛有啲膠著。你通常會？',
+      opts: [
+        { sc: 3, txt: '企出嚟做總協調人，同時清晰劃好每個人分擔嘅角色唔一個人獨扛' },
+        { sc: 2, txt: '見大家咁為難，先頂住最核心嗰部分，希望做做下大家會跟住幫手' },
+        { sc: 1, txt: '心諗與其等人推來推去不如自己頂晒佢，壓力全部默默吞落肚' }
+      ]
+    },
+    {
+      q: '忙完一場硬仗終於可以放假三日，但腦海仲不停記掛住好多未完成嘅責任。你會？',
+      opts: [
+        { sc: 3, txt: '交低好緊急聯絡規則就安心徹底放假，識得真正切換休息模式' },
+        { sc: 2, txt: '每日早晚快速望一次訊息確認無事，其餘時間盡量放鬆' },
+        { sc: 1, txt: '連放假都習慣隨時保持戒備，覺得自己一鬆手成個大局就會亂' }
+      ]
+    }
+  ],
+  '七殺格': [
+    {
+      q: '身邊同事或合作對象做嘢慢吞吞、傾咗半個鐘仲未有結論。你當時嘅真實狀態係？',
+      opts: [
+        { sc: 3, txt: '溫和但清晰咁幫大家收斂成兩個選項，引導全場五分鐘內拍板' },
+        { sc: 2, txt: '忍住唔催但語氣開始加快，直接幫佢哋列出行動步驟' },
+        { sc: 1, txt: '覺得傾咁耐浪費生命，乾脆自己直接落決定叫大家跟住做' }
+      ]
+    },
+    {
+      q: '搬屋或者大執屋整理多年舊物，你通常嘅節奏係？',
+      opts: [
+        { sc: 3, txt: '分區域定好保留準則，既爽快清走無用雜物又唔會誤掉重要紀念品' },
+        { sc: 2, txt: '一口氣極速斷捨離大半，事後先發現有少少嘢其實仲用得著' },
+        { sc: 1, txt: '睇唔順眼就全清重新換過套新嘅，鍾意乾脆俐落一拍兩散' }
+      ]
+    }
+  ],
+  '正官格': [
+    {
+      q: '你接手一個全新領域嘅任務，發現完全無前人指引或者標準範本可以跟。你通常會？',
+      opts: [
+        { sc: 3, txt: '先守住底線原則，大膽邊做邊砌一套屬於自己嘅新標準出嚟' },
+        { sc: 2, txt: '先花多啲時間搵齊行內參考同問前輩意見，心裡有九成把握先動手' },
+        { sc: 1, txt: '覺得無明確指引好容易出錯，寧願多花時間反覆確認每個細節' }
+      ]
+    },
+    {
+      q: '週末約朋友行山或者去郊遊，突然落起毛毛細雨，原本計劃有少少變數。你會？',
+      opts: [
+        { sc: 3, txt: '笑住即刻啟動輕鬆雨天備案，去附近特色茶室坐低一樣開心' },
+        { sc: 2, txt: '先睇清楚天文台雷達圖評估安唔安全，再大家一齊商量改唔改' },
+        { sc: 1, txt: '覺得同原本計劃唔同晒，寧願改期等好天先照足原本路線去' }
+      ]
+    }
+  ],
+  '正印格': [
+    {
+      q: '你腦海入面有個蘊釀咗幾個月嘅好構思（寫作、開專頁、學新嘢），幾時會真正公開推出第一步？',
+      opts: [
+        { sc: 3, txt: '整到七八成似樣就先推出去試水溫，靠真實回饋邊跑邊打磨' },
+        { sc: 2, txt: '先俾幾個信得過嘅熟人睇過俾意見，微調幾輪先夠膽正式出街' },
+        { sc: 1, txt: '覺得未夠完美唔好意思拎出街，繼續買多兩本書進修好啲先' }
+      ]
+    },
+    {
+      q: '要買一件自己好需要嘅耐用家電（如咖啡機、電腦），你通常由決定買到真正落單要幾耐？',
+      opts: [
+        { sc: 3, txt: '鎖定三個核心需求，睇完兩三個專業評測一兩日內就果斷買落' },
+        { sc: 2, txt: '研究一兩個星期比較齊參數同評價，覺得心安先落單' },
+        { sc: 1, txt: '睇足成個月開箱片同論壇討論，越睇越多型號反而遲遲未買' }
+      ]
+    }
+  ],
+  '偏印格': [
+    {
+      q: '你發掘到一套自己覺得極有深度、極獨特嘅見解或做法，但身邊大部分人都聽唔太明。你通常會？',
+      opts: [
+        { sc: 3, txt: '換個貼地例子同簡單比喻再講一次，幫大家秒懂你個獨門洞見' },
+        { sc: 2, txt: '同真正識貨嗰一兩個知音深入傾，唔強求每個人都明白' },
+        { sc: 1, txt: '心諗大眾本來就只睇表面，費事多解釋繼續自己靜靜研究算數' }
+      ]
+    },
+    {
+      q: '一班朋友傾緊近期最熱門嘅劇集或者潮流話題，你嘅真實狀態多數係？',
+      opts: [
+        { sc: 3, txt: '輕鬆聽大家講之餘，順勢拋出一個令全場眼前一亮嘅另類角度' },
+        { sc: 2, txt: '禮貌陪笑聽住，心入面其實對冷門啲嘅紀錄片／專題更有興趣' },
+        { sc: 1, txt: '覺得隨大流嘅話題太千篇一律，多數靜靜喺隔離觀察大家反應' }
+      ]
+    }
+  ],
+  '正財格': [
+    {
+      q: '有一個價錢唔算平、但可以幫你每星期慳返五個鐘重複勞力嘅工具或者專業服務。你會點計？',
+      opts: [
+        { sc: 3, txt: '計清慳返嘅時間可以創造更大價值或換返休息，果斷花錢買效率' },
+        { sc: 2, txt: '先搵免費試用版用足一輪，確定真係回本先肯俾錢升級' },
+        { sc: 1, txt: '覺得自己勤力少少一樣搞得掂，慳返呢筆實實在在嘅錢更安心' }
+      ]
+    },
+    {
+      q: '同身邊人去旅行，遇到一間貴少少但位置超方便、慳返每日來回個半鐘車程嘅酒店。你通常會？',
+      opts: [
+        { sc: 3, txt: '覺得假期時間最值錢，揀位置好嗰間令成個旅程質素升一級' },
+        { sc: 2, txt: '計下交通費差額同體力消耗，如果差價唔太誇張就揀方便嗰間' },
+        { sc: 1, txt: '覺得酒店只係返去瞓覺，揀性價比高嗰間留返筆錢食好啲更實際' }
+      ]
+    }
+  ],
+  '偏財格': [
+    {
+      q: '今年工作表現突出意外收到一筆幾可觀嘅額外獎金，錢啱啱入戶口嗰刻你第一個念頭係？',
+      opts: [
+        { sc: 3, txt: '即時先撥大半入去穩陣儲蓄安身，留一小部分開心慶祝同試新嘢' },
+        { sc: 2, txt: '先獎勵自己同屋企人食餐好嘅，淨返先慢慢諗點分配' },
+        { sc: 1, txt: '覺得手風正好，即刻諗點樣用呢筆錢去撬動下一個更大機會' }
+      ]
+    },
+    {
+      q: '朋友介紹咗三個聽落都幾有潛力嘅新合作方向或者興趣副業。你通常嘅做法係？',
+      opts: [
+        { sc: 3, txt: '冷靜篩走兩個，只集中火力將最啱自己資源嗰一條做到有成果' },
+        { sc: 2, txt: '先同三個都約出嚟飲杯咖啡傾下，感受下邊邊最合拍先決定' },
+        { sc: 1, txt: '覺得多條路多個機會，不如三個一齊輕輕啟動睇邊邊先跑出' }
+      ]
+    }
+  ],
+  '建祿格': [
+    {
+      q: '屋企要搞一場十幾人嘅聚餐或者大活動，身邊親友都話可以幫手分擔。你多數會？',
+      opts: [
+        { sc: 3, txt: '開心分派好邊個買嘢、邊個佈置，自己負責統籌大局大家一齊參與' },
+        { sc: 2, txt: '交啲簡單外圍嘢俾佢哋，最關鍵嘅主菜同流程依然自己親自跟實' },
+        { sc: 1, txt: '覺得解釋點做仲花時間，笑住話「我搞得掂啦，你哋坐定等食就得」' }
+      ]
+    },
+    {
+      q: '遇到一個你唔太熟悉但身邊剛好有位行內專家朋友可以幫手搭路嘅問題。你通常會？',
+      opts: [
+        { sc: 3, txt: '大方請教對方兼主動請食飯答謝，識得善用良性互惠借力' },
+        { sc: 2, txt: '自己先摸索到八成先開口問一兩句最關鍵嘅位，唔想太麻煩人' },
+        { sc: 1, txt: '習慣凡事靠自己從頭學起搞掂，覺得求人欠人情最唔自在' }
+      ]
+    }
+  ],
+  '陽刃格': [
+    {
+      q: '你同一班朋友玩競技類遊戲或者運動比賽，明明只係輕鬆局但對方贏咗仲講咗句挑釁說話。你會？',
+      opts: [
+        { sc: 3, txt: '笑住拍手讚佢好波，輕鬆當娛樂完全唔會上頭認真' },
+        { sc: 2, txt: '笑住講句「下局唔讓你啦！」，專心認真打返一場靚波' },
+        { sc: 1, txt: '勝負慾即刻著晒火，一定要同佢再戰三回合贏返先肯收手' }
+      ]
+    },
+    {
+      q: '喺一個自己一直好堅持嘅選擇上，種種客觀跡象都顯示換另一條路會輕鬆得多。你通常會？',
+      opts: [
+        { sc: 3, txt: '客觀評估長遠結果，覺得轉向更有利就乾脆轉身唔戀戰' },
+        { sc: 2, txt: '內心好唔甘心，會再多試最後一輪先肯心服口服調整方向' },
+        { sc: 1, txt: '越係難行越想證明自己搞得掂，覺得輕易轉軚唔似自己風格' }
+      ]
+    }
+  ],
+  '月劫格': [
+    {
+      q: '打開社交媒體，見到幾個以前同級嘅同學或者舊同事近期突然升職、買樓或者發展得風生水起。你最真實嘅感覺係？',
+      opts: [
+        { sc: 3, txt: '由衷替佢哋高興，同時好清楚自己嘅節奏同時間表完全唔焦慮' },
+        { sc: 2, txt: '閃過一絲羨慕同鞭策感，轉頭化作動力繼續專注自己手上目標' },
+        { sc: 1, txt: '內心突然有啲坐立不安，忍唔住諗自己係咪行得太慢要即刻加速' }
+      ]
+    },
+    {
+      q: '大班朋友去行街或者飲茶，有人提議去一間消費偏高但好有氣派嘅地方。你通常會？',
+      opts: [
+        { sc: 3, txt: '按自己當下心情同預算決定，唔啱預算就大方提議另一間好地方' },
+        { sc: 2, txt: '衡量下呢班朋友重唔重要，重要嘅局就當聯絡感情照去' },
+        { sc: 1, txt: '唔想掃大家興或者顯得自己計較，點都會豪爽陪大家去到底' }
+      ]
+    }
+  ]
+};
+
+const SOUL_STRESS_EXTRA_Q = {
+  'pojun_empty': [
+    {
+      q: '星期日夜晚十一點，忽然收到上司／重要合作對象發嚟一句無頭無尾嘅「聽朝九點搵你傾兩句」。你第一反應係？',
+      opts: [
+        { sc: 3, txt: '覆完「收到」就放低電話早啲休息，未聽內容前唔幫自己加戲' },
+        { sc: 2, txt: '覆「收到」之後，腦海快速盤點一次最近幾件事有冇甩漏先去瞓' },
+        { sc: 1, txt: '即刻輕鬆覆一句試探下咩事，起碼今晚心裡有個底唔想乾等' }
+      ]
+    },
+    {
+      q: '你精心籌備咗幾個月嘅一件重要事，臨門一腳突然因為外在因素要延期兩個月。你通常會？',
+      opts: [
+        { sc: 3, txt: '先消化半日情緒，把多出嚟嘅兩個月當作免費升級優化嘅禮物' },
+        { sc: 2, txt: '當下好忟好急，搵信得過嘅人吐完苦水之後重新排期' },
+        { sc: 1, txt: '頂唔順乾等兩個月，即刻想轉去搞另一件可以快啲見效嘅新目標' }
+      ]
+    }
+  ],
+  'pojun_fire': [
+    {
+      q: '臨出門去一個好重要嘅約會，發現手機跌咗搵唔到或者原本搭開條路大塞車。你那一秒嘅本能係？',
+      opts: [
+        { sc: 3, txt: '先停十秒深呼吸，快速確認最穩妥替代路線並通知對方' },
+        { sc: 2, txt: '心急到即刻衝出去搵／轉車，行到半路先冷靜落嚟睇地圖' },
+        { sc: 1, txt: '即刻憑直覺轉晒成套方案大改行程，事後先發現原本條路好快通返' }
+      ]
+    },
+    {
+      q: '手頭做到一半嘅事突然遇上一個麻煩阻滯，身邊人建議先觀望兩日。你最可能？',
+      opts: [
+        { sc: 3, txt: '利用呢兩日查清背後真正原因，有把握先一擊即中處理' },
+        { sc: 2, txt: '口講話觀望，但手已經忍唔住先動手試緊幾個新解法' },
+        { sc: 1, txt: '覺得坐喺度等仲難受，不如即刻推翻重整一個新版本先安樂' }
+      ]
+    }
+  ],
+  'empty_vault': [
+    {
+      q: '你遞交咗一份好重視嘅申請或者提案，對方話要等三個星期先有結果。呢三個星期你嘅心態多數係？',
+      opts: [
+        { sc: 3, txt: '交完就專心投入下一件日常目標，把等待交俾時間唔日日掛心' },
+        { sc: 2, txt: '頭幾日仲幾淡定，去到第二個星期開始忍唔住成日檢查電郵' },
+        { sc: 1, txt: '越等越覺得好似無望，心慌到想即刻同時申請多幾間做後備' }
+      ]
+    },
+    {
+      q: '你做咗一個月飲食管理或者運動計劃，上磅發現數字竟然完全無跌。你通常會？',
+      opts: [
+        { sc: 3, txt: '留意返精神狀態同體脂變化，知身體有適應期繼續穩步堅持' },
+        { sc: 2, txt: '當下有少少氣餒，會上網查資料調整下餐單再俾多一個月試' },
+        { sc: 1, txt: '覺得白辛苦咗一個月好空虛，好想即刻轉另一套見效更快嘅方法' }
+      ]
+    }
+  ],
+  'qingyang': [
+    {
+      q: '排隊等緊咖啡或者搭車時，有人明顯打尖仲態度幾差。你喺狀態幾攰、壓力幾大嗰日會點？',
+      opts: [
+        { sc: 3, txt: '用平靜但堅定嘅語氣提醒對方排返隊，全程唔俾佢牽動自己火氣' },
+        { sc: 2, txt: '語氣明顯偏硬咁開聲指正佢，講完先覺得自己好似有啲太衝' },
+        { sc: 1, txt: '即刻火起直接同對方理論到底，覺得絕對唔可以縱容呢種無禮貌行為' }
+      ]
+    },
+    {
+      q: '同屋企人或伴侶傾緊一件事，你明明好有道理，但對方用一句幾傷人嘅說話質疑你。你會？',
+      opts: [
+        { sc: 3, txt: '講明「我哋冷靜十分鐘先再傾」，避開大家喺火頭上互傷' },
+        { sc: 2, txt: '雖然忍住唔大聲，但反駁嘅說話字字帶刺、講得好狠' },
+        { sc: 1, txt: '即刻一句更犀利嘅真話頂返過去，事後冷靜先知講重咗手' }
+      ]
+    }
+  ],
+  'tuoluo': [
+    {
+      q: '面臨兩個各有好壞、都幾重要嘅人生選項（例如兩個工作機會或者搬去邊區住），距離答覆死線仲有一星期。你會？',
+      opts: [
+        { sc: 3, txt: '列出最在意嘅三個核心條件打分，夠七成把握就落槌唔再反覆' },
+        { sc: 2, txt: '日日同唔同朋友傾下聽意見，臨死線最後一日先咬牙決定' },
+        { sc: 1, txt: '朝早覺得 A 好、夜晚又覺得 B 好，揀完仲忍唔住問自己有冇揀錯' }
+      ]
+    },
+    {
+      q: '有一封幾敏感、要拒絕別人或者交代壞消息嘅訊息要覆。你通常要花幾耐先撳出「發送」？',
+      opts: [
+        { sc: 3, txt: '構思好禮貌重點，寫完核對一次唔超過五分鐘就爽快發出' },
+        { sc: 2, txt: '寫完放喺草稿箱隔半個鐘再改柔和少少先發出去' },
+        { sc: 1, txt: '反覆改咗七八次措辭，拖到夜晚最後一刻先提心吊膽發出去' }
+      ]
+    }
+  ],
+  'lingxing': [
+    {
+      q: '同屋企人或室友一齊住，對方有個生活小習慣連續幾個月都令你幾唔舒服。你通常會？',
+      opts: [
+        { sc: 3, txt: '喺頭一兩個星期仲心平氣和嗰陣，笑住大方講清楚彼此習慣' },
+        { sc: 2, txt: '先忍住睇佢會唔會自己察覺，頂唔順先會用較冷靜嚴肅語氣講' },
+        { sc: 1, txt: '表面全程如常隻字唔提，心底默默儲分數，儲滿就突然極冷漠攤牌' }
+      ]
+    },
+    {
+      q: '工作中有人屢次把應該佢跟進嘅手尾推落你度，但每次語氣都好客氣。你多數會？',
+      opts: [
+        { sc: 3, txt: '頭一兩次就清晰講明權責分工，禮貌但唔留灰色地帶' },
+        { sc: 2, txt: '幫多一兩次覺得過分，之後開始用公務式語氣拉開距離' },
+        { sc: 1, txt: '表面依然好有風度照做，內心卻已經將對方列入永不深交名單' }
+      ]
+    }
+  ],
+  'huoxing': [
+    {
+      q: '行街或者上網睇中一件價錢唔平、店員話「全場最後一件／今晚優惠截止」嘅心頭好。你通常會？',
+      opts: [
+        { sc: 3, txt: '行開飲杯水或者留到聽朝再諗，真係仲好想要先買，絕唔俾限時逼單' },
+        { sc: 2, txt: '好想即刻碌卡，但會先問身邊人意見幫自己煞一煞車' },
+        { sc: 1, txt: '覺得千金難買心頭好、錯過會後悔，趁熱即刻買落先算' }
+      ]
+    },
+    {
+      q: '聽到一個令你好興奮嘅新提議或者旅遊邀請，氣氛正高漲。你通常幾耐會答應？',
+      opts: [
+        { sc: 3, txt: '開心回應話好有興趣，但話返去核對埋時間表聽朝正式覆實' },
+        { sc: 2, txt: '即場答應大半，返到屋企先開始諗時間精力夠唔夠用' },
+        { sc: 1, txt: '趁氣氛正好當場爽快拍板，過兩日冷靜先發覺原來撞晒期' }
+      ]
+    }
+  ],
+  'natal_ji': [
+    {
+      q: '你幫屋企或者團隊籌備一場重要聚會，當日突然有兩樣細節無按你原本設計進行。你會？',
+      opts: [
+        { sc: 3, txt: '只要大家開心大局無事，即刻放下完美執念享受當下氣氛' },
+        { sc: 2, txt: '表面照笑但內心依然掛住嗰兩個瑕疵，過一陣先慢慢釋懷' },
+        { sc: 1, txt: '全程都好難真正放鬆，一直想即時補救拉返去原本設定先安樂' }
+      ]
+    },
+    {
+      q: '當你全心投入好在意嘅一段關係或者目標，對方反應比你預期慢半拍。你會？',
+      opts: [
+        { sc: 3, txt: '做好自己嗰份之後留返空間俾對方，信時間會俾出自然答案' },
+        { sc: 2, txt: '心裡好緊繃，但逼自己唔好太密去追問，靜靜留意對方動靜' },
+        { sc: 1, txt: '好想快啲確認結果，忍唔住多番確認同微調想把局面握喺手心' }
+      ]
+    }
+  ],
+  'overthink_fude': [
+    {
+      q: '聽日有一場好重要嘅面試、演講或者見家長，今晚十一點半準備瞓覺嗰陣。你個腦通常係？',
+      opts: [
+        { sc: 3, txt: '臨瞓前將準備好嘅重點望一眼就關燈，信自己臨場發揮安穩入睡' },
+        { sc: 2, txt: '腦海會閃過幾個可能被問嘅問題，聽下輕音樂慢慢放空先瞓' },
+        { sc: 1, txt: '越瞓越清醒，喺腦入面預演晒十種突發尷尬情況同應對對白' }
+      ]
+    },
+    {
+      q: '身體突然有少少唔舒服（例如偶爾頭痛或者攰咗兩日），未去睇醫生前你通常會？',
+      opts: [
+        { sc: 3, txt: '早啲飲水休息觀察一兩日，有需要就約醫生唔會自己亂上網查' },
+        { sc: 2, txt: '忍唔住上網查下可能係咩原因，睇見嚇人嘅先提醒自己唔好亂驚' },
+        { sc: 1, txt: '越查資料越聯想到最壞情況，搞到自己未睇醫生先嚇到心慌' }
+      ]
+    }
+  ],
+  'yangren_bijie': [
+    {
+      q: '行山行到一半天氣轉差兼隻腳開始有啲攰，距離山頂仲有四十五分鐘，同隊有人提議掉頭落山。你會？',
+      opts: [
+        { sc: 3, txt: '客觀睇狀態同安全，笑住話「留返下次好天再攻頂！」爽快落山' },
+        { sc: 2, txt: '心裡覺得差少少好可惜，但都會配合大隊安全決定' },
+        { sc: 1, txt: '唔想半途而廢，咬緊牙關覺得點都要頂埋最後一段上到頂先甘心' }
+      ]
+    },
+    {
+      q: '你堅持咗好耐嘅一個觀點，事後證明原來真係對方睇得準啲。你通常點處理？',
+      opts: [
+        { sc: 3, txt: '大方笑住認「今次真係你眼光準過我！」，完全唔覺得丟面' },
+        { sc: 2, txt: '心裡承認對方啱，用輕鬆帶過嘅方式照佢方向調整唔特登提返' },
+        { sc: 1, txt: '覺得當時環境唔同自己無算錯，好難輕易開口講一句「我睇錯咗」' }
+      ]
+    }
+  ],
+  'weak_load': [
+    {
+      q: '同一星期之內，屋企、工作同朋友聚會全部撞埋一齊，每邊都好似需要你。你通常會？',
+      opts: [
+        { sc: 3, txt: '果斷排優次推走最唔急嗰兩樣，專心做好頭兩件兼留時間俾自己抖氣' },
+        { sc: 2, txt: '盡量縮短每場時間趕場，勉強出席晒但返到屋企攰到講唔到嘢' },
+        { sc: 1, txt: '邊邊都唔好意思推，全部應承晒靠犧牲自己睡眠時間死頂' }
+      ]
+    },
+    {
+      q: '你已經忙到手頭爆滿，但見到一件事無人跟進覺得唔妥。你多數會？',
+      opts: [
+        { sc: 3, txt: '提一提相關負責人，清楚守住自己精力上限唔代人攬晒上身' },
+        { sc: 2, txt: '幫手開個頭理順少少，再交返俾原本負責嗰個人跟尾' },
+        { sc: 1, txt: '怕講得多麻煩又怕件事爛尾，結果默默自己加多一份工做埋佢' }
+      ]
+    }
+  ],
+  'steady_guard': [
+    {
+      q: '你一直好想試一個全新發展方向，條件其實幾合適，唯一缺點係頭三個月會有少少未知變數。你會？',
+      opts: [
+        { sc: 3, txt: '確保基本生活退路穩陣之後，果斷撥出精力試水突圍唔等十成把握' },
+        { sc: 2, txt: '繼續做多一輪資料搜集同請教過來人，確定風險好低先肯踏出一步' },
+        { sc: 1, txt: '諗起現狀其實都幾安穩，怕萬一唔適應就得不償失，最後按兵不動' }
+      ]
+    },
+    {
+      q: '去一間熟悉嘅茶餐廳或者日本料理，餐牌出咗兩款幾吸引嘅期間限定新菜。你通常會？',
+      opts: [
+        { sc: 3, txt: '開心點一份新菜試下鮮，同時配一款穩陣飲品或小食，新鮮同穩妥兼得' },
+        { sc: 2, txt: '望下隔離枱點出嚟賣相好唔好，睇落唔伏先會試' },
+        { sc: 1, txt: '始終最信自己食開嗰款招牌菜，怕中伏掃興多數照點返舊愛' }
+      ]
+    }
+  ]
+};
+
+// --- 8-Item Anti-Self-Deception Honesty Check Bank (Question 4) ---
+const HONESTY_CHECK_BANK = [
+  {
+    q: '講句真心話：過去三個月內，你有冇試過明明知道某件事唔應該急、或者唔值得在意，但結果依然忍唔住諗咗成晚？',
+    opts: [
+      { sc: 0, honest: true, txt: '有呀，事後自己都笑自己「點解明知都仲係中招」。' },
+      { sc: 0, honest: true, txt: '間中有少少，但比起幾年前已經快好多拉得返自己出嚟。' },
+      { sc: 0, maskTrap: true, txt: '完全無，我近呢幾個月處理任何事都極度冷靜客觀，從無受情緒影響。' }
+    ]
+  },
+  {
+    q: '直覺答一條：當身邊好熟嘅人講中你某個小缺點時，你真實嘅第一秒心底感覺係？',
+    opts: [
+      { sc: 0, honest: true, txt: '老實講第一秒總有少少唔順耳，過一陣先心服口服。' },
+      { sc: 0, honest: true, txt: '視乎邊個講——熟到交心嗰幾個講就受得住，普通人講都會有少少介意。' },
+      { sc: 0, maskTrap: true, txt: '我天生完全唔介意任何人批評，從來唔會有任何一秒唔舒服。' }
+    ]
+  },
+  {
+    q: '坦白局：你平時同朋友講「我其實幾隨和、唔太計較」，喺最熟你嘅屋企人眼中準確度有幾高？',
+    opts: [
+      { sc: 0, honest: true, txt: '大概六七成啦，對外人隨和啲，對自己人有時都會有少少執著脾氣。' },
+      { sc: 0, honest: true, txt: '大部分時候都係，唯獨踩到我某兩條隱藏底線就會即刻變嚴肅。' },
+      { sc: 0, maskTrap: true, txt: '百分之百準確，我對內對外都一樣咁圓融，幾乎從來唔會發脾氣。' }
+    ]
+  },
+  {
+    q: '誠實一刻：面對一個拖咗好耐都無結果嘅計劃，你有冇試過口講話「順其自然」，其實夜晚依然會偷睇進度？',
+    opts: [
+      { sc: 0, honest: true, txt: '哈哈中晒！嘴上好瀟灑，內心其實一直好想快啲見到眉目。' },
+      { sc: 0, honest: true, txt: '偶爾都會掛心一下，但識得提醒自己早啲放低電話休息。' },
+      { sc: 0, maskTrap: true, txt: '從來唔會，只要我決定咗平常心對待，就完全唔會再有任何焦慮念頭。' }
+    ]
+  },
+  {
+    q: '生活小測：如果有一日你返工／生活壓力爆錶，返到屋企見到啲小事唔順眼，你多數會？',
+    opts: [
+      { sc: 0, honest: true, txt: '有時語氣難免會急少少或者想靜一靜，事後都會同屋企人補返句唔好意思。' },
+      { sc: 0, honest: true, txt: '會先講明自己今日好攰要充電半小時，等情緒過咗先正常傾計。' },
+      { sc: 0, maskTrap: true, txt: '無論外面壓力幾大，我返到屋企永遠都保持滿分耐性同笑容，零負面情緒。' }
+    ]
+  },
+  {
+    q: '自省一秒：做緊呢幾條問題嗰陣，你有冇曾經猶豫過「揀邊個選項睇落會高級啲、聰明啲」？',
+    opts: [
+      { sc: 0, honest: true, txt: '有少少閃過呢個念頭，但最後都盡量跟返真實做法揀！' },
+      { sc: 0, honest: true, txt: '幾題都好似各有道理，我都係靠第一直覺揀最貼近自己嗰個。' },
+      { sc: 0, maskTrap: true, txt: '完全無，因為現實中我做每一個決定本來就已經係最完美理智嗰種。' }
+    ]
+  },
+  {
+    q: '真心話：遇到有人唔了解真相就誤會你，你係咪真係可以一秒就完全釋懷？',
+    opts: [
+      { sc: 0, honest: true, txt: '老實講起碼要消化半日甚至一兩日，邊有咁容易一秒放低。' },
+      { sc: 0, honest: true, txt: '重要嘅人誤會點都會介意一陣，無關痛癢嘅路人就比較快放過自己。' },
+      { sc: 0, maskTrap: true, txt: '係，無論邊個誤會我，我都完全唔會有任何情緒波動，即刻雲淡風輕。' }
+    ]
+  },
+  {
+    q: '日常照妖鏡：當你立定決心養成一個好習慣（例如早睡、少睇手機），真實執行情況多數係？',
+    opts: [
+      { sc: 0, honest: true, txt: '頭一兩星期好乖，之後間中都會破戒再重新拉返自己上軌道。' },
+      { sc: 0, honest: true, txt: '大部分日子守得到，但特別攰或者放假嗰晚都係會放縱少少。' },
+      { sc: 0, maskTrap: true, txt: '只要我立定規矩就百分百鐵血執行，從來唔會出現破戒或者惰性。' }
+    ]
+  }
+];
+
+function shuffleArray(arr) {
+  const copy = arr.map(x => ({ ...x }));
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Build a randomized, shuffled 4-question session (3 chart-tailored scenarios + 1 honesty check)
+function buildRandomizedQuizSession(soul) {
+  const mPool = [{ q: soul.baseQuestions[0].q, opts: soul.baseQuestions[0].opts }, ...(SOUL_MING_EXTRA_Q[soul.mStar0] || [])];
+  const wPool = [{ q: soul.baseQuestions[1].q, opts: soul.baseQuestions[1].opts }, ...(SOUL_WORK_EXTRA_Q[soul.patKey] || [])];
+  const sPool = [{ q: soul.baseQuestions[2].q, opts: soul.baseQuestions[2].opts }, ...(SOUL_STRESS_EXTRA_Q[soul.stressKey] || [])];
+
+  const pickRand = (pool) => pool[Math.floor(Math.random() * pool.length)];
+  const p0 = pickRand(mPool);
+  const p1 = pickRand(wPool);
+  const p2 = pickRand(sPool);
+  const p3 = pickRand(HONESTY_CHECK_BANK);
+
+  return [
+    { ...soul.baseQuestions[0], q: p0.q, opts: shuffleArray(p0.opts), isHonesty: false },
+    { ...soul.baseQuestions[1], q: p1.q, opts: shuffleArray(p1.opts), isHonesty: false },
+    { ...soul.baseQuestions[2], q: p2.q, opts: shuffleArray(p2.opts), isHonesty: false },
+    { id: 'q4', axis: '🪞 直覺真心局', cue: '防裝聖人校準', gateName: '第四題・卸下面具直覺問', q: p3.q, opts: shuffleArray(p3.opts), isHonesty: true }
+  ];
+}
+
+// 文士「暖米黃古絹」 vs 武士「故宮石青絹」自動配對（與 40 幅俠客／文士原畫 100% 呼應）
+const SILK_TAROT_THEMES = {
+  ivory: {
+    key: 'ivory',
+    label: '暖米黃古絹',
+    styleTitle: '文士宣和裝',
+    pillPrefix: '文士宣和',
+    bgStops: ['#efe7d4', '#e4d6bb', '#dac8a7'],
+    frameFill: 'rgba(250, 245, 233, 0.42)',
+    bOuter: '#a6823c',
+    bInner: 'rgba(166, 130, 60, 0.44)',
+    kicker: '#78591c',
+    pillBg1: '#9c7426',
+    pillBg2: '#7a5615',
+    pillTxt: '#fcf6e8',
+    archBorder: '#9e7c38',
+    vigStops: ['rgba(24,20,14,0)', 'rgba(28,23,16,0.74)', 'rgba(22,18,13,0.91)'],
+    ovSub: '#ecd394',
+    ovTitle: '#fff9eb',
+    quote: '#2b2216',
+    barsBg: 'rgba(255, 252, 244, 0.62)',
+    barsBorder: 'rgba(158, 124, 56, 0.36)',
+    lbl: '#4a3b24',
+    track: 'rgba(120, 92, 42, 0.16)',
+    fill1: '#8a641c',
+    fill2: '#2f6e59',
+    val: '#295b49',
+    footMain: '#473924',
+    qrBg: '#faf5e8',
+    qrFg: '#2b2216',
+    grainColor: 'rgba(92, 68, 32, 0.045)'
+  },
+  jade: {
+    key: 'jade',
+    label: '故宮石青絹',
+    styleTitle: '武士石青裝',
+    pillPrefix: '武士石青',
+    bgStops: ['#274342', '#192d2e', '#122122'],
+    frameFill: 'rgba(255, 250, 236, 0.03)',
+    bOuter: 'rgba(218, 182, 102, 0.76)',
+    bInner: 'rgba(218, 182, 102, 0.34)',
+    kicker: '#dfbe74',
+    pillBg1: '#d7ae52',
+    pillBg2: '#a87b22',
+    pillTxt: '#1a150b',
+    archBorder: 'rgba(218, 182, 102, 0.72)',
+    vigStops: ['rgba(16,28,28,0)', 'rgba(16,28,28,0.72)', 'rgba(14,24,25,0.92)'],
+    ovSub: '#efd38c',
+    ovTitle: '#fff8e6',
+    quote: '#f3e8cf',
+    barsBg: 'rgba(255, 252, 240, 0.07)',
+    barsBorder: 'rgba(218, 182, 102, 0.28)',
+    lbl: '#dfd0ad',
+    track: 'rgba(255, 255, 255, 0.12)',
+    fill1: '#b88a32',
+    fill2: '#f2d484',
+    val: '#f4d78b',
+    footMain: '#dcd0b4',
+    qrBg: '#f6efe0',
+    qrFg: '#172929',
+    grainColor: 'rgba(255, 248, 224, 0.032)'
+  }
+};
+
+function resolveDefaultSilkStyle(bz) {
+  // 甲(0) 丙(2) 庚(6) 壬(8) 對應 40 幅原畫中之儒將／豪俠／劍客／戰舟女將 -> 武士石青絹
+  // 乙(1) 丁(3) 戊(4) 己(5) 辛(7) 癸(9) 對應文士／素衣／高士／荷潭 -> 文士暖米黃古絹
+  return [0, 2, 6, 8].includes(bz.dg) ? 'jade' : 'ivory';
+}
+
+
+// --- Cultivation Assessment State, Persistence & 9:16 Museum Silk Tarot PNG ---
 const CULT_STORAGE_KEY = 'songyun_cultivation_log_v1';
 let currentSoulData = null;
+let currentQuizSession = [];
 let currentCultAnswers = [0, 0, 0];
+let currentCultPickedOptIdx = [-1, -1, -1, -1];
+let currentCultHonestyChoice = null; // null | 'honest' | 'trap'
+let activeSilkTarotStyle = 'ivory';  // 'ivory' (文士暖米黃古絹) | 'jade' (武士故宮石青絹)
 
 function loadCultivationHistory(birthKey) {
   try {
@@ -4223,7 +5188,6 @@ function saveCultivationRecord(birthKey, rec) {
     const all = JSON.parse(localStorage.getItem(CULT_STORAGE_KEY) || '{}');
     const list = Array.isArray(all[birthKey]) ? all[birthKey] : [];
     const last = list[list.length - 1];
-    // Avoid spamming duplicate same-day identical records; update same-day entry or append new day
     if (last && last.dateStr === rec.dateStr) {
       list[list.length - 1] = rec;
     } else {
@@ -4235,14 +5199,52 @@ function saveCultivationRecord(birthKey, rec) {
   } catch { return [rec]; }
 }
 
-function computeCultivationResult(scores) {
+function computeCultivationResult(scores, honestyChoice = 'honest') {
   const sum = scores.reduce((a, b) => a + b, 0); // 3..9
-  const pct = Math.round(((sum - 3) / 6) * 76 + 18); // 18%..94%
-  const realm = CULTIVATION_REALM_CONFIG.find(r => sum >= r.minScore && sum <= r.maxScore) || CULTIVATION_REALM_CONFIG[1];
-  return { sum, pct, realm };
+  const rawPct = Math.round(((sum - 3) / 6) * 76 + 18); // 18%..94%
+  let pct = rawPct;
+  let maskNote = '';
+  let maskTriggered = false;
+
+  if (honestyChoice === 'trap' && sum >= 8) {
+    maskTriggered = true;
+    pct = Math.max(58, rawPct - 16);
+    maskNote = '🕵️ 防裝聖人偵測彩蛋：系統輕輕拍一拍你膊頭——你嘅答案冷靜到似 AI 教科書！究竟你真係已經修成四大皆空，定係連做測驗都仲慣咗戴住「最體面、最理智」嗰副面具？系統已幫你作理性校準；不妨按右上角「🎲 換一組新情景」卸下防備再試一次，睇下最真實嘅自己！';
+  } else if (honestyChoice === 'trap' && sum < 8) {
+    maskTriggered = true;
+    maskNote = '😏 嘴上話自己百毒不侵，但頭先生活情景反應已經悄悄出賣咗你嘅真實本能——呢種反差正正係最可愛嘅真實人性！';
+  }
+
+  let realmIdx = 0;
+  if (pct >= 88) realmIdx = 3;
+  else if (pct >= 64) realmIdx = 2;
+  else if (pct >= 40) realmIdx = 1;
+  else realmIdx = 0;
+  const realm = CULTIVATION_REALM_CONFIG[realmIdx] || CULTIVATION_REALM_CONFIG[1];
+  const scarcityMap = ['破曉啟程 · 潛力無限', '清朗覺察 · 穩步進階', 'SSR · 同頻僅佔 11%', '典藏 SSR · 同頻僅 3%'];
+  return { sum, rawPct, pct, realm, maskNote, maskTriggered, scarcity: scarcityMap[realmIdx] };
+}
+
+function renderCultQuizQuestionsHtml(quizList) {
+  return quizList.map((item, qi) => `
+    <div class="cult-q-item" id="cultQ_${qi}">
+      <div class="cult-q-label">
+        <span style="color:#8c5c16;">${item.axis}・${item.gateName}</span><br>
+        ${qi + 1}. ${item.q}
+      </div>
+      <div class="cult-opts">
+        ${item.opts.map((opt, oi) => `
+          <button type="button" class="cult-opt-btn" id="cultOpt_${qi}_${oi}" onclick="selectCultivationOpt(${qi}, ${oi})">
+            ${['A', 'B', 'C'][oi]}. ${opt.txt}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
 }
 
 function renderSoulScrollCardHtml(soul, isPublicFree = false) {
+  if (!currentQuizSession.length) currentQuizSession = buildRandomizedQuizSession(soul);
   const hist = loadCultivationHistory(soul.birthKey);
   const lastRec = hist.length ? hist[hist.length - 1] : null;
   const prevTip = lastRec
@@ -4262,7 +5264,7 @@ function renderSoulScrollCardHtml(soul, isPublicFree = false) {
           ${soul.freeTeaser}
         </div>
         <div class="soul-edu-note">
-          <strong>📌 先天原廠設定 vs 後天修煉：</strong>命盤睇嘅係你嘅「原廠底色與情緒本能」，唔係終身死判決。成熟嘅人會透過後天閱歷同自律壓住先天死穴——立即玩下面 <strong>15 秒動態 3 題小測</strong>，即刻測出你已經化解咗幾多％先天弱點，仲可以免費下載專屬宋韻打卡圖！
+          <strong>📌 先天原廠設定 vs 後天修煉：</strong>命盤睇嘅係你嘅「原廠底色與情緒本能」，唔係終身死判決。立即玩下面 <strong>20 秒隨機生活情景心理測驗（128 題庫隨機抽題＋選項洗牌）</strong>，測出你已經化解咗幾多％先天弱點，仲可以免費下載 9:16 故宮古絹宋韻修行打卡牌！
         </div>
       ` : `
         <div class="soul-layer-list">
@@ -4280,52 +5282,71 @@ function renderSoulScrollCardHtml(soul, isPublicFree = false) {
           </div>
         </div>
         <div class="soul-edu-note">
-          <strong>📌 命理大師備忘：</strong>命盤揭示嘅係你嘅「出廠本能」，而非終身判決書。如果某個盲點你已經靠自我反省同後天規矩壓得住，唔代表命盤唔準，而係代表你<strong>已經靠後天修煉將呢粒星活出高階版</strong>！做埋下面 15 秒自評，記錄你今日嘅宋韻修行段位 👇
+          <strong>📌 命理大師備忘：</strong>命盤揭示嘅係你嘅「出廠本能」，而非終身判決書。如果某個盲點你已經靠自我反省同後天閱歷駕馭到，正代表你<strong>已經靠後天修煉將呢粒星活出高階版</strong>！即刻做埋下面 4 題隨機生活情景心理測驗，領取你專屬嘅宋韻古絹修行牌 👇
         </div>
       `}
 
       <div class="cult-wrap cult-quiz-interactive no-print" id="cultivationQuizBox" data-public-free="${isPublicFree ? '1' : '0'}">
         <div class="cult-head">
           <div>
-            <div style="font-size:0.96rem;font-weight:900;color:#221a11;">⚔️ 15 秒測你嘅「宋韻修行境階」（按你張命盤專屬出題）</div>
-            <div style="font-size:0.76rem;color:#6e614e;margin-top:2px;">唔使打字！針對你命盤 3 大先天關口各揀最貼近你「而家」嘅真實做法，即出段位印章＋可打卡 PNG</div>
+            <div style="font-size:0.96rem;font-weight:900;color:#221a11;">⚔️ 20 秒宋韻修煉情景心理測驗（128 題庫隨機抽題・無標準答案）</div>
+            <div style="font-size:0.76rem;color:#6e614e;margin-top:2px;">憑第一直覺揀最似你真實反應嗰個（選項每次洗牌，唔使估邊個高分）即出專屬故宮古絹 9:16 打卡牌！</div>
           </div>
-          <span style="font-size:0.74rem;font-weight:800;color:#9f2626;background:#fff1ee;border:1px solid #e6b8b0;padding:3px 9px;border-radius:999px;" id="cultProgressBadge">已完成 0 / 3 題</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sub" style="padding:3px 9px;font-size:0.73rem;border-color:#d4bc88;color:#7a5610;" onclick="rerollCultivationQuiz()">🎲 換一組新情景</button>
+            <span style="font-size:0.74rem;font-weight:800;color:#9f2626;background:#fff1ee;border:1px solid #e6b8b0;padding:3px 9px;border-radius:999px;" id="cultProgressBadge">已完成 0 / 4 題</span>
+          </div>
         </div>
 
-        ${soul.questions.map((item, qi) => `
-          <div class="cult-q-item" id="cultQ_${qi}">
-            <div class="cult-q-label">
-              <span style="color:#8c5c16;">${item.axis}・${item.gateName}</span><br>
-              ${qi + 1}. ${item.q}
-            </div>
-            <div class="cult-opts">
-              ${item.opts.map((opt, oi) => `
-                <button type="button" class="cult-opt-btn" id="cultOpt_${qi}_${oi}" onclick="selectCultivationOpt(${qi}, ${opt.sc}, ${oi})">
-                  ${['A', 'B', 'C'][oi]}. ${opt.txt}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `).join('')}
-
+        <div id="cultQuizListHost">${renderCultQuizQuestionsHtml(currentQuizSession)}</div>
         <div id="cultResultHost"></div>
       </div>
     </div>
   `;
 }
 
-function selectCultivationOpt(qIdx, score, optIdx) {
+function rerollCultivationQuiz() {
   if (!currentSoulData) return;
-  currentCultAnswers[qIdx] = score;
+  currentQuizSession = buildRandomizedQuizSession(currentSoulData);
+  currentCultAnswers = [0, 0, 0];
+  currentCultPickedOptIdx = [-1, -1, -1, -1];
+  currentCultHonestyChoice = null;
+  const listHost = document.getElementById('cultQuizListHost');
+  if (listHost) listHost.innerHTML = renderCultQuizQuestionsHtml(currentQuizSession);
+  const resHost = document.getElementById('cultResultHost');
+  if (resHost) resHost.innerHTML = '';
+  const badge = document.getElementById('cultProgressBadge');
+  if (badge) badge.textContent = '已完成 0 / 4 題';
+}
+
+function selectSilkTarotStyle(styleKey) {
+  activeSilkTarotStyle = styleKey === 'jade' ? 'jade' : 'ivory';
+  document.querySelectorAll('.silk-pick-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-silk') === activeSilkTarotStyle);
+  });
+}
+
+function selectCultivationOpt(qIdx, optIdx) {
+  if (!currentSoulData || !currentQuizSession[qIdx]) return;
+  const item = currentQuizSession[qIdx];
+  const opt = item.opts[optIdx];
+  if (!opt) return;
+
+  currentCultPickedOptIdx[qIdx] = optIdx;
+  if (item.isHonesty) {
+    currentCultHonestyChoice = opt.maskTrap ? 'trap' : 'honest';
+  } else {
+    currentCultAnswers[qIdx] = opt.sc;
+  }
+
   for (let i = 0; i < 3; i++) {
     const btn = document.getElementById(`cultOpt_${qIdx}_${i}`);
     if (btn) btn.classList.toggle('active', i === optIdx);
   }
-  const doneCnt = currentCultAnswers.filter(x => x > 0).length;
+  const doneCnt = currentCultPickedOptIdx.filter(x => x >= 0).length;
   const badge = document.getElementById('cultProgressBadge');
-  if (badge) badge.textContent = doneCnt === 3 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 3 題`;
-  if (doneCnt === 3) {
+  if (badge) badge.textContent = doneCnt === 4 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 4 題`;
+  if (doneCnt === 4) {
     renderCultivationResult(true);
   }
 }
@@ -4335,7 +5356,7 @@ function renderCultivationResult(shouldSave = true) {
   const quizBox = document.getElementById('cultivationQuizBox');
   if (!host || !currentSoulData) return;
   const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
-  const res = computeCultivationResult(currentCultAnswers);
+  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const prevHist = loadCultivationHistory(currentSoulData.birthKey);
@@ -4361,6 +5382,12 @@ function renderCultivationResult(shouldSave = true) {
     growthHtml = `<div class="cult-growth-pill" style="background:#f5f0e2;color:#6b521f;border-color:#d9c497;">🗓️ 已記錄你今日（${todayStr}）嘅修行基線！過幾個月同部機返嚟覆測，會自動對比你升咗幾多級。</div>`;
   }
 
+  const maskBannerHtml = res.maskNote ? `
+    <div style="margin-top:10px;padding:10px 13px;border-radius:10px;background:#fff6ea;border:1.4px solid #dca862;color:#6e3f0e;font-size:0.82rem;line-height:1.58;font-weight:700;">
+      ${res.maskNote}
+    </div>
+  ` : '';
+
   const gateRowsHtml = currentSoulData.questions.map((q, idx) => {
     const sc = currentCultAnswers[idx];
     const gPct = sc === 3 ? 92 : sc === 2 ? 62 : 28;
@@ -4379,19 +5406,20 @@ function renderCultivationResult(shouldSave = true) {
         </div>
         ${lockedGate ? `
           <div style="color:#7c6334;background:#faf4e4;border:1px dashed #d6bc84;border-radius:7px;padding:7px 10px;font-size:0.8rem;">
-            🔒 <strong>已偵測到此關嘅專屬突破方案</strong>——升級 16 頁完整典藏命書 PDF，即時解鎖「兩副面孔完整拆解 × 壓力底牌 × ${currentSoulData.flowYear} 針對性修煉破局心法」！
+            🔒 <strong>已偵測到此關嘅專屬突破方案</strong>——升級 17 頁完整典藏命書 PDF，即時解鎖「兩副面孔完整拆解 × 壓力底牌 × ${currentSoulData.flowYear} 針對性修煉破局心法」！
           </div>
         ` : `<div style="color:#2d261e;">💡 ${adviceTxt}</div>`}
       </div>
     `;
   }).join('');
 
+  const defSilk = currentSoulData.defaultSilkStyle || 'ivory';
   host.innerHTML = `
     <div class="cult-result-scroll">
       <div class="cult-realm-top">
         <div class="cult-seal" style="background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
         <div style="flex:1;min-width:220px;">
-          <div style="font-size:0.76rem;font-weight:800;color:#8c5c16;letter-spacing:0.06em;">${currentSoulData.userName} 專屬宋韻修行境階（${res.realm.code}）</div>
+          <div style="font-size:0.76rem;font-weight:800;color:#8c5c16;letter-spacing:0.06em;">${currentSoulData.userName} 專屬宋韻修行境階（${res.realm.code} · ${res.scarcity}）</div>
           <div style="font-size:1.22rem;font-weight:900;color:#1d1710;margin-top:2px;">【${res.realm.title}】<span style="font-size:0.96rem;color:${res.realm.accentColor};margin-left:6px;">先天死穴已化解 ${res.pct}%</span></div>
           <div class="cult-meter-bg"><div class="cult-meter-fill" style="width:${res.pct}%;"></div></div>
           <div style="font-size:0.84rem;color:#3d3326;line-height:1.55;">${res.realm.summary}</div>
@@ -4399,22 +5427,33 @@ function renderCultivationResult(shouldSave = true) {
         </div>
       </div>
 
+      ${maskBannerHtml}
       <div class="cult-gate-list">${gateRowsHtml}</div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;">
-        <button type="button" class="btn btn-poster" style="width:auto;padding:8px 14px;font-size:0.82rem;" onclick="downloadCultivationCardPng()">📸 下載專屬宋韻修行打卡圖（IG Story / 留念）</button>
-        ${isPublicFree ? `<button type="button" class="btn btn-gold" style="width:auto;padding:8px 14px;font-size:0.82rem;" onclick="openOrderModal('personal')">🔓 解鎖完整三層深度刻劃＋16頁命書 PDF →</button>` : ''}
+      <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,253,247,0.78);border:1px solid #dfd0b0;">
+        <div style="font-size:0.76rem;font-weight:800;color:#6e521e;margin-bottom:7px;">🖼️ 選擇 9:16 故宮古絹修行牌底色（已按你命格「${defSilk === 'jade' ? '武士俠氣' : '文人雅士'}」自動配對，亦可自由切換）：</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'ivory' ? 'active' : ''}" data-silk="ivory" onclick="selectSilkTarotStyle('ivory')">
+            📜 暖米黃古絹（文士宣和裝）${defSilk === 'ivory' ? ' ★推薦' : ''}
+          </button>
+          <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'jade' ? 'active' : ''}" data-silk="jade" onclick="selectSilkTarotStyle('jade')">
+            🗡️ 故宮石青絹（武士石青裝）${defSilk === 'jade' ? ' ★推薦' : ''}
+          </button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
+          <button type="button" class="btn btn-poster" style="width:auto;padding:9px 16px;font-size:0.84rem;" onclick="downloadCultivationCardPng()">📸 下載 9:16 宋韻古絹修行牌（IG Story / 附掃碼 QR）</button>
+          ${isPublicFree ? `<button type="button" class="btn btn-gold" style="width:auto;padding:9px 15px;font-size:0.82rem;" onclick="openOrderModal('personal')">🔓 解鎖完整三層深度刻劃＋17頁命書 PDF →</button>` : ''}
+        </div>
       </div>
     </div>
   `;
 
-  // Sync live PDF section in #t-bazi if present
   refreshSoulPdfSection();
 }
 
 function buildSoulPdfSectionHtml(soul) {
-  const answered = currentCultAnswers.every(x => x > 0);
-  const res = answered ? computeCultivationResult(currentCultAnswers) : null;
+  const answered = currentCultAnswers.every(x => x > 0) && currentCultHonestyChoice !== null;
+  const res = answered ? computeCultivationResult(currentCultAnswers, currentCultHonestyChoice) : null;
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const cultSummaryHtml = answered ? `
@@ -4481,160 +5520,302 @@ function refreshSoulPdfSection() {
   if (tmp.firstElementChild) host.replaceWith(tmp.firstElementChild);
 }
 
-async function downloadCultivationCardPng() {
-  if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
-  const res = computeCultivationResult(currentCultAnswers);
-  const W = 1080, H = 1350;
+// Helper: rounded rect & museum arch path for 9:16 Song Silk Tarot Card
+function traceRoundedRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function traceMuseumArch(ctx, x, y, w, h, rTop, rBot) {
+  const rt = Math.min(rTop, w / 2);
+  const rb = Math.min(rBot, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x, y + rt);
+  ctx.arc(x + w / 2, y + rt, rt, Math.PI, 0, false);
+  ctx.lineTo(x + w, y + h - rb);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rb, y + h);
+  ctx.lineTo(x + rb, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rb);
+  ctx.closePath();
+}
+
+function drawScannableQrOnCanvas(ctx, x, y, size, fg, bg) {
+  const N = SONGYUN_QR_25.length; // 25
+  const quiet = 2;
+  const cell = size / (N + quiet * 2);
+  ctx.fillStyle = bg;
+  traceRoundedRect(ctx, x, y, size, size, 10);
+  ctx.fill();
+  ctx.fillStyle = fg;
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (SONGYUN_QR_25[r][c] === '1') {
+        ctx.fillRect(
+          Math.floor(x + (c + quiet) * cell),
+          Math.floor(y + (r + quiet) * cell),
+          Math.ceil(cell),
+          Math.ceil(cell)
+        );
+      }
+    }
+  }
+}
+
+async function renderCultivationTarotCanvas(styleOverride = null) {
+  if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return null;
+  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
+  const th = SILK_TAROT_THEMES[styleOverride || activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory'] || SILK_TAROT_THEMES.ivory;
+
+  const W = 1080, H = 1920; // Exact 9:16 IG Story Full HD
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // 1. Background parchment + Realm artwork backdrop (modular swap via CULTIVATION_REALM_CONFIG)
-  ctx.fillStyle = '#f6efe0';
+  // 1. Authentic Song Silk Background (暖米黃古絹 or 故宮石青絹)
+  const bgGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
+  bgGrad.addColorStop(0, th.bgStops[0]);
+  bgGrad.addColorStop(0.55, th.bgStops[1]);
+  bgGrad.addColorStop(1, th.bgStops[2]);
+  ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
+
+  // Subtle deterministic silk/xuan-paper texture grain (zero plastic smoothness)
+  ctx.fillStyle = th.grainColor;
+  let seed = 19930303;
+  for (let i = 0; i < 4200; i++) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const gx = (seed % W);
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const gy = (seed % H);
+    ctx.fillRect(gx, gy, (i % 3 === 0) ? 2 : 1, 1);
+  }
+
+  // 2. Museum Double Gold Frame (宋代宣和裝雙線金框)
+  const pad = 40;
+  traceRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 34);
+  ctx.fillStyle = th.frameFill;
+  ctx.fill();
+  ctx.strokeStyle = th.bOuter;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  traceRoundedRect(ctx, pad + 14, pad + 14, W - (pad + 14) * 2, H - (pad + 14) * 2, 24);
+  ctx.strokeStyle = th.bInner;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // 3. Top Header Row
+  const innerL = 90, innerR = W - 90;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = th.kicker;
+  ctx.font = '800 27px "Noto Serif TC", "PMingLiU", serif';
+  ctx.fillText(`玄機合參・${th.styleTitle}`, innerL, 114);
+
+  // Scarcity Pill (Top-Right)
+  ctx.font = '800 23px "Microsoft JhengHei", sans-serif';
+  const pillText = res.scarcity;
+  const pillW = Math.max(255, ctx.measureText(pillText).width + 46);
+  const pillH = 48, pillX = innerR - pillW, pillY = 90;
+  const pGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+  pGrad.addColorStop(0, th.pillBg1);
+  pGrad.addColorStop(1, th.pillBg2);
+  traceRoundedRect(ctx, pillX, pillY, pillW, pillH, 24);
+  ctx.fillStyle = pGrad;
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = th.pillTxt;
+  ctx.fillText(pillText, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+  // 4. Semicircular Museum Arch Window with User's Own 40-Painting Song Ink Art!
+  const archX = innerL, archY = 168, archW = innerR - innerL, archH = 1018;
+  const archTopR = archW / 2;
+  ctx.save();
+  traceMuseumArch(ctx, archX, archY, archW, archH, archTopR, 24);
+  ctx.clip();
+
+  let imgLoaded = false;
   try {
+    const imgSrc = currentSoulData.inkSrc || res.realm.bgImg;
     const img = await new Promise((resolve, reject) => {
       const im = new Image();
       im.crossOrigin = 'anonymous';
       im.onload = () => resolve(im);
       im.onerror = reject;
-      im.src = res.realm.bgImg;
+      im.src = imgSrc;
     });
-    const headerH = 440;
-    const scale = Math.max(W / img.width, headerH / img.height);
-    const dw = img.width * scale, dh = img.height * scale;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, W, headerH); ctx.clip();
-    ctx.drawImage(img, (W - dw) / 2, (headerH - dh) / 2, dw, dh);
-    const grad = ctx.createLinearGradient(0, 0, 0, headerH);
-    grad.addColorStop(0, 'rgba(24,18,12,0.35)');
-    grad.addColorStop(0.65, 'rgba(24,18,12,0.18)');
-    grad.addColorStop(1, '#f6efe0');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, headerH);
-    ctx.restore();
+    // Wide 16:9 Song ink paintings have hero + peaks in the LEFT 64% (right 36% is calligraphy margin)
+    const cropW = img.width > img.height * 1.3 ? img.width * 0.64 : img.width;
+    const scale = Math.max(archW / cropW, archH / img.height);
+    const drawW = img.width * scale;
+    const drawH = img.height * scale;
+    // Align left-center so hero & mountains fill the arch with ZERO blank right calligraphy edge
+    const drawX = archX - Math.max(0, (cropW * scale - archW) * 0.36);
+    const drawY = archY + (archH - drawH) * 0.42;
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    imgLoaded = true;
   } catch (e) {
-    const grad = ctx.createLinearGradient(0, 0, 0, 420);
-    grad.addColorStop(0, '#3a2d1d'); grad.addColorStop(1, '#f6efe0');
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 420);
+    const fb = ctx.createLinearGradient(archX, archY, archX, archY + archH);
+    fb.addColorStop(0, '#c8d6cc'); fb.addColorStop(1, '#2a3d39');
+    ctx.fillStyle = fb;
+    ctx.fillRect(archX, archY, archW, archH);
   }
 
-  // 2. Outer Song-dynasty gold double frame
-  ctx.strokeStyle = '#c59d4f'; ctx.lineWidth = 3;
-  ctx.strokeRect(32, 32, W - 64, H - 64);
-  ctx.strokeStyle = 'rgba(197,157,79,0.45)'; ctx.lineWidth = 1.5;
-  ctx.strokeRect(46, 46, W - 92, H - 92);
+  // Seamless bottom ink vignette inside arch (ZERO tacky white frosted box!)
+  const vig = ctx.createLinearGradient(0, archY + archH * 0.54, 0, archY + archH);
+  vig.addColorStop(0, th.vigStops[0]);
+  vig.addColorStop(0.68, th.vigStops[1]);
+  vig.addColorStop(1, th.vigStops[2]);
+  ctx.fillStyle = vig;
+  ctx.fillRect(archX, archY, archW, archH);
 
-  // 3. Top Eyebrow & Brand Header
+  // Arch bottom title + carved vermilion seal
+  ctx.textAlign = 'left';
+  ctx.shadowColor = 'rgba(10, 10, 8, 0.78)';
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = th.ovSub;
+  ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`${res.realm.code.toUpperCase()} 修行境階 ｜ 先天死穴已化 ${res.pct}%`, archX + 36, archY + archH - 120);
+
+  ctx.fillStyle = th.ovTitle;
+  ctx.font = '900 68px "Noto Serif TC", "DFKai-SB", "PMingLiU", serif';
+  ctx.fillText(res.realm.title, archX + 34, archY + archH - 54);
+  ctx.shadowBlur = 0;
+
+  // Tilted Vermilion Stone Seal (bottom-right of arch)
+  const sealSz = 114;
+  const sealCX = archX + archW - 92, sealCY = archY + archH - 86;
+  ctx.save();
+  ctx.translate(sealCX, sealCY);
+  ctx.rotate(-0.055);
+  traceRoundedRect(ctx, -sealSz / 2, -sealSz / 2, sealSz, sealSz, 16);
+  ctx.fillStyle = '#9f2321';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(251, 244, 228, 0.72)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#fbf4e4';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#fff9ec';
-  ctx.font = '700 26px "Microsoft JhengHei", sans-serif';
-  ctx.fillText('玄機合參・宋韻命格館｜個人修煉境階打卡卷', W / 2, 108);
+  ctx.font = '900 38px "Noto Serif TC", "DFKai-SB", serif';
+  const seal4 = res.realm.title.split('・')[1] || res.realm.seal;
+  ctx.fillText(seal4.slice(0, 2), 0, -20);
+  ctx.fillText(seal4.slice(2, 4) || res.realm.seal, 0, 24);
+  ctx.restore();
 
-  // 4. Vermilion Square Seal + Realm Title Plaque
-  const plaqueY = 230, plaqueH = 310;
-  ctx.fillStyle = 'rgba(255, 252, 244, 0.94)';
-  ctx.fillRect(82, plaqueY, W - 164, plaqueH);
-  ctx.strokeStyle = '#b99042'; ctx.lineWidth = 2.5;
-  ctx.strokeRect(82, plaqueY, W - 164, plaqueH);
+  ctx.restore(); // end arch clip
 
-  // Seal
-  const sx = W / 2 - 48, sy = plaqueY - 46;
-  ctx.fillStyle = res.realm.sealColor;
-  ctx.fillRect(sx, sy, 96, 96);
-  ctx.strokeStyle = 'rgba(255,249,238,0.65)'; ctx.lineWidth = 3;
-  ctx.strokeRect(sx + 6, sy + 6, 84, 84);
-  ctx.fillStyle = '#fff9ee';
-  ctx.font = '800 32px "DFKai-SB", "PMingLiU", serif';
-  ctx.fillText(res.realm.seal[0] || '', W / 2, sy + 42);
-  ctx.fillText(res.realm.seal[1] || '', W / 2, sy + 78);
+  // Arch border stroke
+  traceMuseumArch(ctx, archX, archY, archW, archH, archTopR, 24);
+  ctx.strokeStyle = th.archBorder;
+  ctx.lineWidth = 3;
+  ctx.stroke();
 
-  ctx.fillStyle = '#8c5c16';
-  ctx.font = '700 26px "Microsoft JhengHei", sans-serif';
-  ctx.fillText(`${currentSoulData.userName} · ${res.realm.code} · ${res.realm.bgCaption}`, W / 2, plaqueY + 100);
-
-  ctx.fillStyle = '#1b150e';
-  ctx.font = '800 58px "DFKai-SB", "PMingLiU", serif';
-  ctx.fillText(`【${res.realm.title}】`, W / 2, plaqueY + 172);
-
-  // Progress bar
-  const barX = 160, barW = W - 320, barY = plaqueY + 210;
-  ctx.fillStyle = 'rgba(138,104,40,0.18)';
-  ctx.fillRect(barX, barY, barW, 20);
-  const bGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-  bGrad.addColorStop(0, '#c29234'); bGrad.addColorStop(1, '#1b7a4b');
-  ctx.fillStyle = bGrad;
-  ctx.fillRect(barX, barY, barW * (res.pct / 100), 20);
-
-  ctx.fillStyle = res.realm.accentColor;
-  ctx.font = '800 30px "Microsoft JhengHei", sans-serif';
-  ctx.fillText(`先天死穴已化解 ${res.pct}%`, W / 2, plaqueY + 275);
-
-  // Helper to wrap CJK text cleanly on canvas
-  const drawWrapped = (text, x, y, maxW, lineH, align = 'left') => {
-    ctx.textAlign = align;
-    let line = '', curY = y;
-    for (const ch of text) {
-      if (ctx.measureText(line + ch).width > maxW && line.length > 0) {
-        ctx.fillText(line, x, curY);
-        line = ch; curY += lineH;
-      } else { line += ch; }
+  // 5. Crisp Auto-Fitted Soul Hook Quote below arch (NEVER mid-word truncated!)
+  const fullQuote = (currentSoulData.hookQuote || '').trim();
+  const maxQuoteW = archW - 20;
+  const wrapBalancedLines = (txt, fontSize) => {
+    ctx.font = `700 ${fontSize}px "Noto Serif TC", "PMingLiU", serif`;
+    const semi = txt.split('；');
+    if (semi.length === 2) {
+      const l1 = semi[0] + '；', l2 = semi[1];
+      if (ctx.measureText(l1).width <= maxQuoteW && ctx.measureText(l2).width <= maxQuoteW) return [l1, l2];
     }
-    if (line) { ctx.fillText(line, x, curY); curY += lineH; }
-    return curY;
+    const lines = [];
+    let cur = '';
+    for (const ch of txt) {
+      if (ctx.measureText(cur + ch).width > maxQuoteW && cur.length > 0) {
+        lines.push(cur); cur = ch;
+      } else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    return lines;
   };
+  let qFontSize = 31;
+  let qLines = wrapBalancedLines(fullQuote, qFontSize);
+  if (qLines.length > 2) { qFontSize = 27; qLines = wrapBalancedLines(fullQuote, qFontSize); }
+  if (qLines.length > 3) { qFontSize = 24; qLines = wrapBalancedLines(fullQuote, qFontSize); }
 
-  // 5. Dual-Nature Soul Quote Block
-  let cy = 605;
-  ctx.fillStyle = '#a12b2b';
-  ctx.fillRect(92, cy - 28, 7, 130);
-  ctx.fillStyle = '#211912';
-  ctx.font = '800 34px "DFKai-SB", "PMingLiU", serif';
-  cy = drawWrapped(currentSoulData.hookQuote, 118, cy + 8, W - 210, 48, 'left');
+  ctx.textAlign = 'center';
+  ctx.fillStyle = th.quote;
+  ctx.font = `700 ${qFontSize}px "Noto Serif TC", "PMingLiU", serif`;
+  const qLineH = Math.round(qFontSize * 1.48);
+  const qStartY = 1280 - ((qLines.length - 1) * qLineH) / 2;
+  qLines.forEach((ln, idx) => ctx.fillText(ln, W / 2, qStartY + idx * qLineH));
 
-  // 6. 3-Gate Breakdown Cards
-  cy = Math.max(cy + 26, 775);
-  currentSoulData.questions.forEach((q, idx) => {
-    const sc = currentCultAnswers[idx];
-    const gPct = sc === 3 ? 92 : sc === 2 ? 62 : 28;
-    const tag = sc === 3 ? '已化煞為權' : sc === 2 ? '覺察拉鋸中' : '優先修煉主關';
-    const col = sc === 3 ? '#166534' : sc === 2 ? '#9a6700' : '#a32a2a';
-    ctx.fillStyle = '#fffdf8';
-    ctx.fillRect(88, cy, W - 176, 112);
-    ctx.strokeStyle = '#dfd0b0'; ctx.lineWidth = 1.8;
-    ctx.strokeRect(88, cy, W - 176, 112);
+  // 6. Three Sleek Attribute Bars Box
+  const boxX = innerL, boxY = 1364, boxW = innerR - innerL, boxH = 266;
+  traceRoundedRect(ctx, boxX, boxY, boxW, boxH, 22);
+  ctx.fillStyle = th.barsBg;
+  ctx.fill();
+  ctx.strokeStyle = th.barsBorder;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
 
+  const barDefs = [
+    { lbl: '自尊邊界', pct: currentCultAnswers[0] === 3 ? 92 : currentCultAnswers[0] === 2 ? 62 : 28 },
+    { lbl: '實戰定力', pct: currentCultAnswers[1] === 3 ? 92 : currentCultAnswers[1] === 2 ? 62 : 28 },
+    { lbl: '逆風穩態', pct: currentCultAnswers[2] === 3 ? 92 : currentCultAnswers[2] === 2 ? 62 : 28 }
+  ];
+  barDefs.forEach((b, i) => {
+    const ry = boxY + 58 + i * 74;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#251d14';
+    ctx.fillStyle = th.lbl;
     ctx.font = '800 26px "Microsoft JhengHei", sans-serif';
-    ctx.fillText(`${q.axis} · ${q.gateName}`, 114, cy + 42);
+    ctx.fillText(b.lbl, boxX + 34, ry);
+
+    const trX = boxX + 188, trW = boxW - 318, trH = 15;
+    traceRoundedRect(ctx, trX, ry - trH / 2, trW, trH, 8);
+    ctx.fillStyle = th.track;
+    ctx.fill();
+
+    const fg = ctx.createLinearGradient(trX, 0, trX + trW, 0);
+    fg.addColorStop(0, th.fill1);
+    fg.addColorStop(1, th.fill2);
+    traceRoundedRect(ctx, trX, ry - trH / 2, Math.max(24, trW * (b.pct / 100)), trH, 8);
+    ctx.fillStyle = fg;
+    ctx.fill();
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = col;
-    ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
-    ctx.fillText(`${tag}（${gPct}%）`, W - 114, cy + 42);
-
-    ctx.fillStyle = 'rgba(138,104,40,0.16)';
-    ctx.fillRect(114, cy + 66, W - 228, 16);
-    ctx.fillStyle = col;
-    ctx.fillRect(114, cy + 66, (W - 228) * (gPct / 100), 16);
-
-    cy += 130;
+    ctx.fillStyle = th.val;
+    ctx.font = '900 28px "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`${b.pct}%`, boxX + boxW - 34, ry);
   });
 
-  // 7. Footer Stamp
-  const todayStr = new Date().toISOString().slice(0, 10);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#75664f';
+  // 7. Bottom Serial + Real Scannable QR Code for songyundestiny.com
+  const serial = `NO. SY-LV${res.realm.idx + 1}-${String(res.pct).padStart(3, '0')}`;
+  const footY = 1742;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = th.footMain;
   ctx.font = '700 24px "Microsoft JhengHei", sans-serif';
-  ctx.fillText(`命盤係出廠設定，修為定後天境界 · 紀錄日期 ${todayStr}`, W / 2, H - 122);
-  ctx.fillStyle = '#8c6222';
-  ctx.font = '800 28px "Microsoft JhengHei", sans-serif';
-  ctx.fillText('SONGYUNDESTINY.COM  ·  玄機合參宋韻命格館', W / 2, H - 78);
+  ctx.fillText(`${serial} ｜ 掃碼測你的宋韻修行境階`, innerL, footY);
 
+  ctx.fillStyle = th.kicker;
+  ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`songyundestiny.com · ${currentSoulData.userName}（${currentSoulData.inkTitle || '宋韻原畫'}）`, innerL, footY + 42);
+
+  const qrSize = 118;
+  drawScannableQrOnCanvas(ctx, innerR - qrSize, footY - 38, qrSize, th.qrFg, th.qrBg);
+
+  return { canvas, res, th };
+}
+
+async function downloadCultivationCardPng() {
+  const out = await renderCultivationTarotCanvas();
+  if (!out) return;
+  const todayStr = new Date().toISOString().slice(0, 10);
   const link = document.createElement('a');
-  link.download = `${currentSoulData.userName}_宋韻修行_${res.realm.seal}_${todayStr}.png`;
-  link.href = canvas.toDataURL('image/png');
+  link.download = `${currentSoulData.userName}_宋韻修行牌_${out.th.styleTitle}_${out.res.realm.seal}_${todayStr}.png`;
+  link.href = out.canvas.toDataURL('image/png');
   link.click();
 }
 
@@ -9209,8 +10390,12 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   const starEmblemHtml = buildStarEmblemBarHtml(zw, true);
   const wallpaperCardHtml = buildLuckWallpaperCardHtml(p, bz);
   const soulData = buildSoulPortraitAndCultivation(p, bz, zw);
-  if (!currentSoulData || currentSoulData.birthKey !== soulData.birthKey) {
+  if (!currentSoulData || currentSoulData.birthKey !== soulData.birthKey || !currentQuizSession.length) {
     currentCultAnswers = [0, 0, 0];
+    currentCultPickedOptIdx = [-1, -1, -1, -1];
+    currentCultHonestyChoice = null;
+    currentQuizSession = buildRandomizedQuizSession(soulData);
+    activeSilkTarotStyle = soulData.defaultSilkStyle || 'ivory';
   }
   currentSoulData = soulData;
   const soulScrollHtml = renderSoulScrollCardHtml(soulData, true);
@@ -9347,17 +10532,17 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       </div>
     </div>
   `;
-  if (currentCultAnswers.some(x => x > 0)) {
-    currentCultAnswers.forEach((sc, qi) => {
-      if (sc > 0) {
-        const btn = document.getElementById(`cultOpt_${qi}_${sc - 1}`);
+  if (currentCultPickedOptIdx.some(x => x >= 0)) {
+    currentCultPickedOptIdx.forEach((oi, qi) => {
+      if (oi >= 0) {
+        const btn = document.getElementById(`cultOpt_${qi}_${oi}`);
         if (btn) btn.classList.add('active');
       }
     });
-    const doneCnt = currentCultAnswers.filter(x => x > 0).length;
+    const doneCnt = currentCultPickedOptIdx.filter(x => x >= 0).length;
     const badge = document.getElementById('cultProgressBadge');
-    if (badge) badge.textContent = doneCnt === 3 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 3 題`;
-    if (doneCnt === 3) renderCultivationResult(false);
+    if (badge) badge.textContent = doneCnt === 4 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 4 題`;
+    if (doneCnt === 4) renderCultivationResult(false);
   }
 }
 
