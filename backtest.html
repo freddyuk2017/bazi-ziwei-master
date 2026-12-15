@@ -3319,7 +3319,7 @@ function renderBtSoulHook() {
     '破軍': '對人率性反傳統、最憎被舊框框綁死'
   };
   const WORK_SHORT = {
-    '傷官配印格': '對事冷靜得像部數據機、講求底層邏輯與系統',
+    '傷官配印格': '對事極度講究理據同邏輯、只睇事實唔信空談',
     '傷官格': '做實事才華鋒芒極露、極憎蠢規矩同低效',
     '食神格': '做實事講質素與美感、靠深耕專長贏口碑',
     '食傷制殺格': '越到高壓難關越清醒、專啃別人搞唔掂嘅硬骨頭',
@@ -3328,7 +3328,7 @@ function renderBtSoulHook() {
     '正官格': '做實事一絲不苟、極重規則誠信與專業標準',
     '正印格': '做實事重深度累積、善於歸納整合與長線佈局',
     '偏印格': '做實事眼光極度刁鑽、專搵冷門破口與底層真相',
-    '正財格': '做實事極度務實計數、只信真實回報與現金流',
+    '正財格': '做實事極度務實計數、只信真實回報與累積',
     '偏財格': '做實事嗅覺極靈、反應快兼擅長整合資源搵機會',
     '建祿格': '做實事靠自己雙手打江山、主見強兼唔求人',
     '陽刃格': '做實事魄力極猛、遇強越強唔怕硬仗',
@@ -3362,9 +3362,9 @@ function renderBtSoulHook() {
     const hasPJ = [...shStars, ...qP.main, ...fP.main].some(s => s === '破軍' || s === '七殺');
     const hasFL = coreShas.includes('火星') || coreShas.includes('鈴星') || qP.sha.includes('火星');
     const hasKJ = cP.sha.includes('地空') || cP.sha.includes('地劫') || fP.sha.includes('地空') || fP.sha.includes('地劫');
-    if (hasPJ && hasFL && hasKJ) stClause = '一遇空白期或突發受挫，就會本能急躁先動手＋想搵新捷徑';
+    if (hasPJ && hasFL && hasKJ) stClause = '一遇長時間卡關或突發變故，就容易觸發「心急想即刻改弦易轍」開關';
     else if (hasPJ && hasFL) stClause = '壓力一來就會本能「先動手、後查證」，想即刻破局重洗';
-    else if (hasKJ) stClause = '見唔到實質回報就心慌，最頂唔順漫長空白期';
+    else if (hasKJ) stClause = '見唔到實質確定回音就心慌，最頂唔順漫長空白期';
     else if (coreShas.includes('擎羊')) stClause = '受壓踩到底線時容易口硬反擊、硬碰硬';
     else if (coreShas.includes('陀羅')) stClause = '越重大嘅決定越容易原地打轉、反覆糾結拖延';
     else if (coreShas.includes('鈴星')) stClause = '受壓表面極冷靜，實情暗中扣分忍到臨界點一次爆煲';
