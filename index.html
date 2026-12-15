@@ -1376,10 +1376,220 @@
   .site-disclaimer-footer li { margin-bottom: 2px; }
   .site-disclaimer-footer .disc-print-compact { display: none; }
 
+  /* 3D Soul Portrait & Song-Dynasty Cultivation Scale (三維靈魂刻劃 × 宋韻修行量表) */
+  .soul-scroll-box {
+    background: linear-gradient(180deg, #fffdf8 0%, #f9f3e3 100%);
+    border: 1.5px solid #d2b476;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    box-shadow: 0 8px 24px rgba(102, 74, 24, 0.08), inset 0 0 0 3px rgba(255, 253, 248, 0.9), inset 0 0 0 4px rgba(210, 180, 118, 0.35);
+    position: relative;
+  }
+  .soul-scroll-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .soul-scroll-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #8c5c16;
+    background: rgba(184, 139, 46, 0.12);
+    border: 1px solid rgba(184, 139, 46, 0.35);
+    border-radius: 999px;
+    padding: 3px 11px;
+  }
+  .soul-hook-quote {
+    font-family: "Noto Serif TC", "DFKai-SB", "PMingLiU", serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.62;
+    color: #1f1912;
+    border-left: 4px solid #a12b2b;
+    padding: 4px 0 4px 13px;
+    margin: 6px 0 12px;
+    background: linear-gradient(90deg, rgba(161, 43, 43, 0.05), transparent 85%);
+  }
+  .soul-layer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .soul-layer-row {
+    padding-top: 10px;
+    border-top: 1px dashed #dfd0b0;
+    font-size: 0.89rem;
+    line-height: 1.72;
+    color: #2b261f;
+  }
+  .soul-layer-row:first-child {
+    padding-top: 2px;
+    border-top: none;
+  }
+  .soul-layer-title {
+    font-weight: 800;
+    color: #7c4f12;
+    margin-bottom: 3px;
+    font-size: 0.91rem;
+  }
+  .soul-edu-note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: #f5eedc;
+    border: 1px solid #e0cfa8;
+    font-size: 0.8rem;
+    line-height: 1.58;
+    color: #554732;
+  }
+  .cult-wrap {
+    margin-top: 14px;
+    padding: 15px 17px;
+    border-radius: 12px;
+    background: #fffcf5;
+    border: 1.5px solid #d5bc86;
+  }
+  .cult-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cult-q-item {
+    padding: 10px 12px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+    background: #faf6eb;
+    border: 1px solid #e5d8bc;
+  }
+  .cult-q-label {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #262018;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .cult-opts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  @media (max-width: 720px) { .cult-opts { grid-template-columns: 1fr; } }
+  .cult-opt-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.2px solid #d8c8a6;
+    background: #ffffff;
+    color: #362e23;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .cult-opt-btn:hover { border-color: #a87a24; background: #fff9eb; }
+  .cult-opt-btn.active {
+    border-color: #9e2a2b;
+    background: linear-gradient(135deg, #fff5f2 0%, #fef0da 100%);
+    color: #211610;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(158, 42, 43, 0.14);
+  }
+  .cult-result-scroll {
+    margin-top: 12px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fcf8ee 0%, #f5ebd4 100%);
+    border: 1.8px solid #c29b4d;
+  }
+  .cult-realm-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .cult-seal {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    background: #9f2626;
+    color: #fff9ee;
+    font-family: "Noto Serif TC", "DFKai-SB", "PMingLiU", serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    line-height: 1.12;
+    letter-spacing: 2px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2.5px rgba(255, 249, 238, 0.55), 0 4px 12px rgba(159, 38, 38, 0.25);
+  }
+  .cult-meter-bg {
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(124, 93, 35, 0.15);
+    overflow: hidden;
+    margin: 6px 0 8px;
+  }
+  .cult-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b88b2e 0%, #1d7a4c 100%);
+    transition: width 0.35s ease;
+  }
+  .cult-gate-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .cult-gate-row {
+    background: rgba(255, 253, 248, 0.88);
+    border: 1px solid #e2d3b1;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 0.83rem;
+    line-height: 1.58;
+  }
+  .cult-growth-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    background: #e9f7ef;
+    color: #166534;
+    border: 1px solid #a7dfc0;
+  }
+
+
   @media print {
     @page { size: A4 portrait; margin: 10mm 10mm; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { background: #ffffff !important; font-size: 10.2pt; }
+    .cult-quiz-interactive { display: none !important; }
+    #soulEasyScrollBox { display: none !important; }
+    .soul-pdf-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; padding: 12px 15px !important; }
+    .soul-pdf-section .soul-hook-quote { font-size: 0.98rem !important; margin: 5px 0 9px !important; }
+    .soul-pdf-section .soul-layer-row { font-size: 0.82rem !important; line-height: 1.56 !important; padding-top: 7px !important; }
+    .soul-pdf-section .soul-edu-note { font-size: 0.75rem !important; padding: 7px 10px !important; margin-top: 7px !important; }
+    .soul-pdf-section .cult-gate-row { font-size: 0.76rem !important; padding: 6px 9px !important; line-height: 1.46 !important; }
+    .soul-easy-compact { padding: 9px 12px !important; margin: 7px 0 !important; }
+    .soul-easy-compact .soul-hook-quote { font-size: 0.92rem !important; margin: 3px 0 5px !important; }
+    .soul-easy-compact .soul-layer-row { font-size: 0.78rem !important; line-height: 1.48 !important; padding-top: 4px !important; }
     #ritualRoot, #inkBloomOverlay, header .badge-priv, .tabs, .layout > div:first-child, .no-print, button { display: none !important; }
     .print-only { display: block !important; }
     body.ritual-active > header, body.ritual-active > .container { display: block !important; }
@@ -3280,6 +3490,1152 @@ function buildMasterThesis(bz, zw, p) {
     firstMed, zwType, mingStars, intake, intakeSummary: intakeLines.join(' ＋ '),
     calibrationHtml
   };
+}
+
+// ============================================================================
+// 5A-2. 3D SOUL PORTRAIT × SONG-DYNASTY CULTIVATION SCALE (7分犀利＋3分解藥)
+// ============================================================================
+// 模組化境階打卡圖庫（日後可隨時替換為各境階專屬原創國風打卡畫作）
+const CULTIVATION_REALM_CONFIG = [
+  {
+    idx: 0, code: 'Lv.1', title: '一境・凡塵初悟', shortTitle: '一境・凡塵初悟',
+    seal: '初悟', sealColor: '#9f2626', accentColor: '#9f2626',
+    minScore: 3, maxScore: 4,
+    summary: '先天原廠本能仲佔緊上風——唔使灰心，睇清呢三道死穴開關，已經贏過九成矇查查硬衝嘅人。',
+    bgImg: 'assets/seasons/winter.webp', bgCaption: '寒冬蓄勢・靜待破冰'
+  },
+  {
+    idx: 1, code: 'Lv.2', title: '二境・定心立界', shortTitle: '二境・定心立界',
+    seal: '立界', sealColor: '#256b5e', accentColor: '#256b5e',
+    minScore: 5, maxScore: 6,
+    summary: '你已經擁有清晰嘅自我覺察，開始識得同情緒本能拔河、為自己立底線——守穩關鍵嗰一關即刻再上一層樓。',
+    bgImg: 'assets/seasons/spring.webp', bgCaption: '初春破土・立界成形'
+  },
+  {
+    idx: 2, code: 'Lv.3', title: '三境・化煞為權', shortTitle: '三境・化煞為權',
+    seal: '化煞', sealColor: '#9e6b14', accentColor: '#9e6b14',
+    minScore: 7, maxScore: 8,
+    summary: '相當罕見嘅高段位！你已憑後天閱歷同自律，將大部分先天死穴轉化做實戰優勢，只差最後一關守死底線。',
+    bgImg: 'assets/seasons/autumn.webp', bgCaption: '金秋收斂・化煞成器'
+  },
+  {
+    idx: 3, code: 'Lv.4', title: '四境・圓融宗師', shortTitle: '四境・圓融宗師',
+    seal: '宗師', sealColor: '#6d2e5b', accentColor: '#6d2e5b',
+    minScore: 9, maxScore: 9,
+    summary: '極致高階演繹！你已經徹底駕馭自己張命盤，唔再俾原廠情緒牽住鼻哥走，係少數真正做得到「知命改命」嘅人。',
+    bgImg: 'assets/seasons/summer.webp', bgCaption: '盛夏圓滿・宗師自如'
+  }
+];
+
+const SOUL_MING_DB = {
+  '紫微': {
+    short: '對人極重格局同威嚴、唔肯輕易低頭',
+    deep: '喺人際同公眾場合，你自尊心極強、好注重格調同別人點評價自己，最憎被人輕視或當眾落台；好多時表面表現得從容有底氣，其實內心極度介意有冇贏到應有嘅尊重。',
+    gateName: '第一關・面子與孤傲關',
+    q: '當有人當眾否定你嘅方案，或者你發覺身邊人唔太認同你時，你通常第一反應係？',
+    opts: [
+      { sc: 1, txt: '表面忍住，內心好唔服氣甚至暗中疏遠對方' },
+      { sc: 2, txt: '當下會有啲唔舒服，但冷靜一陣會分析佢講得啱唔啱' },
+      { sc: 3, txt: '只要對結果有利，即刻放下身段照單全收唔介意面子' }
+    ],
+    lowFix: '記住「受軟唔受硬」係你最大罩門——遇到逆耳忠言，先同自己講「對方針對件事唔係針對我份人」，收起孤傲反而贏到最高威信。',
+    highPraise: '你已經修到「有帝王格局而無帝王傲氣」，肯聽真話嘅紫微坐命先至係真正能成大業嘅高階版！'
+  },
+  '天機': {
+    short: '對人表面隨和客氣、腦海卻每秒推演十步',
+    deep: '同人相處時你反應極快、好識睇眉頭眼額講得體說話，表面睇落好隨和易溝通；但實情你內心極度敏感多慮，對方一句語氣微變、一個已讀不回，你腦海已經自動推演出五個最壞版本。',
+    gateName: '第一關・多慮與猶豫關',
+    q: '同重要對象／合作夥伴溝通完，對方反應稍微冷淡，你會點？',
+    opts: [
+      { sc: 1, txt: '夜晚係咁回帶諗係咪講錯嘢，搞到自己心煩失眠' },
+      { sc: 2, txt: '會腦補一陣，但識得叫停自己唔好再亂估' },
+      { sc: 3, txt: '唔浪費時間猜心，有疑問直接大方開口確認事實' }
+    ],
+    lowFix: '幫自己立一條規矩：「所有未經證實嘅揣測，超過 10 分鐘就當假設清零」，唔好用超強腦力去折磨自己。',
+    highPraise: '你成功將天機嘅「多疑內耗」轉化做「冷靜洞察」，唔亂猜心反而令你嘅智謀發揮到極致！'
+  },
+  '太陽': {
+    short: '對人慷慨撐場要面子、從來唔肯輕易示弱',
+    deep: '面對朋友同屋企人，你天生有股照顧者同大家長氣場，寧願自己蝕底啲、攰啲都要撐住個場面；死穴係愛面子唔肯示弱，明明已經透支到頂，人哋問起你仲會笑住講「冇事、我搞得掂」。',
+    gateName: '第一關・好強與過度付出關',
+    q: '當身邊人搵你幫手，但你自己其實已經忙到透支、壓力好大時，你會？',
+    opts: [
+      { sc: 1, txt: '唔好意思推，硬著頭皮照接，做完又暗暗覺得冇人錫自己' },
+      { sc: 2, txt: '掙扎一陣會揀重要嘅先幫，但拒絕人依然有罪疚感' },
+      { sc: 3, txt: '清楚畫出界線，坦白講自己狀態唔許可、唔做爛好人' }
+    ],
+    lowFix: '太陽最高級嘅照亮係「先保住自己唔好燒乾」——學識坦然講「今次我幫唔到」，真正珍惜你嘅人唔會因此離開。',
+    highPraise: '你已經走出「幫晒全世界但耗盡自己」嘅宿命，懂得留光俾自己嘅太陽先會越老越貴氣！'
+  },
+  '武曲': {
+    short: '對人直率講原則、口硬心軟唔識講肉麻話',
+    deep: '你喺人際相處上極講實事求是同承諾，憎虛偽客套；缺點係一認真起上嚟語氣偏硬偏直，明明出發點係為對方好、做咗好多實際功夫，卻成日因為唔識講軟話而令身邊人覺得你太冷酷強硬。',
+    gateName: '第一關・剛硬與語氣關',
+    q: '當親近嘅人做咗個你覺得好唔理性嘅決定，你通常點開聲？',
+    opts: [
+      { sc: 1, txt: '直接一針見血拆穿弊端，結果傾傾吓變拗撬收場' },
+      { sc: 2, txt: '忍住唔鬧但講嘢仲係偏冷偏硬，事後先補鑊' },
+      { sc: 3, txt: '先肯定對方感受，再用平靜語氣幫佢拆解利弊' }
+    ],
+    lowFix: '武曲本來就係「實戰將軍」，只要喺講道理前多加 10 秒「先順毛、後拆局」，你嘅影響力會即刻倍增。',
+    highPraise: '你成功修出「外柔內剛」嘅武曲高階版——既有鐵血執行力，又唔會用硬語氣傷到真正在意你嘅人！'
+  },
+  '天同': {
+    short: '對人溫和怕尷尬、最憎正面起衝突',
+    deep: '你天生好相處、重氣氛同情緒價值，喺朋友圈入面多數係潤滑劑；但真正嘅盲點係「太怕起衝突、太易心軟」，明明件事觸碰到你底線，你都會先忍咗佢、逃避攤牌，直到忍無可忍先突然疏遠。',
+    gateName: '第一關・心軟與逃避衝突關',
+    q: '遇到有人越界佔你便宜或令你好唔舒服，你通常點處理？',
+    opts: [
+      { sc: 1, txt: '怕尷尬唔敢直接講，自己吞落肚之後默默避開對方' },
+      { sc: 2, txt: '會用好婉轉嘅暗示提醒，但對方唔收貨就唔知點算' },
+      { sc: 3, txt: '保持禮貌但態度堅定，即場清晰講明自己嘅底線' }
+    ],
+    lowFix: '天同修煉嘅第一步唔係變惡，而係明白「講清楚底線先係長久關係嘅保護傘」——唔講只會累積隱性怨氣。',
+    highPraise: '你已經將天同嘅「逃避軟弱」升級做「溫柔而堅定」，既有好人緣又無人恰得到你！'
+  },
+  '廉貞': {
+    short: '對人極重自尊底線、愛恨分明好記細節',
+    deep: '你表面識睇場合做人、應對得體，骨子裡其實自尊心極強兼勝負慾重；人哋對你好一分你記一世，但只要有人踩中你尊嚴或背叛信任，你內心會即刻築起冰牆，外表仲可以保持冷靜體面。',
+    gateName: '第一關・自尊心結與執念關',
+    q: '當你覺得俾人誤會、或者對方一句說話無意中踩到你自尊時，你會？',
+    opts: [
+      { sc: 1, txt: '表面唔出聲，內心暗暗記低兼反覆諗幾日放唔低' },
+      { sc: 2, txt: '當下會有刺痛感，但識得抽離一陣唔俾心結發酵' },
+      { sc: 3, txt: '快速分清「對方無心定有意」，唔值得嘅人直接翻頁唔內耗' }
+    ],
+    lowFix: '廉貞係「囚星」，唯一困得住你嘅唔係別人，而係你自己記住唔放嘅情緒心結——識得主動「清倉翻頁」即刻開運。',
+    highPraise: '你已練就高階廉貞嘅「清醒界線感」：重原則卻唔被自尊執念綁架，氣場極之難得！'
+  },
+  '天府': {
+    short: '對人穩重得體有分寸、內心卻好難真正交底',
+    deep: '外人眼中你成熟穩陣、處事大方有條理，好似乜都撐得住；但實情你防備心同保護色極重，對外永遠保留三成底牌，就算內心有焦慮或壓力，都極少向身邊人坦白，慣咗自己一個人死扛。',
+    gateName: '第一關・過度防備與守舊關',
+    q: '面對一個全新領域或新拍檔提出嘅破格建議，你通常第一反應係？',
+    opts: [
+      { sc: 1, txt: '本能先搵佢有咩風險漏洞，寧願守返舊方法最穩陣' },
+      { sc: 2, txt: '表面客氣認同，心底仲係高度戒備要睇好耐先敢試' },
+      { sc: 3, txt: '劃出可控試錯成本，既守住底線又敢擁抱新機會' }
+    ],
+    lowFix: '天府最大嘅價值係「守成」，最大嘅盲點係「怕失控而錯過升級」——用小注試錯代替全盤拒絕，格局會闊一倍。',
+    highPraise: '你做到「穩而不守舊、謹慎而不封閉」，呢個正係天府星最難修成嘅大格局境界！'
+  },
+  '太陰': {
+    short: '對人溫柔細膩識照顧感受、內心極易敏感收埋',
+    deep: '你天生觀察力極細微、好懂得顧及別人感受，給人舒服溫潤嘅感覺；但你嘅死穴係太容易受身邊人情緒同評價影響，唔開心唔會當面發作，只會收埋喺心入面慢慢發酵、自己消耗自己。',
+    gateName: '第一關・敏感收埋與自我消化關',
+    q: '同重視嘅人有意見分歧、覺得委屈時，你通常點處理？',
+    opts: [
+      { sc: 1, txt: '收埋唔講，希望對方自己察覺，越等越心淡' },
+      { sc: 2, txt: '會先自己消化一輪，儲夠勇氣先慢慢講出少少' },
+      { sc: 3, txt: '平靜直接講出自己感受與需要，唔俾委屈過夜' }
+    ],
+    lowFix: '太陰最怕「你唔講、人哋估唔到、你又暗中扣分」——把 30% 嘅敏感轉成坦白溝通，感情同事業都會順暢一倍。',
+    highPraise: '你已經修到「細膩而唔玻璃心」，保留咗太陰嘅溫柔洞察，又無再為別人眼光內耗自己！'
+  },
+  '貪狼': {
+    short: '對人魅力強識炒熱氣氛、內心卻極怕沉悶無火花',
+    deep: '你喺社交場合極識執生、眼界廣又懂人情世故，好快就能同唔同圈子打成一片；但真正認識你先知，你骨子裡慾望同好奇心極強，一旦段關係或者份工變得重複乏味，你內心會極速抽離想搵新刺激。',
+    gateName: '第一關・分心誘惑與定力關',
+    q: '當手上做緊件長線但暫時好沉悶嘅事，旁邊突然出現個更吸引嘅新機會，你會？',
+    opts: [
+      { sc: 1, txt: '即刻心郁郁想兩邊一齊搞，結果精力分散兩頭唔到岸' },
+      { sc: 2, txt: '會忍唔住去了解八卦下，過一輪先拉返自己回正軌' },
+      { sc: 3, txt: '先將主線做到交付標準，有餘力先按計劃探索新方向' }
+    ],
+    lowFix: '貪狼唔係要壓抑慾望，而係「先專注打穿一個點」——你嘅天賦一旦加上定力，爆發力會遠超普通人。',
+    highPraise: '你成功修成「貪狼入廟、化慾為才」嘅高階境！既有才華人緣又有聚焦定力，非常難得！'
+  },
+  '巨門': {
+    short: '對人眼光銳利一眼睇穿破綻、講真話易刺痛人',
+    deep: '你頭腦極之清醒、對虛偽同邏輯漏洞有雷達級敏感度，唔會隨便被表面包裝呃到；但死穴係容易「先睇缺點、後睇優點」，有時一句出於求真嘅直白評論，喺別人耳中會變成尖酸挑剔而惹來無謂是非。',
+    gateName: '第一關・口鋒與是非猜忌關',
+    q: '見到身邊人做錯事或講啲好有漏洞嘅觀點時，你通常點回應？',
+    opts: [
+      { sc: 1, txt: '忍唔住即刻拆台指正，事後對方黑面先知得罪咗人' },
+      { sc: 2, txt: '有時會衝口而出，講完識得補一句打圓場' },
+      { sc: 3, txt: '分清楚「值唔值得講」——必要時先肯定再提關鍵建議' }
+    ],
+    lowFix: '巨門一旦修好「口德同表達節奏」，就會由惹是非變成極具權威感嘅頂級顧問、律師、評論家或軍師！',
+    highPraise: '你已經將巨門嘅「利口是非」轉化做「一語中的嘅專業說服力」，呢個正係巨門最高階演繹！'
+  },
+  '天相': {
+    short: '對人極重體面與別人口碑、自尊心極強',
+    deep: '面對真人同社交場合，你非常在意別人嘅眼光同自己嘅形象體面，講求公平公道、唔想俾人覺得你失禮或唔專業；表面斯文有禮、照顧大局，但內心其實自尊極高，好怕喺人前出醜或被錯怪。',
+    gateName: '第一關・他人眼光與體面關',
+    q: '當你需要做一個對自己最有利、但可能會令身邊某啲人唔開心嘅決定時，你會？',
+    opts: [
+      { sc: 1, txt: '顧忌人哋點睇，糾結好耐甚至勉強自己去遷就' },
+      { sc: 2, txt: '內心依然好在意評價，但最後都會按理性原則拍板' },
+      { sc: 3, txt: '分清「禮貌體面」同「個人原則」，該堅持時絕唔被人情綁架' }
+    ],
+    lowFix: '天相天生係好協調者，修煉重點係分清「尊重對方」唔等於「要對方滿意」——守住自己原則先會贏得真正敬重。',
+    highPraise: '你已經活出天相最高階嘅「公道掌印格」：既保持體面修養，又完全唔會被別人口水牽住走！'
+  },
+  '天梁': {
+    short: '對人重道義有長輩風範、暗中卻有套嚴格標準尺',
+    deep: '你天生帶住一股保護弱小、講原則同操心大局嘅氣質，身邊人遇難題都鍾意搵你商量；但你嘅隱性盲點係「容易不知不覺變咗說教」或者把責任攬上身，覺得人哋唔夠成熟而暗暗勞心。',
+    gateName: '第一關・操心說教與原則執拗關',
+    q: '見到身邊人明明揀錯路、仲唔聽你苦口婆心勸告時，你通常會？',
+    opts: [
+      { sc: 1, txt: '忍唔住再三叮囑甚至長篇講道理，搞到兩邊都有壓力' },
+      { sc: 2, txt: '心裡仲係好操心，但逼自己講完重點就收聲' },
+      { sc: 3, txt: '點到即止、尊重對方自己承擔結果，唔代人扛因果' }
+    ],
+    lowFix: '天梁最值錢嘅智慧係「俾建議但唔搶對方人生嘅軚盤」——放下過度操心，你嘅貴人運反而會更旺。',
+    highPraise: '你已經修到「慈悲而不說教、有原則而不古板」嘅高階天梁境界，極具長線信任感！'
+  },
+  '七殺': {
+    short: '對人愛憎分明氣場硬朗、絕唔拖泥帶水',
+    deep: '你性格獨立果斷、唔鍾意玩虛頭巴腦嘅彎彎繞繞，認定一件事或者一個人可以全情投入，一旦睇穿對方唔靠譜就會極速斬纜；死穴係氣場太銳利，順境似戰神，逆境容易變得孤獨硬扛、唔肯向人開口。',
+    gateName: '第一關・硬扛與極端翻臉關',
+    q: '當你對一個人或一件事徹底失望、覺得被拖後腿時，你通常會？',
+    opts: [
+      { sc: 1, txt: '直接快刀斬亂麻徹底切割，寧願自己硬食晒所有後果' },
+      { sc: 2, txt: '當下好想斬纜，但會俾對方一次機會講清楚先定案' },
+      { sc: 3, txt: '冷靜評估長遠利益再決定去留，絕唔因一時火氣斷自己後路' }
+    ],
+    lowFix: '七殺有開疆拓土嘅勇氣，加多一分「留有餘地、借力打力」嘅柔軟度，成事效率會高幾倍。',
+    highPraise: '你已經將七殺嘅「孤剛硬拚」修煉成「收放自如嘅決斷力」，既有魄力又識留後路！'
+  },
+  '破軍': {
+    short: '對人率性反傳統、最憎被舊框框綁死',
+    deep: '你天生有強烈嘅開創同革新氣場，睇唔慣死板規矩同虛偽客套，好容易憑直覺大刀闊斧改寫現狀；但喺人際上容易因為太直爽、節奏變得太快，令身邊步調慢嘅人跟唔切而產生隔膜。',
+    gateName: '第一關・嫌舊破局與人際磨合關',
+    q: '當現有合作模式或關係仲運作緊、但你已經覺得沉悶唔夠好時，你會？',
+    opts: [
+      { sc: 1, txt: '忍唔住想大改特改甚至推倒重來，先斬後奏' },
+      { sc: 2, txt: '內心好想推翻，但會先同相關人溝通下試水溫' },
+      { sc: 3, txt: '保留行得通嘅核心，只針對痛點做有退路嘅漸進升級' }
+    ],
+    lowFix: '破軍最犀利係「先破後立」，而最高階嘅破軍係「未立好新橋之前、絕唔亂拆舊橋」。',
+    highPraise: '你成功修成「破而有度、立而有根」嘅革新者境界，創造力同穩定度兼得！'
+  }
+};
+
+const SOUL_WORK_DB = {
+  '傷官配印格': {
+    short: '對事冷靜得像部數據機、講求底層邏輯與系統',
+    deep: '一旦切換去「做實事、要結果」模式，你會瞬間收起多餘情緒，展現極強嘅系統思維同批判捉錯觸覺——唔信空頭承諾、一定要睇清底層數據先落疊，甚至為咗件事做得更好而主動接受理性批評。',
+    gateName: '第二關・貪快破戒關（貪財壞印）',
+    q: '當你辛苦建立好一套規矩／策略，但連續幾個月見唔到明顯進度，你最容易點？',
+    opts: [
+      { sc: 1, txt: '心急想搵捷徑加速，忍唔住打破自己定落嘅規則試新招' },
+      { sc: 2, txt: '會不停研究新方案過手癮，但大部分時間仲守得住底線' },
+      { sc: 3, txt: '嚴格區分「研究」同「實戰」，未跑完驗證週期絕唔亂改規則' }
+    ],
+    lowFix: '古法明言你最大死穴係「貪財壞印」：只要唔因心急見成果而毀掉自己嘅紀律系統，你嘅格局必然越行越高。',
+    highPraise: '你真正活出咗「傷官配印」嘅上等貴格——既有極高批判創意，又用鐵律鎖得住衝動！'
+  },
+  '傷官格': {
+    short: '做實事才華鋒芒極露、極憎蠢規矩同低效',
+    deep: '進入工作狀態時，你點子犀利、解決難題速度極快，一眼就睇出流程邊度唔合理；但如果你處於僵化環境或遇上唔夠專業嘅上司，你會極難掩飾心中嘅不耐煩與挑剔。',
+    gateName: '第二關・鋒芒外露與耐性關',
+    q: '當上司或客戶提出一個明顯低效、但佢好堅持嘅做法時，你通常點應對？',
+    opts: [
+      { sc: 1, txt: '忍唔住語氣帶刺直接反駁，結果就算你啱都食咗悶虧' },
+      { sc: 2, txt: '表面照做但內心極度反感，好快萌生轉工／散夥念頭' },
+      { sc: 3, txt: '用數據同對方聽得明嘅利益語言包裝方案，巧手引導佢改口' }
+    ],
+    lowFix: '傷官最高段位係「把銳利收喺劍鞘入面」——用作品同結果說話，唔使喺口舌上贏晒每一場小仗。',
+    highPraise: '你已經學識「藏鋒於器」，保留咗傷官嘅頂尖創意同時贏埋人脈助力！'
+  },
+  '食神格': {
+    short: '做實事講質素與美感、靠深耕專長贏口碑',
+    deep: '做正經事時你唔鍾意死鬥硬搶，反而善於憑審美、創意、口碑同細水長流嘅專業輸出慢慢累積優勢；真正嘅隱患係容易「太順其自然」，缺乏足夠危機感而錯失放大倍數嘅機會。',
+    gateName: '第二關・安逸拖延與放大關',
+    q: '當一個項目已經做得幾舒服、夠穩陣，但再推高一級要承受唔少壓力時，你會？',
+    opts: [
+      { sc: 1, txt: '覺得夠用就算，唔想搞到自己咁辛苦，錯過咗升級窗' },
+      { sc: 2, txt: '心裡知應該衝一衝，但拖拖拉拉等外力推先郁' },
+      { sc: 3, txt: '按節奏幫自己設清晰里程碑，舒服之餘依然穩步放大成果' }
+    ],
+    lowFix: '食神生財貴在「由手藝升級做系統」——幫自己設定輕度死線，唔好俾舒適圈拖慢咗你嘅天花板。',
+    highPraise: '你做到「從容而不懶散、優雅兼有野心」，正係食神生財最值錢嘅境界！'
+  },
+  '食傷制殺格': {
+    short: '越到高壓難關越清醒、專啃別人搞唔掂嘅硬骨頭',
+    deep: '平時細微瑣事未必提得起你興趣，但一遇大難題、危機或複雜項目，你嘅戰意同解題能力會即刻拉滿；盲點係成日要靠「高壓／死線」先進入狀態，無形中令自己長期處於緊繃耗神。',
+    gateName: '第二關・過度緊繃與急攻關',
+    q: '面對高壓死線或棘手難關時，你嘅真實節奏通常係？',
+    opts: [
+      { sc: 1, txt: '一頭栽入去搏命硬拚，搞掂之後成個人虛脫兼容易發脾氣' },
+      { sc: 2, txt: '解題能力極強，但中間成日嫌身邊隊友太慢自己急到爆' },
+      { sc: 3, txt: '拆解步驟分層推進，做到高難度任務同時留有喘息空間' }
+    ],
+    lowFix: '食傷制殺係大將之才，但大將唔使每場仗都自己衝第一線——學識拆解授權，先可以長跑贏到最後。',
+    highPraise: '你已經練就「泰山崩於前而色不變」嘅高階制殺功夫，越難嘅局越係你嘅主場！'
+  },
+  '殺印相生格': {
+    short: '做實事扛得住重壓、越磨越沉穩有權威',
+    deep: '進入實戰模式後，你比同輩更早熟、更有擔當，遇上高壓責任唔會縮，仲識將危機轉化成自己嘅資歷同權威；死穴係慣咗把所有壓力吞落肚自己消化，好少識得輕鬆享受過程。',
+    gateName: '第二關・過度扛責與緊繃關',
+    q: '當團隊或屋企出現棘手危機時，你通常嘅習慣係？',
+    opts: [
+      { sc: 1, txt: '二話不說全部扛上身自己頂晒，搞到身心俱疲又唔開口呻' },
+      { sc: 2, txt: '會先頂住最難嗰部分，事後先覺得自己攬得太多' },
+      { sc: 3, txt: '冷靜分工定權責，自己掌舵核心位而唔係事事親力親為' }
+    ],
+    lowFix: '殺印相生貴在「化壓力為權柄」——學識叫人分擔唔係軟弱，而係真正領袖嘅升級必修課。',
+    highPraise: '你已經修成「舉重若輕、化壓為權」嘅高階格局，壓力對你嚟講只係墊腳石！'
+  },
+  '七殺格': {
+    short: '做實事極度果斷狠準、講效率唔容拖沓',
+    deep: '一落場做實事，你目標感同執行力都極猛，唔鍾意開無謂會議，寧願即刻殺入核心解決問題；盲點係對自己同別人都太苛刻，稍有阻滯就容易起火或用極端方式硬推。',
+    gateName: '第二關・硬衝冒進與風控關',
+    q: '睇準一個回報極高但風險同樣唔細嘅機會時，你會點部署？',
+    opts: [
+      { sc: 1, txt: '信自己眼光果斷重注衝入去，贏就大勝輸就重傷' },
+      { sc: 2, txt: '心入面好想博盡，但會勉強留返少少安全墊' },
+      { sc: 3, txt: '先計清最壞止蝕底線，確認輸得起先精準出擊' }
+    ],
+    lowFix: '七殺無制則危、有制則貴——為自己套上「硬止蝕＋冷靜期」兩道鎖，你嘅執行力會變成核武器。',
+    highPraise: '你已經為七殺裝上最強煞車同風控系統，既敢贏又守得住底盤！'
+  },
+  '正官格': {
+    short: '做實事一絲不苟、極重規則誠信與專業標準',
+    deep: '工作上你係極度可靠嘅中流砥柱，講規矩、守承諾、重視長遠聲譽，最憎走偏門或敷衍了事；但盲點係有時太怕出錯、太守框架，遇到灰色地帶或突變市場時轉身比別人慢半拍。',
+    gateName: '第二關・怕錯保守與靈活關',
+    q: '當環境突然變天、舊規矩明顯追唔上新玩法時，你通常會？',
+    opts: [
+      { sc: 1, txt: '怕踩界出錯，寧願繼續守舊流程，望住人哋先食頭啖湯' },
+      { sc: 2, txt: '心知要轉但會反覆查證好耐，等九成確定先敢郁少少' },
+      { sc: 3, txt: '守住道德法律紅線，其餘做法果斷迭代更新唔被框死' }
+    ],
+    lowFix: '正官最高段位係「守正出奇」——底線要死守，但方法論要敢於每隔一兩年主動升級一次。',
+    highPraise: '你修到「有規矩而不僵化、有底線兼有變通」，係最容易坐穩長期高位嘅格局！'
+  },
+  '正印格': {
+    short: '做實事重深度累積、善於歸納整合與長線佈局',
+    deep: '你唔係靠蠻力取勝嘅類型，而係善於讀懂背後規律、慢慢累積知識同口碑；死穴係容易陷入「準備咗好耐都覺得未夠完美」，諗得通透但落場執行嗰一腳偏慢。',
+    gateName: '第二關・準備過度與行動力關',
+    q: '當你有個好清晰嘅新計劃／副業構思，你通常幾耐會真正踏出第一步？',
+    opts: [
+      { sc: 1, txt: '不斷學多啲、改完美啲，結果籌備半年都未正式推出街' },
+      { sc: 2, txt: '會做晒功課先小步試水溫，但起步依然偏謹慎慢熱' },
+      { sc: 3, txt: '做到七八成分即刻推出市場驗證，邊跑邊迭代升級' }
+    ],
+    lowFix: '正印最需要「食傷／財星」引動變現——記住「完成勝過完美」，推咗出街先係真正開始學習。',
+    highPraise: '你已經打破正印「諗多過做」嘅魔咒，既有深厚底蘊又有實戰變現力！'
+  },
+  '偏印格': {
+    short: '做實事眼光極度刁鑽、專搵冷門破口與底層真相',
+    deep: '你對主流講法天生保持懷疑，好鍾意自己拆到底層原理、搵別人睇唔到嘅盲點同冷門捷徑；死穴係太相信自己一套獨特邏輯，有時鑽得太深而忽略咗市場／外人實際要咩。',
+    gateName: '第二關・孤僻鑽研與落地關',
+    q: '當你鑽研出一個自認極精妙嘅方法，但外界市場反應麻麻時，你會？',
+    opts: [
+      { sc: 1, txt: '覺得係大眾唔識貨，繼續閉門鑽研或者直接心灰放棄' },
+      { sc: 2, txt: '有啲失落兼懷疑，但會慢慢嘗試調整表達方式' },
+      { sc: 3, txt: '即時收集真實回饋，將自己嘅獨門見解翻譯成市場受落嘅產品' }
+    ],
+    lowFix: '偏印（梟神）一旦加上「落地溝通同用戶視角」，就會由孤高懷才不遇變成不可替代嘅頂尖獨門專家！',
+    highPraise: '你成功將偏印嘅「冷門洞見」轉化成市場買單嘅實戰武器，呢個段位極少人修到！'
+  },
+  '正財格': {
+    short: '做實事極度務實計數、只信真實回報與現金流',
+    deep: '進入工作同投資模式，你腳踏實地、對成本效益極敏感，絕唔鍾意虛無縹緲嘅畫大餅；盲點係有時太睇重眼前每一筆得失，遇到需要「先投入時間／金錢放大槓桿」嘅長線機會時會縮手。',
+    gateName: '第二關・計較短線與格局放大關',
+    q: '遇到一個要投入一筆可控成本、但未來回報潛力大增嘅升級投資（如工具／進修／推廣），你會？',
+    opts: [
+      { sc: 1, txt: '見要即時拎錢出嚟就肉痛，寧願自己花十倍時間人手慢慢捱' },
+      { sc: 2, txt: '會計足好多次數，掙扎一輪先肯拎出一小部分試' },
+      { sc: 3, txt: '清晰計好 ROI 同止蝕上限，值得買時間／槓桿就果斷投入' }
+    ],
+    lowFix: '正財係穩健基石，但想再上一個階梯，要學識「慳無謂面子錢、捨得投資喺槓桿同效率上」。',
+    highPraise: '你做到「穩健計數而唔小家、務實兼識善用槓桿」，財富累積速度會遠勝常人！'
+  },
+  '偏財格': {
+    short: '做實事嗅覺極靈、反應快兼擅長整合資源搵機會',
+    deep: '你對市場風口、人脈同跨界搵錢機會有天生直覺，腦筋靈活、出手爽快大方；但死穴係容易同時開太多戰線，搵錢快、漏錢亦快，最忌未建立好穩陣底倉就又追下一個熱點。',
+    gateName: '第二關・貪多失焦與鎖利關',
+    q: '當你靠眼光搵到一筆可觀嘅橫財／額外利潤時，你通常點處理？',
+    opts: [
+      { sc: 1, txt: '覺得好手風，即刻加注去追下一個更大機會或者豪洗慰勞自己' },
+      { sc: 2, txt: '會留起少部分，其餘仲係忍唔住再投入市場滾大' },
+      { sc: 3, txt: '即刻按紀律抽起大份鎖入穩陣底倉，只用利潤去博新機會' }
+    ],
+    lowFix: '偏財格最緊要唔係搵幾多，而係「落袋鎖住幾多」——每次大勝強制抽成轉入穩陣資產，就永唔怕坐過山車。',
+    highPraise: '你修到「搵得快、鎖得實」嘅頂級偏財心法，既捉到風口又保得住江山！'
+  },
+  '建祿格': {
+    short: '做實事靠自己雙手打江山、主見強兼唔求人',
+    deep: '你天生獨立硬淨，信自己多過信靠山，做起嘢嚟執行力穩健、唔怕由零砌起；盲點係太慣靠自己單打獨鬥，有時明知可以借力合作，都怕麻煩人或怕被分薄話事權而自己硬啃。',
+    gateName: '第二關・單打獨鬥與借力關',
+    q: '當手頭項目越做越大、一個人明顯兼顧唔晒時，你會點？',
+    opts: [
+      { sc: 1, txt: '覺得無人做得好過自己，寧願通宵死頂都唔放心交俾人' },
+      { sc: 2, txt: '會交少少外圍嘢出去，但核心細節依然睇到實一實' },
+      { sc: 3, txt: '清晰定好標準 SOP，放心用團隊同工具放大自己產能' }
+    ],
+    lowFix: '建祿格白手興家能力滿分，想由「超級個人」升級做「老闆／系統擁有者」，關鍵就係學識借力授權。',
+    highPraise: '你已經跳出「凡事親力親為」嘅天花板，懂得靠自己立根、靠系統放大！'
+  },
+  '陽刃格': {
+    short: '做實事魄力極猛、遇強越強唔怕硬仗',
+    deep: '喺競爭激烈嘅實戰環境入面，你比一般人敢搏、敢擔當，越係難搞嘅硬仗越激發到你嘅鬥志；死穴係勝負慾一旦燒上腦，容易為咗「爭啖氣」而硬碰硬，唔識喺唔抵博嘅局及早抽身。',
+    gateName: '第二關・意氣硬碰與止損關',
+    q: '當一個項目或投資明顯行錯方向，但退出就等於要公開認輸時，你會？',
+    opts: [
+      { sc: 1, txt: '唔服輸死扛甚至加碼搏翻盤，結果越踩越深' },
+      { sc: 2, txt: '心裡極唔甘心，猶豫一輪先肯咬緊牙關減倉止蝕' },
+      { sc: 3, txt: '只睇勝率唔爭啖氣，觸及止蝕線即刻手起刀落離場' }
+    ],
+    lowFix: '《子平真詮》話陽刃要有官殺制合——「紀律紅線」就係你嘅官殺，守得住止蝕你嘅剛猛就會變無敵。',
+    highPraise: '你將陽刃嘅「剛暴意氣」修成「果斷敢贏兼敢止蝕」嘅頂級戰將心態！'
+  },
+  '月劫格': {
+    short: '做實事靈活有衝勁、骨子裡一樣唔服輸',
+    deep: '你表面睇落比純陽刃圓滑靈活，但做實事時同樣極有主見同競爭心，反應快兼唔甘於平庸；盲點係容易因為人情面子、同輩比較或者急於證明自己，而被捲入唔啱自己嘅局或無謂破耗。',
+    gateName: '第二關・同輩比較與定力關',
+    q: '見到身邊同齡朋友靠某條新路突然賺大錢／上位，你內心會點？',
+    opts: [
+      { sc: 1, txt: '即刻焦慮心急，忍唔住想跟風轉去試下怕執輸' },
+      { sc: 2, txt: '會有少少動搖同比較，但過幾日會拉返自己睇清適唔適合' },
+      { sc: 3, txt: '衷心戥佢開心，同時只專注行自己計好勝率嗰條跑道' }
+    ],
+    lowFix: '月劫格最大忌係「俾別人嘅節奏打亂自己嘅棋盤」——只同尋日嘅自己比，財官自然歸位。',
+    highPraise: '你已經徹底唔再被同輩焦慮牽住走，既有月劫嘅靈活衝勁又有自己嘅穩陣主場！'
+  }
+};
+
+const SOUL_STRESS_DB = {
+  'pojun_empty': {
+    short: '一遇空白期或突發受挫，就會觸發「急躁先動手＋想搵新捷徑」開關',
+    deep: '順風時你極有條理、守晒底線；但身宮【破軍＋火星】疊加財福線【空劫】，令你骨子裡對「長時間睇唔到實質回報嘅空白期」容忍度極低。一旦遇到突發失控、蝕錢或卡關，大腦會本能觸發 Action Bias——想即刻出手補救，或者即刻腦暴新策略推翻舊路搵捷徑。',
+    remedy: '低階演繹係喺情緒波動當刻親手打破紀律；高階修成正係主動用「外在理性框架＋冷靜隔離期」鎖住衝動。只要死守一條鐵律：永遠唔喺心痛／驚慌嗰日做任何改規則決定，你就會由急躁破財變身頂級破局者。',
+    gateName: '第三關・空白期與突發衝動關',
+    q: '當遇到突發狀況（以為出事／虧損），或者連續幾個月見唔到回報時，你通常點？',
+    opts: [
+      { sc: 1, txt: '焦慮湧上嚟，即刻出手改動／搵新方法先安樂，事後先知急咗' },
+      { sc: 2, txt: '內心好想即刻郁手，但會先搵人／數據傾一輪逼自己冷靜' },
+      { sc: 3, txt: '啟動「強制24小時唔准郁手」機制，先查證事實再按原 SOP 行' }
+    ],
+    lowFix: '把你嘅「好奇研究」同「實盤執行」徹底分開：可以盡情腦暴新構思，但實戰倉位必須立死「冷靜期」絕唔即日改單。',
+    highPraise: '你已經成功鎖住身宮破軍火星嘅突發衝動，係真正做到「急局中穩如泰山」嘅高段位！'
+  },
+  'pojun_fire': {
+    short: '壓力一來就會本能「先動手、後查證」，想即刻破局重洗',
+    deep: '平時睇落冷靜有序，但只要一遇突發阻滯或唔順眼嘅死局，你內在嘅【破軍／七殺＋火鈴】開關會瞬間接管身體——寧願先做咗再算、推翻重起爐灶，都唔肯坐喺度乾等。',
+    remedy: '呢股能量本身係極罕見嘅改革爆發力；高階修煉唔係熄滅佢，而係幫佢加一個「5 分鐘事實查證閘門」——查清再出手，次次都會打贏。',
+    gateName: '第三關・急躁先動手關',
+    q: '遇到突發危機或重大計劃受阻嗰一秒，你第一本能係？',
+    opts: [
+      { sc: 1, txt: '即刻搶先落手補救或大改方向，事後間中發現係一場虛驚' },
+      { sc: 2, txt: '手已經郁咗一半，但仲識得停低問多一句確認' },
+      { sc: 3, txt: '先深呼吸查清所有事實與後備方案，確認無誤先精準出手' }
+    ],
+    lowFix: '貼一句座右銘喺桌面：「急事慢做 5 分鐘」——你唔係慢人一步，而係用 5 分鐘慳返 5 個月善後。',
+    highPraise: '你成功將突發急性子修煉成「快而準嘅危機拆彈力」，完全無再做無謂衝動操作！'
+  },
+  'empty_vault': {
+    short: '見唔到實質確定回報就心慌，最頂唔順漫長空白期',
+    deep: '你嘅財福線見【地空／地劫】，令你對「只係賬面數字、未真正落袋」嘅狀態天生欠缺安全感；遇到漫長等待期或回撤時，內心容易突然好空虛焦慮，忍唔住想轉去搵更穩陣或更快見效嘅路。',
+    remedy: '空劫唔代表無財，而係提醒你「將虛浮變具體」——用階段性小里程碑（按月唔按日檢視）同強制儲蓄鎖利，安全感即刻歸位。',
+    gateName: '第三關・空白期焦慮與守利關',
+    q: '當努力咗一段時間但暫時仲未見到實質金錢／成果回報時，你嘅心態會？',
+    opts: [
+      { sc: 1, txt: '極度心慌懷疑係咪行錯路，好想半途轉軚或者提早落袋' },
+      { sc: 2, txt: '會有啲焦慮動搖，但靠睇返數據同鼓勵仲頂得住' },
+      { sc: 3, txt: '早有心理預算分階段等收成，絕唔喺黎明前因為心慌棄局' }
+    ],
+    lowFix: '用「里程碑打勾」代替「每日睇盈虧」，並且每次有實質盈利即刻抽 30% 轉去穩陣底倉，徹底治好空劫心慌。',
+    highPraise: '你已經練成「頂得住靜默期、鎖得住實利」嘅高階定力，完全克服咗財福空劫嘅干擾！'
+  },
+  'qingyang': {
+    short: '受壓被踩底線時容易「口硬反擊、硬碰硬」',
+    deep: '平時講道理兼有風度，但命／身／福德見【擎羊】，代表一旦壓力爆錶或覺得被冒犯，你會瞬間切換去戰鬥狀態——講話變狠、唔肯認輸，明明本來佔理，反而因為一句衝口而出嘅狠話搞到局面僵化。',
+    remedy: '擎羊係一把開路利刃，高階修煉係「把刀鋒對準難題，唔係對準身邊人」——一覺得血氣上湧即刻暫停對話 15 分鐘，即刻化煞為權。',
+    gateName: '第三關・火氣反擊與硬碰關',
+    q: '當你壓力極大時被人質疑或挑釁，你通常點反應？',
+    opts: [
+      { sc: 1, txt: '即時一句狠話頂返去，贏咗啖氣但事後要花好大力氣收科' },
+      { sc: 2, txt: '忍住唔鬧但語氣明顯變衝，好快自覺有啲過火' },
+      { sc: 3, txt: '冷靜降溫、針對事實回應，完全唔俾對方激到自己失控' }
+    ],
+    lowFix: '記住「情緒上頭嗰句話，99% 講完都會後悔」——先飲啖水隔 10 分鐘先覆訊息，你可以避開一生八成人際硬傷。',
+    highPraise: '你成功修成「擎羊入廟、威而不暴」嘅高階狀態，關鍵時刻嘅冷靜反而令對手最忌憚！'
+  },
+  'tuoluo': {
+    short: '壓力越大越容易「原地打轉、反覆糾結拖延」',
+    deep: '命／身／福德見【陀羅】，係典型嘅「內耗型壓力反應」——越係重要嘅決定、越係驚做錯，你越會反覆推演、瞻前顧後，結果唔係輸俾對手，而係喺無止境糾結入面拖到最佳窗口過去。',
+    remedy: '陀羅其實係極強嘅「磨劍耐力」，高階用法係幫自己設「決策死線」——夠七成把握就落槌，絕唔容許自己反覆翻盤。',
+    gateName: '第三關・糾結內耗與拍板關',
+    q: '面對一個兩難但必須拍板嘅重大決定（轉工／投資／關係），你通常會？',
+    opts: [
+      { sc: 1, txt: '反覆權衡利弊幾星期都定唔到，最後拖到被迫接受結果' },
+      { sc: 2, txt: '會糾結一輪問晒意見，臨死線前先咬緊牙關拍板' },
+      { sc: 3, txt: '列出核心 3 個準則、定好決定日期，夠七成把握即果斷行動' }
+    ],
+    lowFix: '為每件煩心事設「思考上限時間」——限時一到就先用最小成本試做一步，行動本身就係治癒糾結嘅最好解藥。',
+    highPraise: '你成功把陀羅嘅「原地拖拉」轉化做「深思後嘅穩準執行」，耐力變成咗你最大王牌！'
+  },
+  'lingxing': {
+    short: '受壓時表面極冷靜，實情暗中扣分、忍到臨界點一次爆煲',
+    deep: '命／身／福德見【鈴星】，你喺壓力下唔會即場發癲，反而睇落異常冷靜克制；但其實你每一筆不滿都清清楚楚記喺心入面，長期積壓唔釋放，一旦爆煲就會冷酷決絕到令所有人措手不及。',
+    remedy: '鈴星修成高階就係「深沉佈局嘅戰略家」——關鍵係定期幫情緒開「減壓閥」，喺仲有耐性嗰陣平靜表達不滿，唔好儲到核爆。',
+    gateName: '第三關・積怨暗忍與排毒關',
+    q: '當工作或關係入面有件事令你持續唔舒服，你通常點處理？',
+    opts: [
+      { sc: 1, txt: '表面隻字唔提、繼續如常，心底一直扣分直到有一日徹底翻臉' },
+      { sc: 2, txt: '忍咗一陣覺得頂唔順，先會用較冷嘅語氣一次講出嚟' },
+      { sc: 3, txt: '喺唔舒服初期就平靜攤開溝通，絕唔讓小刺累積成心病' }
+    ],
+    lowFix: '每星期留一次「清空積怨」習慣——唔係叫你亂發脾氣，而係喺 30% 唔開心嗰陣就及時講清楚，永唔會積到 100%。',
+    highPraise: '你已經修成鈴星最高階嘅「沉穩而不陰鬱」，識得及時設界線而唔再暗自內傷！'
+  },
+  'huoxing': {
+    short: '一受氣氛刺激或心急，就會瞬間上頭「衝動拍板」',
+    deep: '命／身／福德見【火星】，代表你嘅爆發力同熱情來得極快，順風時係最強推土機；但壓力或誘惑一嚟，爆點偏低兼容易受當下氣氛刺激而衝動追高、衝動答應或三分鐘熱度。',
+    remedy: '火星最忌「即日決定」——所有重大花費、投資同承諾，強制隔一晚先簽字，你嘅爆發力就會全部變成正面成績。',
+    gateName: '第三關・一時上頭與隔夜冷靜關',
+    q: '遇到一個好吸引嘅限時機會，或者情緒突然著火時，你通常會？',
+    opts: [
+      { sc: 1, txt: '趁熱即刻拍板／即場爆出嚟，過兩日冷靜落嚟先後悔' },
+      { sc: 2, txt: '當下好衝動，但如果身邊有人提一提就煞得住車' },
+      { sc: 3, txt: '養成「重大決定一律瞓醒聽朝先覆」習慣，完全唔被氣氛帶風向' }
+    ],
+    lowFix: '火星加「隔夜條款」就係無敵組合——瞓一覺之後仲覺得啱，先係真正值得衝嘅好機會。',
+    highPraise: '你已經把火星嘅「急燥上頭」修成「收放自如嘅爆發力」，快得嚟極之清醒！'
+  },
+  'natal_ji': {
+    short: '越在意嗰件事，越容易陷入「執著控制＋自我內耗」',
+    deep: '核心宮位見【生年化忌】，代表你對人生最重視嗰個領域有極強嘅執念同完美焦慮——唔在意嘅事你可以瀟灑放手，但偏偏對最緊要嘅人或目標，一點風吹草動都會令你高度緊繃、放唔開手。',
+    remedy: '生年化忌其實係「藏最深嘅專業執著」——將對結果嘅死捉唔放，轉化做對過程嘅深耕專注，化忌就會反轉成最大嘅定力。',
+    gateName: '第三關・執念控制與放手關',
+    q: '當你最在意嘅目標或關係出現唔喺你預期內嘅變數時，你會？',
+    opts: [
+      { sc: 1, txt: '極度焦慮、係咁想拉返去自己控制範圍內，搞到自己同對方都窒息' },
+      { sc: 2, txt: '內心好放唔低，但明知急唔嚟唯有慢慢逼自己接受' },
+      { sc: 3, txt: '盡晒自己可控嗰 80% 努力，其餘 20% 變數坦然交俾時間' }
+    ],
+    lowFix: '記住化忌嘅最高心法：「捉得太緊嘅沙反而漏得最快」——留返兩成彈性空間，件事反而會順返去你想要嘅方向。',
+    highPraise: '你已經修成「化忌為專注、執著而不偏執」嘅大師級定力，非常難得！'
+  },
+  'overthink_fude': {
+    short: '夜深靜落嚟最易啟動「腦內災難劇場」，未發生先自己嚇自己',
+    deep: '你嘅福德宮坐【天機／巨門／太陰】，表面睇落理智淡定，其實精神底層極之細膩活躍——白天忙緊實事完全無問題，但只要一靜落嚟或遇上未知變數，大腦就會自動無限推演最壞後果，自己耗光精神電力。',
+    remedy: '呢份超強預演力本來係極好嘅風控雷達；高階用法係「將擔心寫落紙變成 3 條預案」，寫完即刻合埋本簿去瞓覺，唔喺腦入面無限循環。',
+    gateName: '第三關・深夜內耗與清腦關',
+    q: '面對未知風險或未有定案嘅重要大事，夜晚靜落嚟時你通常會？',
+    opts: [
+      { sc: 1, txt: '越諗越遠、腦海自動播放最壞畫面，搞到精神疲憊失眠' },
+      { sc: 2, txt: '會諗一陣擔心嘅位，靠睇片或做其他嘢轉移注意力' },
+      { sc: 3, txt: '把最壞情況同應對方案寫低，做完可控準備就安心休息' }
+    ],
+    lowFix: '用「白紙清空法」鎖死腦內劇場——凡事只准推演一次兼寫出對策，唔准同一件事喺腦入面免費重播十次。',
+    highPraise: '你成功將「深夜焦慮內耗」升級做「清醒嘅風險預演力」，既細心又唔傷神！'
+  },
+  'yangren_bijie': {
+    short: '受壓時好勝心極重，最易「唔服輸硬撐到底」',
+    deep: '八字比劫氣旺，代表你骨子裡有極強自尊同不屈底氣；順境時靠呢股勁殺出重圍，但逆風時好易為咗「唔想認輸、唔想俾人睇死」而死扛一個明顯蝕緊時間或金錢嘅局。',
+    remedy: '真正嘅強者唔係永唔退讓，而係「識得喺唔值得消耗嘅戰場優雅止蝕，留力去打必勝嗰一仗」。',
+    gateName: '第三關・不服輸硬扛關',
+    q: '當你發現堅持緊嘅某個選擇已經明顯行唔通、但放棄會覺得好唔甘心時，你會？',
+    opts: [
+      { sc: 1, txt: '咬實牙關死撐到底，唔見棺材唔流眼淚' },
+      { sc: 2, txt: '內心拉扯好耐，等虧損再明顯啲先肯止蝕轉身' },
+      { sc: 3, txt: '客觀認賠離場、吸收經驗即刻轉戰更有勝算嘅新局' }
+    ],
+    lowFix: '將「及時止蝕」重新定義為「高手嘅紀律勝利」而唔係認輸，你嘅人生資源即刻唔再白流。',
+    highPraise: '你已經修到「敢衝又敢收、輸得起兼贏得大」嘅高階戰略心態！'
+  },
+  'weak_load': {
+    short: '壓力大時容易「責任過載、獨自硬吞到透支」',
+    deep: '八字身弱而財官壓力偏重，令你天生對外界期望同責任感極度敏感——事情未做完就覺得唔安樂，成日把過多目標同別人嘅期望攬晒上身，結果唔係唔夠叻，而係能量透支令自己動作變形。',
+    remedy: '身弱財官旺最高階嘅解法係「做減法＋搵靠山／系統（印比助力）」——砍走七成唔重要嘅雜務，只把精力集中喺最值錢嗰兩件事！',
+    gateName: '第三關・責任過載與減法關',
+    q: '當手頭同時湧嚟好多任務、期望同壓力，覺得開始頂唔順時，你會？',
+    opts: [
+      { sc: 1, txt: '硬撐住想樣樣都做到滿分，搞到自己身心透支失眠' },
+      { sc: 2, txt: '會先推遲少少次要嘢，但內心依然覺得好大壓力' },
+      { sc: 3, txt: '果斷做減法聚焦頭 2 件大事，主動開口求援或外判雜務' }
+    ],
+    lowFix: '每星期幫自己畫「不做清單」——慳返嘅精力留俾最核心目標，你嘅表現反而會比硬撐時高兩班！',
+    highPraise: '你已經學會「借力打力、精準做減法」，完美化解咗身弱擔重壓嘅先天耗神！'
+  },
+  'steady_guard': {
+    short: '壓力下習慣「收縮防禦、過度求穩」，反而錯失翻身突破口',
+    deep: '你嘅壓力反應唔係亂衝，而係相反——一旦覺得局勢唔明朗，就會本能縮回安全區、反覆觀望唔敢出手，結果避開咗風險之餘，亦成日眼白白望住最好嘅升級機會喺眼前溜走。',
+    remedy: '穩陣係你嘅天賦底盤，高階修煉係「守住八成底倉，勇敢撥出兩成資源做小步突圍」——進可攻、退可守！',
+    gateName: '第三關・過度求穩與破框關',
+    q: '見到一個長遠回報極好、但需要跳出舒適圈承擔少少不確定性嘅機會，你會？',
+    opts: [
+      { sc: 1, txt: '驚萬一失敗影響現狀，最後選擇按兵不動留返原位' },
+      { sc: 2, txt: '觀望好耐收集晒資料，等風險跌到極低先肯試少少' },
+      { sc: 3, txt: '計清最壞底線、鎖住八成退路，果斷撥兩成資源試水突圍' }
+    ],
+    lowFix: '唔使逼自己做賭徒，只需建立「小注試錯預算」——每次只用輸得起嘅資源去換大升級，安全感同突破兼得。',
+    highPraise: '你已經活出「穩健底盤 × 精準突圍」嘅高階平衡，完全唔再被舒適圈困死！'
+  }
+};
+
+function buildSoulPortraitAndCultivation(p, bz, zw) {
+  const ming = getEffectiveStars(zw, '命宮');
+  const guan = getEffectiveStars(zw, '官祿');
+  const cai = getEffectiveStars(zw, '財帛');
+  const fu = getEffectiveStars(zw, '福德');
+  const qian = getEffectiveStars(zw, '遷移');
+  const shenP = zw.palaces[zw.shen];
+  const shenEff = shenP.main.length ? shenP.main : zw.palaces[(zw.shen + 6) % 12].main;
+
+  // --- Axis 1: 社交面具與面子層（紫微命宮 14 星＋雙星融合） ---
+  const mStar0 = ming.stars[0] || '天機';
+  const mStar1 = ming.stars[1] || '';
+  const m0 = SOUL_MING_DB[mStar0] || SOUL_MING_DB['天機'];
+  const m1 = mStar1 ? SOUL_MING_DB[mStar1] : null;
+  let socialShort = m0.short;
+  let socialDeep = m0.deep;
+  let socialTagLabel = `命宮【${ming.stars.join('・')}${ming.isBorrowed ? '（借對宮）' : ''}】`;
+  if (m1) {
+    // 雙星自然融合（例如廉貞・天相 → 同時點出「重體面眼光」＋「自尊心極強」）
+    if (ming.stars.includes('天相') && ming.stars.includes('廉貞')) {
+      socialShort = '對人極重體面與別人口碑、自尊心極強';
+      socialDeep = '面對熟人同社交場合，你骨子裡自尊心極強（廉貞）兼非常在意別人眼光與評價（天相），講求體面公平、唔輕易喺外人面前示弱或出醜。';
+    } else if (ming.stars.includes('紫微') && ming.stars.includes('天府')) {
+      socialShort = '對人極重格調體面、防備心重唔輕易交底';
+      socialDeep = '外人眼中你氣場穩重、極重體面同話事權（紫微），處事大方有分寸但內心永遠保留三成底牌（天府），唔會輕易喺人前暴露真實焦慮。';
+    } else {
+      socialShort = `${m0.short.split('、')[0]}、同時${m1.short.split('、')[0].replace(/^對人/, '')}`;
+      socialDeep = `${m0.deep} 加上同宮坐【${mStar1}】，令你喺人前亦帶有「${m1.short.replace(/^對人/, '')}」嘅暗層張力。`;
+    }
+  }
+
+  // --- Axis 2: 做事與實戰引擎層（八字格局 × 紫微官祿交叉） ---
+  const patKey = SOUL_WORK_DB[bz.pattern] ? bz.pattern : (bz.pattern.includes('陽刃') ? '陽刃格' : '正官格');
+  const wk = SOUL_WORK_DB[patKey];
+  const gStar0 = guan.stars[0] || '';
+  const guanAccentMap = {
+    '武曲': '（官祿武曲：只睇真實數字同現金流交功課，絕唔吃虛浮畫大餅）',
+    '紫微': '（官祿紫微：天生追求主導權與高端定位，唔甘心做打雜）',
+    '天機': '（官祿天機：善於拆解複雜系統同策略推演，靠腦力變現）',
+    '太陽': '（官祿太陽：靠個人口碑、曝光度同帶隊氣場贏得信任）',
+    '天府': '（官祿天府：重視穩陣根基、長線資產管理同風險控制）',
+    '太陰': '（官祿太陰：極度細膩有耐性，擅長幕後規劃、財務與美學細節）',
+    '廉貞': '（官祿廉貞：對細節標準極高，擅長處理複雜人脈與高門檻專業）',
+    '貪狼': '（官祿貪狼：創意、社交談判同跨界捕捉風口能力一流）',
+    '巨門': '（官祿巨門：靠犀利洞察、口才論述、分析或專業把關立身）',
+    '天相': '（官祿天相：擅長制定流程 SOP、把關協調同穩住大局）',
+    '天梁': '（官祿天梁：擅長專業顧問、解難風控與長遠口碑積累）',
+    '天同': '（官祿天同：適合重視體驗、人情溫度同創意服務嘅舞台）',
+    '七殺': '（官祿七殺：專啃高難度硬骨頭、殺伐決斷唔怕逆風）',
+    '破軍': '（官祿破軍：擅長從零開荒、打破舊局同推動大轉型）'
+  };
+  const workShort = wk.short;
+  const workDeep = `${wk.deep}${guanAccentMap[gStar0] || ''}`;
+
+  // --- Axis 3: 壓力底牌與本能開關（身宮 × 財福煞忌 × 八字結構，12 型細分） ---
+  const coreShas = [...ming.p.sha, ...shenP.sha, ...fu.p.sha];
+  const hasPojunSha = [...shenEff, ...qian.stars, ...fu.stars].some(s => s === '破軍' || s === '七殺');
+  const hasFireLing = coreShas.includes('火星') || coreShas.includes('鈴星') || qian.p.sha.includes('火星');
+  const hasKJ = cai.p.sha.includes('地空') || cai.p.sha.includes('地劫') || fu.p.sha.includes('地空') || fu.p.sha.includes('地劫');
+  const coreJi = [...ming.p.sihua, ...fu.p.sihua, ...cai.p.sihua, ...guan.p.sihua].filter(s => s.layer === '生' && s.type === '忌');
+
+  let stressKey = 'steady_guard';
+  let stressCue = `身宮【${shenP.name}・${shenEff.join('・')}】`;
+  if (hasPojunSha && hasFireLing && hasKJ) {
+    stressKey = 'pojun_empty';
+    stressCue = `身宮【${shenEff.join('・')}＋火鈴】× 財福線【空劫】`;
+  } else if (hasPojunSha && hasFireLing) {
+    stressKey = 'pojun_fire';
+    stressCue = `身宮／遷移【${shenEff.join('・')}＋火鈴】`;
+  } else if (hasKJ) {
+    stressKey = 'empty_vault';
+    stressCue = `財福線見【${[...cai.p.sha, ...fu.p.sha].filter(s => s === '地空' || s === '地劫').join('・')}】`;
+  } else if (coreShas.includes('擎羊')) {
+    stressKey = 'qingyang';
+    stressCue = '核心命身福德見【擎羊】';
+  } else if (coreShas.includes('陀羅')) {
+    stressKey = 'tuoluo';
+    stressCue = '核心命身福德見【陀羅】';
+  } else if (coreShas.includes('鈴星')) {
+    stressKey = 'lingxing';
+    stressCue = '核心命身福德見【鈴星】';
+  } else if (coreShas.includes('火星')) {
+    stressKey = 'huoxing';
+    stressCue = '核心命身福德見【火星】';
+  } else if (coreJi.length) {
+    stressKey = 'natal_ji';
+    stressCue = `核心宮位見【${coreJi[0].star}生年化忌】`;
+  } else if (fu.stars.some(s => ['天機', '巨門', '太陰'].includes(s))) {
+    stressKey = 'overthink_fude';
+    stressCue = `福德宮【${fu.stars.join('・')}】`;
+  } else if (['建祿格', '陽刃格', '月劫格'].includes(patKey) || bz.extSelfPct >= 56) {
+    stressKey = 'yangren_bijie';
+    stressCue = '八字比劫氣旺';
+  } else if (bz.extSelfPct <= 36) {
+    stressKey = 'weak_load';
+    stressCue = '八字身弱財官重';
+  }
+  const st = SOUL_STRESS_DB[stressKey];
+
+  // --- Synthesize Razor-Sharp 3-Second Dual-Nature Hook Quote ---
+  const softFaceStars = ['天相', '太陰', '天同', '天府', '天梁', '太陽', '紫微', '天機'];
+  const sharpWorkPatterns = ['傷官配印格', '傷官格', '偏印格', '七殺格', '食傷制殺格', '陽刃格', '正財格', '殺印相生格'];
+  const isStrongContrast = ming.stars.some(s => softFaceStars.includes(s)) && (sharpWorkPatterns.includes(patKey) || ['武曲', '七殺', '破軍', '廉貞'].includes(gStar0));
+
+  const sClause = socialShort.split('、')[0];
+  const wClause = workShort.split('、')[0];
+  const stClause = st.short;
+  const hookQuote = isStrongContrast
+    ? `「${sClause}，但一入實戰卻${wClause.replace(/^做實事|^對事/, '')}；平時守住底線，${stClause}。」`
+    : `「${sClause}，處事則是${wClause.replace(/^做實事|^對事/, '')}；真正嘅壓力底牌，係${stClause}。」`;
+
+  const freeTeaser = `你係標準嘅多層切換體質：面對真人時，${sClause.replace(/^對人/, '')}；但一進入「要將件事做到最好」嘅實戰狀態，你會即刻切換成「${wClause.replace(/^做實事|^對事/, '')}」模式，兩副面孔截然不同。`;
+
+  const birthKey = `${p.y}-${p.m}-${p.d}-${p.hr}-${p.gender}`;
+  const questions = [
+    { id: 'q1', axis: '🎭 社交面子關', cue: socialTagLabel, gateName: m0.gateName, q: m0.q, opts: m0.opts, lowFix: m0.lowFix, highPraise: m0.highPraise },
+    { id: 'q2', axis: '⚙️ 實戰格局關', cue: `八字【${bz.pattern}】× 官祿【${guan.stars.join('・')}】`, gateName: wk.gateName, q: wk.q, opts: wk.opts, lowFix: wk.lowFix, highPraise: wk.highPraise },
+    { id: 'q3', axis: '⚡ 壓力底牌關', cue: stressCue, gateName: st.gateName, q: st.q, opts: st.opts, lowFix: st.lowFix, highPraise: st.highPraise }
+  ];
+
+  return {
+    birthKey,
+    userName: p.name,
+    flowYear: p.flowYear,
+    socialTagLabel,
+    workTagLabel: `八字【${bz.pattern}】× 官祿【${guan.stars.join('・')}】`,
+    stressCue,
+    hookQuote,
+    freeTeaser,
+    socialDeep,
+    workDeep,
+    stressDeep: st.deep,
+    remedy: st.remedy,
+    stressKey,
+    questions
+  };
+}
+
+// --- Cultivation Assessment State, Persistence & PNG Check-in Card ---
+const CULT_STORAGE_KEY = 'songyun_cultivation_log_v1';
+let currentSoulData = null;
+let currentCultAnswers = [0, 0, 0];
+
+function loadCultivationHistory(birthKey) {
+  try {
+    const all = JSON.parse(localStorage.getItem(CULT_STORAGE_KEY) || '{}');
+    return Array.isArray(all[birthKey]) ? all[birthKey] : [];
+  } catch { return []; }
+}
+
+function saveCultivationRecord(birthKey, rec) {
+  try {
+    const all = JSON.parse(localStorage.getItem(CULT_STORAGE_KEY) || '{}');
+    const list = Array.isArray(all[birthKey]) ? all[birthKey] : [];
+    const last = list[list.length - 1];
+    // Avoid spamming duplicate same-day identical records; update same-day entry or append new day
+    if (last && last.dateStr === rec.dateStr) {
+      list[list.length - 1] = rec;
+    } else {
+      list.push(rec);
+    }
+    all[birthKey] = list.slice(-24);
+    localStorage.setItem(CULT_STORAGE_KEY, JSON.stringify(all));
+    return all[birthKey];
+  } catch { return [rec]; }
+}
+
+function computeCultivationResult(scores) {
+  const sum = scores.reduce((a, b) => a + b, 0); // 3..9
+  const pct = Math.round(((sum - 3) / 6) * 76 + 18); // 18%..94%
+  const realm = CULTIVATION_REALM_CONFIG.find(r => sum >= r.minScore && sum <= r.maxScore) || CULTIVATION_REALM_CONFIG[1];
+  return { sum, pct, realm };
+}
+
+function renderSoulScrollCardHtml(soul, isPublicFree = false) {
+  const hist = loadCultivationHistory(soul.birthKey);
+  const lastRec = hist.length ? hist[hist.length - 1] : null;
+  const prevTip = lastRec
+    ? `<span style="font-size:0.74rem;color:#1d6f42;font-weight:700;">📜 上次修行紀錄（${lastRec.dateStr}）：【${CULTIVATION_REALM_CONFIG[lastRec.realmIdx]?.title || ''}】${lastRec.pct}%</span>`
+    : `<span style="font-size:0.74rem;color:#8c6222;font-weight:700;">⚔️ 7 分犀利點中痛點 ＋ 3 分客觀修煉解藥</span>`;
+
+  return `
+    <div class="soul-scroll-box soul-easy-compact" id="soulEasyScrollBox">
+      <div class="soul-scroll-head">
+        <span class="soul-scroll-eyebrow">📜 靈魂雙面刻劃 × 宋韻修煉段位</span>
+        ${prevTip}
+      </div>
+      <div class="soul-hook-quote">${soul.hookQuote}</div>
+
+      ${isPublicFree ? `
+        <div style="font-size:0.89rem;line-height:1.72;color:#2b261f;margin-bottom:8px;">
+          ${soul.freeTeaser}
+        </div>
+        <div class="soul-edu-note">
+          <strong>📌 先天原廠設定 vs 後天修煉：</strong>命盤睇嘅係你嘅「原廠底色與情緒本能」，唔係終身死判決。成熟嘅人會透過後天閱歷同自律壓住先天死穴——立即玩下面 <strong>15 秒動態 3 題小測</strong>，即刻測出你已經化解咗幾多％先天弱點，仲可以免費下載專屬宋韻打卡圖！
+        </div>
+      ` : `
+        <div class="soul-layer-list">
+          <div class="soul-layer-row">
+            <div class="soul-layer-title">① 你嘅兩副面孔（${soul.socialTagLabel} × ${soul.workTagLabel}）</div>
+            <div>${soul.socialDeep} ${soul.workDeep}</div>
+          </div>
+          <div class="soul-layer-row">
+            <div class="soul-layer-title">② 你最易中伏嘅壓力底牌（${soul.stressCue}）</div>
+            <div>${soul.stressDeep}</div>
+          </div>
+          <div class="soul-layer-row">
+            <div class="soul-layer-title">③ 先天出廠設定 vs 後天高階修煉（3 分客觀解藥）</div>
+            <div>${soul.remedy}</div>
+          </div>
+        </div>
+        <div class="soul-edu-note">
+          <strong>📌 命理大師備忘：</strong>命盤揭示嘅係你嘅「出廠本能」，而非終身判決書。如果某個盲點你已經靠自我反省同後天規矩壓得住，唔代表命盤唔準，而係代表你<strong>已經靠後天修煉將呢粒星活出高階版</strong>！做埋下面 15 秒自評，記錄你今日嘅宋韻修行段位 👇
+        </div>
+      `}
+
+      <div class="cult-wrap cult-quiz-interactive no-print" id="cultivationQuizBox" data-public-free="${isPublicFree ? '1' : '0'}">
+        <div class="cult-head">
+          <div>
+            <div style="font-size:0.96rem;font-weight:900;color:#221a11;">⚔️ 15 秒測你嘅「宋韻修行境階」（按你張命盤專屬出題）</div>
+            <div style="font-size:0.76rem;color:#6e614e;margin-top:2px;">唔使打字！針對你命盤 3 大先天關口各揀最貼近你「而家」嘅真實做法，即出段位印章＋可打卡 PNG</div>
+          </div>
+          <span style="font-size:0.74rem;font-weight:800;color:#9f2626;background:#fff1ee;border:1px solid #e6b8b0;padding:3px 9px;border-radius:999px;" id="cultProgressBadge">已完成 0 / 3 題</span>
+        </div>
+
+        ${soul.questions.map((item, qi) => `
+          <div class="cult-q-item" id="cultQ_${qi}">
+            <div class="cult-q-label">
+              <span style="color:#8c5c16;">${item.axis}・${item.gateName}</span><br>
+              ${qi + 1}. ${item.q}
+            </div>
+            <div class="cult-opts">
+              ${item.opts.map((opt, oi) => `
+                <button type="button" class="cult-opt-btn" id="cultOpt_${qi}_${oi}" onclick="selectCultivationOpt(${qi}, ${opt.sc}, ${oi})">
+                  ${['A', 'B', 'C'][oi]}. ${opt.txt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+
+        <div id="cultResultHost"></div>
+      </div>
+    </div>
+  `;
+}
+
+function selectCultivationOpt(qIdx, score, optIdx) {
+  if (!currentSoulData) return;
+  currentCultAnswers[qIdx] = score;
+  for (let i = 0; i < 3; i++) {
+    const btn = document.getElementById(`cultOpt_${qIdx}_${i}`);
+    if (btn) btn.classList.toggle('active', i === optIdx);
+  }
+  const doneCnt = currentCultAnswers.filter(x => x > 0).length;
+  const badge = document.getElementById('cultProgressBadge');
+  if (badge) badge.textContent = doneCnt === 3 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 3 題`;
+  if (doneCnt === 3) {
+    renderCultivationResult(true);
+  }
+}
+
+function renderCultivationResult(shouldSave = true) {
+  const host = document.getElementById('cultResultHost');
+  const quizBox = document.getElementById('cultivationQuizBox');
+  if (!host || !currentSoulData) return;
+  const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
+  const res = computeCultivationResult(currentCultAnswers);
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const prevHist = loadCultivationHistory(currentSoulData.birthKey);
+  const prevDiffRec = prevHist.filter(r => r.dateStr !== todayStr).slice(-1)[0] || null;
+  if (shouldSave) {
+    saveCultivationRecord(currentSoulData.birthKey, {
+      dateStr: todayStr, pct: res.pct, realmIdx: res.realm.idx, scores: [...currentCultAnswers]
+    });
+  }
+
+  let growthHtml = '';
+  if (prevDiffRec) {
+    const diff = res.pct - prevDiffRec.pct;
+    const prevRealm = CULTIVATION_REALM_CONFIG[prevDiffRec.realmIdx]?.shortTitle || '';
+    if (diff > 0) {
+      growthHtml = `<div class="cult-growth-pill">📈 修行成長對比：相比 ${prevDiffRec.dateStr}（${prevRealm} ${prevDiffRec.pct}%），進步了 +${diff}%！</div>`;
+    } else if (diff === 0) {
+      growthHtml = `<div class="cult-growth-pill" style="background:#f5f0e2;color:#6b521f;border-color:#d9c497;">⚖️ 修行追蹤：與 ${prevDiffRec.dateStr}（${prevDiffRec.pct}%）持平，繼續穩守關鍵一關！</div>`;
+    } else {
+      growthHtml = `<div class="cult-growth-pill" style="background:#fff4ec;color:#9a4a12;border-color:#e5bfa3;">🧭 修行提醒：相比 ${prevDiffRec.dateStr}（${prevDiffRec.pct}%）近況壓力升溫（${diff}%），正好用下面對策穩返陣腳！</div>`;
+    }
+  } else {
+    growthHtml = `<div class="cult-growth-pill" style="background:#f5f0e2;color:#6b521f;border-color:#d9c497;">🗓️ 已記錄你今日（${todayStr}）嘅修行基線！過幾個月同部機返嚟覆測，會自動對比你升咗幾多級。</div>`;
+  }
+
+  const gateRowsHtml = currentSoulData.questions.map((q, idx) => {
+    const sc = currentCultAnswers[idx];
+    const gPct = sc === 3 ? 92 : sc === 2 ? 62 : 28;
+    const statusBadge = sc === 3
+      ? '<span style="color:#166534;font-weight:800;">🟢 已修成高階（化煞為權）</span>'
+      : sc === 2
+        ? '<span style="color:#9a6700;font-weight:800;">🟡 覺察拉鋸中（差臨門一腳）</span>'
+        : '<span style="color:#a32a2a;font-weight:800;">🔴 優先修煉主關（本能主導）</span>';
+    const adviceTxt = sc === 3 ? q.highPraise : q.lowFix;
+    const lockedGate = isPublicFree && idx > 0;
+    return `
+      <div class="cult-gate-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <strong>${q.axis}・${q.gateName}（${gPct}%）</strong>
+          ${statusBadge}
+        </div>
+        ${lockedGate ? `
+          <div style="color:#7c6334;background:#faf4e4;border:1px dashed #d6bc84;border-radius:7px;padding:7px 10px;font-size:0.8rem;">
+            🔒 <strong>已偵測到此關嘅專屬突破方案</strong>——升級 16 頁完整典藏命書 PDF，即時解鎖「兩副面孔完整拆解 × 壓力底牌 × ${currentSoulData.flowYear} 針對性修煉破局心法」！
+          </div>
+        ` : `<div style="color:#2d261e;">💡 ${adviceTxt}</div>`}
+      </div>
+    `;
+  }).join('');
+
+  host.innerHTML = `
+    <div class="cult-result-scroll">
+      <div class="cult-realm-top">
+        <div class="cult-seal" style="background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:0.76rem;font-weight:800;color:#8c5c16;letter-spacing:0.06em;">${currentSoulData.userName} 專屬宋韻修行境階（${res.realm.code}）</div>
+          <div style="font-size:1.22rem;font-weight:900;color:#1d1710;margin-top:2px;">【${res.realm.title}】<span style="font-size:0.96rem;color:${res.realm.accentColor};margin-left:6px;">先天死穴已化解 ${res.pct}%</span></div>
+          <div class="cult-meter-bg"><div class="cult-meter-fill" style="width:${res.pct}%;"></div></div>
+          <div style="font-size:0.84rem;color:#3d3326;line-height:1.55;">${res.realm.summary}</div>
+          ${growthHtml}
+        </div>
+      </div>
+
+      <div class="cult-gate-list">${gateRowsHtml}</div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;">
+        <button type="button" class="btn btn-poster" style="width:auto;padding:8px 14px;font-size:0.82rem;" onclick="downloadCultivationCardPng()">📸 下載專屬宋韻修行打卡圖（IG Story / 留念）</button>
+        ${isPublicFree ? `<button type="button" class="btn btn-gold" style="width:auto;padding:8px 14px;font-size:0.82rem;" onclick="openOrderModal('personal')">🔓 解鎖完整三層深度刻劃＋16頁命書 PDF →</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  // Sync live PDF section in #t-bazi if present
+  refreshSoulPdfSection();
+}
+
+function buildSoulPdfSectionHtml(soul) {
+  const answered = currentCultAnswers.every(x => x > 0);
+  const res = answered ? computeCultivationResult(currentCultAnswers) : null;
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const cultSummaryHtml = answered ? `
+    <div style="margin-top:10px;padding:10px 13px;border-radius:10px;background:#f8f0dc;border:1.4px solid #c69f51;">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:7px;">
+        <div class="cult-seal" style="width:44px;height:44px;font-size:0.86rem;background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
+        <div style="flex:1;">
+          <div style="font-size:0.95rem;font-weight:900;color:#1e1810;">宋韻修行境階檔案（${todayStr}）：【${res.realm.title}】｜已化解先天死穴 ${res.pct}%</div>
+          <div style="font-size:0.78rem;color:#4a3d2b;margin-top:2px;">${res.realm.summary}</div>
+        </div>
+      </div>
+      <div class="cult-gate-list" style="gap:5px;margin-top:6px;">
+        ${soul.questions.map((q, idx) => {
+          const sc = currentCultAnswers[idx];
+          const lbl = sc === 3 ? '🟢 已化煞為權' : sc === 2 ? '🟡 覺察拉鋸中' : '🔴 優先修煉主關';
+          const txt = sc === 3 ? q.highPraise : q.lowFix;
+          return `<div class="cult-gate-row"><strong>${q.axis}・${q.gateName}</strong>（${lbl}）：${txt}</div>`;
+        }).join('')}
+      </div>
+    </div>
+  ` : `
+    <div style="margin-top:10px;padding:10px 13px;border-radius:10px;background:#f8f0dc;border:1.2px solid #d4bc88;">
+      <div style="font-size:0.86rem;font-weight:800;color:#784f14;margin-bottom:5px;">⚔️ ${soul.userName} 先天三關修煉基準圖譜（一境初悟 → 二境立界 → 三境化煞 → 四境宗師）</div>
+      <div class="cult-gate-list" style="gap:5px;margin-top:4px;">
+        ${soul.questions.map(q => `<div class="cult-gate-row"><strong>${q.axis}・${q.gateName}</strong>（${q.cue}）：${q.lowFix}</div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  return `
+    <div class="section soul-pdf-section" id="soulPdfSectionHost">
+      <div class="soul-scroll-head">
+        <span class="soul-scroll-eyebrow">📜 靈魂雙面刻劃 × 先天出廠與後天修煉檔案</span>
+        <span style="font-size:0.74rem;color:#8c6222;font-weight:700;">7 分犀利點中痛點 ＋ 3 分客觀修煉解藥</span>
+      </div>
+      <div class="soul-hook-quote">${soul.hookQuote}</div>
+      <div class="soul-layer-list">
+        <div class="soul-layer-row">
+          <div class="soul-layer-title">① 你嘅兩副面孔（${soul.socialTagLabel} × ${soul.workTagLabel}）</div>
+          <div>${soul.socialDeep} ${soul.workDeep}</div>
+        </div>
+        <div class="soul-layer-row">
+          <div class="soul-layer-title">② 你最易中伏嘅壓力底牌（${soul.stressCue}）</div>
+          <div>${soul.stressDeep}</div>
+        </div>
+        <div class="soul-layer-row">
+          <div class="soul-layer-title">③ 先天出廠設定 vs 後天高階修煉（客觀解藥）</div>
+          <div>${soul.remedy}</div>
+        </div>
+      </div>
+      <div class="soul-edu-note">
+        <strong>📌 命理觀教育：</strong>命盤揭示嘅係你嘅「原廠出廠設定與壓力本能」，並非宿命死判決。每粒星曜都有「未經打磨嘅本能反應」與「後天修煉後嘅高階演繹」——若某關你已能自律駕馭，正說明你已憑後天修為活出此命格嘅高階版！
+      </div>
+      ${cultSummaryHtml}
+    </div>
+  `;
+}
+
+function refreshSoulPdfSection() {
+  const host = document.getElementById('soulPdfSectionHost');
+  if (!host || !currentSoulData) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = buildSoulPdfSectionHtml(currentSoulData);
+  if (tmp.firstElementChild) host.replaceWith(tmp.firstElementChild);
+}
+
+async function downloadCultivationCardPng() {
+  if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
+  const res = computeCultivationResult(currentCultAnswers);
+  const W = 1080, H = 1350;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // 1. Background parchment + Realm artwork backdrop (modular swap via CULTIVATION_REALM_CONFIG)
+  ctx.fillStyle = '#f6efe0';
+  ctx.fillRect(0, 0, W, H);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = res.realm.bgImg;
+    });
+    const headerH = 440;
+    const scale = Math.max(W / img.width, headerH / img.height);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, headerH); ctx.clip();
+    ctx.drawImage(img, (W - dw) / 2, (headerH - dh) / 2, dw, dh);
+    const grad = ctx.createLinearGradient(0, 0, 0, headerH);
+    grad.addColorStop(0, 'rgba(24,18,12,0.35)');
+    grad.addColorStop(0.65, 'rgba(24,18,12,0.18)');
+    grad.addColorStop(1, '#f6efe0');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, headerH);
+    ctx.restore();
+  } catch (e) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 420);
+    grad.addColorStop(0, '#3a2d1d'); grad.addColorStop(1, '#f6efe0');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 420);
+  }
+
+  // 2. Outer Song-dynasty gold double frame
+  ctx.strokeStyle = '#c59d4f'; ctx.lineWidth = 3;
+  ctx.strokeRect(32, 32, W - 64, H - 64);
+  ctx.strokeStyle = 'rgba(197,157,79,0.45)'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(46, 46, W - 92, H - 92);
+
+  // 3. Top Eyebrow & Brand Header
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff9ec';
+  ctx.font = '700 26px "Microsoft JhengHei", sans-serif';
+  ctx.fillText('玄機合參・宋韻命格館｜個人修煉境階打卡卷', W / 2, 108);
+
+  // 4. Vermilion Square Seal + Realm Title Plaque
+  const plaqueY = 230, plaqueH = 310;
+  ctx.fillStyle = 'rgba(255, 252, 244, 0.94)';
+  ctx.fillRect(82, plaqueY, W - 164, plaqueH);
+  ctx.strokeStyle = '#b99042'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(82, plaqueY, W - 164, plaqueH);
+
+  // Seal
+  const sx = W / 2 - 48, sy = plaqueY - 46;
+  ctx.fillStyle = res.realm.sealColor;
+  ctx.fillRect(sx, sy, 96, 96);
+  ctx.strokeStyle = 'rgba(255,249,238,0.65)'; ctx.lineWidth = 3;
+  ctx.strokeRect(sx + 6, sy + 6, 84, 84);
+  ctx.fillStyle = '#fff9ee';
+  ctx.font = '800 32px "DFKai-SB", "PMingLiU", serif';
+  ctx.fillText(res.realm.seal[0] || '', W / 2, sy + 42);
+  ctx.fillText(res.realm.seal[1] || '', W / 2, sy + 78);
+
+  ctx.fillStyle = '#8c5c16';
+  ctx.font = '700 26px "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`${currentSoulData.userName} · ${res.realm.code} · ${res.realm.bgCaption}`, W / 2, plaqueY + 100);
+
+  ctx.fillStyle = '#1b150e';
+  ctx.font = '800 58px "DFKai-SB", "PMingLiU", serif';
+  ctx.fillText(`【${res.realm.title}】`, W / 2, plaqueY + 172);
+
+  // Progress bar
+  const barX = 160, barW = W - 320, barY = plaqueY + 210;
+  ctx.fillStyle = 'rgba(138,104,40,0.18)';
+  ctx.fillRect(barX, barY, barW, 20);
+  const bGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+  bGrad.addColorStop(0, '#c29234'); bGrad.addColorStop(1, '#1b7a4b');
+  ctx.fillStyle = bGrad;
+  ctx.fillRect(barX, barY, barW * (res.pct / 100), 20);
+
+  ctx.fillStyle = res.realm.accentColor;
+  ctx.font = '800 30px "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`先天死穴已化解 ${res.pct}%`, W / 2, plaqueY + 275);
+
+  // Helper to wrap CJK text cleanly on canvas
+  const drawWrapped = (text, x, y, maxW, lineH, align = 'left') => {
+    ctx.textAlign = align;
+    let line = '', curY = y;
+    for (const ch of text) {
+      if (ctx.measureText(line + ch).width > maxW && line.length > 0) {
+        ctx.fillText(line, x, curY);
+        line = ch; curY += lineH;
+      } else { line += ch; }
+    }
+    if (line) { ctx.fillText(line, x, curY); curY += lineH; }
+    return curY;
+  };
+
+  // 5. Dual-Nature Soul Quote Block
+  let cy = 605;
+  ctx.fillStyle = '#a12b2b';
+  ctx.fillRect(92, cy - 28, 7, 130);
+  ctx.fillStyle = '#211912';
+  ctx.font = '800 34px "DFKai-SB", "PMingLiU", serif';
+  cy = drawWrapped(currentSoulData.hookQuote, 118, cy + 8, W - 210, 48, 'left');
+
+  // 6. 3-Gate Breakdown Cards
+  cy = Math.max(cy + 26, 775);
+  currentSoulData.questions.forEach((q, idx) => {
+    const sc = currentCultAnswers[idx];
+    const gPct = sc === 3 ? 92 : sc === 2 ? 62 : 28;
+    const tag = sc === 3 ? '已化煞為權' : sc === 2 ? '覺察拉鋸中' : '優先修煉主關';
+    const col = sc === 3 ? '#166534' : sc === 2 ? '#9a6700' : '#a32a2a';
+    ctx.fillStyle = '#fffdf8';
+    ctx.fillRect(88, cy, W - 176, 112);
+    ctx.strokeStyle = '#dfd0b0'; ctx.lineWidth = 1.8;
+    ctx.strokeRect(88, cy, W - 176, 112);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#251d14';
+    ctx.font = '800 26px "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`${q.axis} · ${q.gateName}`, 114, cy + 42);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = col;
+    ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`${tag}（${gPct}%）`, W - 114, cy + 42);
+
+    ctx.fillStyle = 'rgba(138,104,40,0.16)';
+    ctx.fillRect(114, cy + 66, W - 228, 16);
+    ctx.fillStyle = col;
+    ctx.fillRect(114, cy + 66, (W - 228) * (gPct / 100), 16);
+
+    cy += 130;
+  });
+
+  // 7. Footer Stamp
+  const todayStr = new Date().toISOString().slice(0, 10);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#75664f';
+  ctx.font = '700 24px "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`命盤係出廠設定，修為定後天境界 · 紀錄日期 ${todayStr}`, W / 2, H - 122);
+  ctx.fillStyle = '#8c6222';
+  ctx.font = '800 28px "Microsoft JhengHei", sans-serif';
+  ctx.fillText('SONGYUNDESTINY.COM  ·  玄機合參宋韻命格館', W / 2, H - 78);
+
+  const link = document.createElement('a');
+  link.download = `${currentSoulData.userName}_宋韻修行_${res.realm.seal}_${todayStr}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
 }
 
 // ============================================================================
@@ -7853,6 +9209,12 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   activeWallpaperWx = bz.primaryWx;
   const starEmblemHtml = buildStarEmblemBarHtml(zw, true);
   const wallpaperCardHtml = buildLuckWallpaperCardHtml(p, bz);
+  const soulData = buildSoulPortraitAndCultivation(p, bz, zw);
+  if (!currentSoulData || currentSoulData.birthKey !== soulData.birthKey) {
+    currentCultAnswers = [0, 0, 0];
+  }
+  currentSoulData = soulData;
+  const soulScrollHtml = renderSoulScrollCardHtml(soulData, true);
 
   document.getElementById('t-easy').innerHTML = `
     <!-- 博物館級宋代青綠水墨人物剪影圖庫（40幅 10日主×寒暖兩季×乾坤男女＋動態直排題詩雙印） -->
@@ -7888,6 +9250,9 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       <div style="font-size:0.92rem;line-height:1.7;color:#2b3140;margin-top:4px;">
         <b>💬 一句話睇清你：</b>你本質上<b>${DG_SHORT}</b>。同時，你${formatMingForHero(ZW_STAR_DB[mingStar0]?.ming)}
       </div>
+      <div style="margin-top:7px;padding:7px 11px;border-left:3.5px solid #a12b2b;background:rgba(161,43,43,0.045);border-radius:0 8px 8px 0;font-size:0.86rem;line-height:1.58;color:#1f1912;">
+        <b style="color:#8c2626;">📜 靈魂雙面反差直斷：</b>${soulData.hookQuote}
+      </div>
       <div class="ez-luck-bar">
         <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">🎨 開運幸運色</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.colName}</div></div>
         <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">⚡ 最佳充電方式</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.charge}</div></div>
@@ -7895,6 +9260,9 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       </div>
       <div id="ezCopyMsg" class="small-note" style="color:var(--green);font-weight:700;"></div>
     </div>
+
+    <!-- 📜 3秒靈魂雙面反差鉤子 × 15秒宋韻修行境階量表 -->
+    ${soulScrollHtml}
 
     <!-- 圖 1 + 圖 2：雷達圖 × 五行甜甜圈 -->
     <div class="ez-charts-2">
@@ -7980,6 +9348,18 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       </div>
     </div>
   `;
+  if (currentCultAnswers.some(x => x > 0)) {
+    currentCultAnswers.forEach((sc, qi) => {
+      if (sc > 0) {
+        const btn = document.getElementById(`cultOpt_${qi}_${sc - 1}`);
+        if (btn) btn.classList.add('active');
+      }
+    });
+    const doneCnt = currentCultAnswers.filter(x => x > 0).length;
+    const badge = document.getElementById('cultProgressBadge');
+    if (badge) badge.textContent = doneCnt === 3 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 3 題`;
+    if (doneCnt === 3) renderCultivationResult(false);
+  }
 }
 
 async function copyEasySummary() {

@@ -1115,6 +1115,9 @@
         </div>
       </div>
 
+      <!-- 3-Second Soul Dual-Nature Hook -->
+      <div id="btSoulHookHost"></div>
+
       <!-- Track Switcher -->
       <div class="track-tabs">
         <button type="button" class="track-tab active" id="tabTrackB" onclick="switchTrack('B')">🎯 年份<br>軌道B</button>
@@ -3286,12 +3289,104 @@ function renderCurrentSession() {
   document.getElementById('xrayResultHost').innerHTML = '';
 
   renderLifeCurveSvg();
+  renderBtSoulHook();
   renderTrackBCards();
   renderLoveCards();
   renderMonth2026Cards();
   renderTrackACards();
   renderMissedList();
   updateLiveScorecard();
+}
+
+function renderBtSoulHook() {
+  const host = document.getElementById('btSoulHookHost');
+  if (!host || !currentSession) return;
+  const { bz, zw2026 } = currentSession.engine;
+  const MING_SHORT = {
+    '紫微': '對人極重格調同威嚴、唔肯輕易低頭',
+    '天機': '對人表面隨和客氣、腦海卻每秒推演十步',
+    '太陽': '對人慷慨撐場要面子、唔肯輕易示弱',
+    '武曲': '對人直率講原則、口硬心軟唔識講肉麻話',
+    '天同': '對人溫和怕尷尬、最憎正面起衝突',
+    '廉貞': '對人極重自尊底線、愛恨分明好記細節',
+    '天府': '對人穩重得體有分寸、內心卻好難真正交底',
+    '太陰': '對人溫柔細膩顧感受、內心極易敏感收埋',
+    '貪狼': '對人魅力強識炒熱氣氛、骨子裡極怕沉悶',
+    '巨門': '對人眼光銳利睇穿破綻、講真話易刺痛人',
+    '天相': '對人極重體面與別人口碑、自尊心極強',
+    '天梁': '對人重道義有長輩風範、暗中卻有套嚴格標準尺',
+    '七殺': '對人愛憎分明氣場硬朗、絕唔拖泥帶水',
+    '破軍': '對人率性反傳統、最憎被舊框框綁死'
+  };
+  const WORK_SHORT = {
+    '傷官配印格': '對事冷靜得像部數據機、講求底層邏輯與系統',
+    '傷官格': '做實事才華鋒芒極露、極憎蠢規矩同低效',
+    '食神格': '做實事講質素與美感、靠深耕專長贏口碑',
+    '食傷制殺格': '越到高壓難關越清醒、專啃別人搞唔掂嘅硬骨頭',
+    '殺印相生格': '做實事扛得住重壓、越磨越沉穩有權威',
+    '七殺格': '做實事極度果斷狠準、講效率唔容拖沓',
+    '正官格': '做實事一絲不苟、極重規則誠信與專業標準',
+    '正印格': '做實事重深度累積、善於歸納整合與長線佈局',
+    '偏印格': '做實事眼光極度刁鑽、專搵冷門破口與底層真相',
+    '正財格': '做實事極度務實計數、只信真實回報與現金流',
+    '偏財格': '做實事嗅覺極靈、反應快兼擅長整合資源搵機會',
+    '建祿格': '做實事靠自己雙手打江山、主見強兼唔求人',
+    '陽刃格': '做實事魄力極猛、遇強越強唔怕硬仗',
+    '月劫格': '做實事靈活有衝勁、骨子裡一樣唔服輸'
+  };
+  const patKey = WORK_SHORT[bz.pattern] ? bz.pattern : (bz.pattern.includes('陽刃') ? '陽刃格' : '正官格');
+  const wClause = WORK_SHORT[patKey].split('、')[0];
+
+  let sClause = '面對人際有自己一套分寸底線';
+  let stClause = bz.extSelfPct <= 36 ? '壓力大時容易責任過載、獨自硬吞到透支' : '壓力下最易喺穩陣同想加速之間反覆拉鋸';
+  let cueLine = `八字【${bz.pattern}】`;
+
+  if (bz.hasTime && zw2026) {
+    const mP = zw2026.palaces[zw2026.ming];
+    const mStars = mP.main.length ? mP.main : zw2026.palaces[(zw2026.ming + 6) % 12].main;
+    const fP = zw2026.palaces[(zw2026.ming + 2) % 12];
+    const cP = zw2026.palaces[(zw2026.ming + 8) % 12];
+    const qP = zw2026.palaces[(zw2026.ming + 6) % 12];
+    const shP = zw2026.palaces[zw2026.shen];
+    const shStars = shP.main.length ? shP.main : zw2026.palaces[(zw2026.shen + 6) % 12].main;
+
+    if (mStars.includes('天相') && mStars.includes('廉貞')) {
+      sClause = '對人極重體面與別人口碑、自尊心極強';
+    } else if (mStars.includes('紫微') && mStars.includes('天府')) {
+      sClause = '對人極重格調體面、防備心重唔輕易交底';
+    } else {
+      sClause = (MING_SHORT[mStars[0]] || sClause).split('、')[0];
+    }
+
+    const coreShas = [...mP.sha, ...shP.sha, ...fP.sha];
+    const hasPJ = [...shStars, ...qP.main, ...fP.main].some(s => s === '破軍' || s === '七殺');
+    const hasFL = coreShas.includes('火星') || coreShas.includes('鈴星') || qP.sha.includes('火星');
+    const hasKJ = cP.sha.includes('地空') || cP.sha.includes('地劫') || fP.sha.includes('地空') || fP.sha.includes('地劫');
+    if (hasPJ && hasFL && hasKJ) stClause = '一遇空白期或突發受挫，就會本能急躁先動手＋想搵新捷徑';
+    else if (hasPJ && hasFL) stClause = '壓力一來就會本能「先動手、後查證」，想即刻破局重洗';
+    else if (hasKJ) stClause = '見唔到實質回報就心慌，最頂唔順漫長空白期';
+    else if (coreShas.includes('擎羊')) stClause = '受壓踩到底線時容易口硬反擊、硬碰硬';
+    else if (coreShas.includes('陀羅')) stClause = '越重大嘅決定越容易原地打轉、反覆糾結拖延';
+    else if (coreShas.includes('鈴星')) stClause = '受壓表面極冷靜，實情暗中扣分忍到臨界點一次爆煲';
+    else if (coreShas.includes('火星')) stClause = '一受氣氛刺激或心急，就容易瞬間上頭衝動拍板';
+    else if (fP.main.some(s => ['天機', '巨門', '太陰'].includes(s))) stClause = '夜深靜落嚟最易啟動腦內劇場，未發生先自己嚇自己';
+    cueLine = `命宮【${mStars.join('・')}】× 八字【${bz.pattern}】`;
+  }
+
+  host.innerHTML = `
+    <div class="card" style="background:linear-gradient(180deg,#fffdf8 0%,#f9f2e1 100%);border:1.5px solid #d4b576;padding:13px 15px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+        <span style="font-size:11.5px;font-weight:800;color:#8c5c16;">📜 3 秒先睇靈魂雙面反差（7 分犀利點中痛點）</span>
+        <span style="font-size:11px;color:var(--muted);">${cueLine}</span>
+      </div>
+      <div class="serif" style="font-size:14.5px;font-weight:900;line-height:1.6;color:#1e1710;border-left:3.5px solid #a12b2b;padding-left:10px;margin-bottom:7px;">
+        「${sClause}，但一入實戰卻${wClause.replace(/^做實事|^對事/, '')}；真正嘅壓力開關，係${stClause}。」
+      </div>
+      <div style="font-size:11.5px;color:#5a4d3a;line-height:1.5;">
+        📌 <strong>先天原廠 vs 後天修為：</strong>命盤睇嘅係你嘅出廠本能；如果你已經靠自我反省同規矩壓住咗呢個壓力開關，代表你已經靠後天修煉活出高階版！
+      </div>
+    </div>
+  `;
 }
 
 function renderLifeCurveSvg() {
