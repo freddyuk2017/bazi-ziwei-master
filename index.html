@@ -2094,16 +2094,16 @@
     <!-- Main Content Tabs -->
     <div>
       <div class="tabs no-print">
-        <div class="tab active" data-tab="t-easy" onclick="switchTab('t-easy', this)">🎨 免費命盤圖解</div>
+        <div class="tab active" data-tab="t-easy" onclick="switchTab('t-easy', this)">🎨 免費圖解</div>
         <div class="tab" data-tab="t-compat" onclick="switchTab('t-compat', this)">💞 雙人合盤</div>
-        <div class="tab" data-tab="t-bazi" onclick="switchTab('t-bazi', this)">📜 完整詳批預覽 🔒</div>
+        <div class="tab" data-tab="t-bazi" onclick="switchTab('t-bazi', this)">📜 完整詳批 🔒</div>
         <div class="tab" data-tab="t-ai" onclick="switchTab('t-ai', this)">💎 價目・下單</div>
       </div>
       <div id="lockedSubBar" class="locked-subbar no-print">
-        <button type="button" class="locked-subpill active" data-subtab="t-bazi" onclick="switchTab('t-bazi')">📜 八字四柱・大運 🔒</button>
-        <button type="button" class="locked-subpill" data-subtab="t-ziwei" onclick="switchTab('t-ziwei')">🌟 紫微主星・12宮 🔒</button>
-        <button type="button" class="locked-subpill" data-subtab="t-flow" onclick="switchTab('t-flow')">📅 流年・12流月 🔒</button>
-        <button type="button" class="locked-subpill" data-subtab="t-zeday" onclick="switchTab('t-zeday')">🗓️ 犯太歲・擇日起名 🔒</button>
+        <button type="button" class="locked-subpill active" data-subtab="t-bazi" onclick="switchTab('t-bazi')">📜 八字 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-ziwei" onclick="switchTab('t-ziwei')">🌟 紫微斗數 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-flow" onclick="switchTab('t-flow')">📅 流年流月 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-zeday" onclick="switchTab('t-zeday')">🗓️ 擇日・太歲・改名 🔒</button>
       </div>
 
       <!-- Placed first in DOM so Beginner Free PDF Page 1 opens directly with Ink Painting + Overview Cover -->
@@ -5369,9 +5369,8 @@ function renderBaZiTab(p, bz, zw, thesis) {
           ${thesis.intakeSummary ? `<br><br><b>【際遇定盤鎖定】</b>本次分析已貼合你嘅現實背景：${thesis.intakeSummary}。` : ''}
         </div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;" class="no-print">
-          <button class="btn btn-sub" style="font-size:0.78rem;padding:6px 12px;" onclick="switchTab('t-easy', document.querySelectorAll('.tab')[5])">🎨 覺得字多？切換去「新手圖解版（水墨畫＋圖表）」→</button>
+          <button class="btn btn-sub" style="font-size:0.78rem;padding:6px 12px;" onclick="switchTab('t-easy')">🎨 切換去「免費圖解・修煉量表（水墨畫＋圖表）」→</button>
           <button class="btn btn-sub" style="font-size:0.78rem;padding:6px 12px;" onclick="downloadPdfReport('full')">📑 下載完整專業版 PDF</button>
-          <button class="btn btn-sub" style="font-size:0.78rem;padding:6px 12px;" onclick="switchTab('t-ai', document.querySelectorAll('.tab')[4])">✨ 去 Tab 5 用 AI 生成真人級長篇故事化命書 →</button>
         </div>
       </div>
       <div class="alert-list">
