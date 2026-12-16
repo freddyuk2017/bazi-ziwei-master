@@ -1583,6 +1583,60 @@
     box-shadow: 0 2px 8px rgba(159, 38, 38, 0.15);
   }
 
+    .cult-showcase-grid {
+    display: grid;
+    grid-template-columns: 274px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .cult-card-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .cult-card-frame {
+    width: 100%;
+    max-width: 274px;
+    aspect-ratio: 9 / 16;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #efe7d4;
+    box-shadow: 0 14px 34px rgba(32, 24, 14, 0.22), 0 2px 8px rgba(158, 124, 56, 0.18);
+    border: 1.5px solid rgba(182, 146, 72, 0.55);
+    position: relative;
+    transition: transform 0.26s ease, box-shadow 0.26s ease;
+  }
+  .cult-card-frame:hover {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 20px 42px rgba(32, 24, 14, 0.28), 0 4px 12px rgba(158, 124, 56, 0.24);
+  }
+  .cult-card-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+  }
+  .cult-card-frame img.loaded { opacity: 1; }
+  .cult-card-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #7c5c22;
+    background: linear-gradient(160deg, #f7f1e2, #eadec4);
+  }
+  @media (max-width: 780px) {
+    .cult-showcase-grid { grid-template-columns: 1fr; gap: 14px; }
+    .cult-card-frame { max-width: 300px; }
+  }
+
   .cult-growth-pill {
     display: inline-block;
     margin-top: 6px;
@@ -5330,11 +5384,49 @@ function rerollCultivationQuiz() {
   document.querySelectorAll('[data-cult-progress="1"]').forEach(b => { b.textContent = '已完成 0 / 4 題'; });
 }
 
+let tarotPreviewReqId = 0;
+let lastTarotCache = { key: '', dataUrl: '', filename: '' };
+
+async function refreshLiveTarotPreviews() {
+  const imgs = Array.from(document.querySelectorAll('img[data-tarot-preview="1"]'));
+  if (!imgs.length || !currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
+  const reqId = ++tarotPreviewReqId;
+  const loaders = Array.from(document.querySelectorAll('[data-tarot-loader="1"]'));
+  const styleKey = activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
+  const cacheKey = `${currentSoulData.birthKey}|${currentCultAnswers.join(',') }|${currentCultHonestyChoice}|${styleKey}`;
+
+  try {
+    let dataUrl = '';
+    if (lastTarotCache.key === cacheKey && lastTarotCache.dataUrl) {
+      dataUrl = lastTarotCache.dataUrl;
+    } else {
+      const out = await renderCultivationTarotCanvas(styleKey);
+      if (!out || reqId !== tarotPreviewReqId) return;
+      dataUrl = out.canvas.toDataURL('image/png');
+      const todayStr = new Date().toISOString().slice(0, 10);
+      lastTarotCache = {
+        key: cacheKey,
+        dataUrl,
+        filename: `${currentSoulData.userName}_宋韻修行牌_${out.th.styleTitle}_${out.res.realm.seal}_${todayStr}.png`
+      };
+    }
+    if (reqId !== tarotPreviewReqId) return;
+    imgs.forEach(img => {
+      img.src = dataUrl;
+      img.classList.add('loaded');
+    });
+    loaders.forEach(el => { el.style.display = 'none'; });
+  } catch (e) {
+    loaders.forEach(el => { el.textContent = '⚠️ 預覽載入失敗，請直接按下方下載掣'; });
+  }
+}
+
 function selectSilkTarotStyle(styleKey) {
   activeSilkTarotStyle = styleKey === 'jade' ? 'jade' : 'ivory';
   document.querySelectorAll('.silk-pick-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-silk') === activeSilkTarotStyle);
   });
+  refreshLiveTarotPreviews();
 }
 
 function selectCultivationOpt(qIdx, optIdx) {
@@ -5427,39 +5519,53 @@ function renderCultivationResult(shouldSave = true) {
   const defSilk = currentSoulData.defaultSilkStyle || 'ivory';
   const resultHtml = `
     <div class="cult-result-scroll">
-      <div class="cult-realm-top">
-        <div class="cult-seal" style="background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
-        <div style="flex:1;min-width:220px;">
-          <div style="font-size:0.76rem;font-weight:800;color:#8c5c16;letter-spacing:0.06em;">${currentSoulData.userName} 專屬宋韻修行境階（${res.realm.code} · ${res.scarcity}）</div>
-          <div style="font-size:1.22rem;font-weight:900;color:#1d1710;margin-top:2px;">【${res.realm.title}】<span style="font-size:0.96rem;color:${res.realm.accentColor};margin-left:6px;">先天死穴已化解 ${res.pct}%</span></div>
-          <div class="cult-meter-bg"><div class="cult-meter-fill" style="width:${res.pct}%;"></div></div>
-          <div style="font-size:0.84rem;color:#3d3326;line-height:1.55;">${res.realm.summary}</div>
-          ${growthHtml}
+      <div class="cult-showcase-grid">
+        <!-- Left / Top on Mobile: Live Rendered 9:16 Museum Silk Tarot Card! -->
+        <div class="cult-card-stage">
+          <div class="cult-card-frame" title="長按圖片或點擊下方按鈕即可儲存 9:16 高清打卡牌">
+            <div class="cult-card-loading" data-tarot-loader="1">🖌️ 正在裱製你嘅<br>故宮古絹修行牌……</div>
+            <img data-tarot-preview="1" alt="${currentSoulData.userName} 專屬 9:16 宋韻古絹修行牌" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;">
+            <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'ivory' ? 'active' : ''}" data-silk="ivory" onclick="selectSilkTarotStyle('ivory')">
+              📜 暖米黃古絹${defSilk === 'ivory' ? ' ★' : ''}
+            </button>
+            <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'jade' ? 'active' : ''}" data-silk="jade" onclick="selectSilkTarotStyle('jade')">
+              🗡️ 故宮石青絹${defSilk === 'jade' ? ' ★' : ''}
+            </button>
+          </div>
+          <button type="button" class="btn btn-poster" style="width:100%;max-width:274px;padding:9px 12px;font-size:0.82rem;" onclick="downloadCultivationCardPng()">📸 儲存高清 9:16 修行牌 PNG</button>
+          <div style="font-size:0.71rem;color:#7a6a50;text-align:center;">手機可直接長按牌面存相，或切換雙色即時換裝</div>
         </div>
-      </div>
 
-      ${maskBannerHtml}
-      <div class="cult-gate-list">${gateRowsHtml}</div>
+        <!-- Right: Realm Seal, Progress, Anti-Self-Deception Note & 3-Gate Breakdown -->
+        <div>
+          <div class="cult-realm-top">
+            <div class="cult-seal" style="background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:0.76rem;font-weight:800;color:#8c5c16;letter-spacing:0.06em;">${currentSoulData.userName} 專屬宋韻修行境階（${res.realm.code} · ${res.scarcity}）</div>
+              <div style="font-size:1.18rem;font-weight:900;color:#1d1710;margin-top:2px;">【${res.realm.title}】<span style="font-size:0.94rem;color:${res.realm.accentColor};margin-left:6px;">先天死穴已化解 ${res.pct}%</span></div>
+              <div class="cult-meter-bg"><div class="cult-meter-fill" style="width:${res.pct}%;"></div></div>
+              <div style="font-size:0.83rem;color:#3d3326;line-height:1.55;">${res.realm.summary}</div>
+              ${growthHtml}
+            </div>
+          </div>
 
-      <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,253,247,0.78);border:1px solid #dfd0b0;">
-        <div style="font-size:0.76rem;font-weight:800;color:#6e521e;margin-bottom:7px;">🖼️ 選擇 9:16 故宮古絹修行牌底色（已按你命格「${defSilk === 'jade' ? '武士俠氣' : '文人雅士'}」自動配對，亦可自由切換）：</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'ivory' ? 'active' : ''}" data-silk="ivory" onclick="selectSilkTarotStyle('ivory')">
-            📜 暖米黃古絹（文士宣和裝）${defSilk === 'ivory' ? ' ★推薦' : ''}
-          </button>
-          <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'jade' ? 'active' : ''}" data-silk="jade" onclick="selectSilkTarotStyle('jade')">
-            🗡️ 故宮石青絹（武士石青裝）${defSilk === 'jade' ? ' ★推薦' : ''}
-          </button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
-          <button type="button" class="btn btn-poster" style="width:auto;padding:9px 16px;font-size:0.84rem;" onclick="downloadCultivationCardPng()">📸 下載 9:16 宋韻古絹修行牌（IG Story / 附掃碼 QR）</button>
-          ${isPublicFree ? `<button type="button" class="btn btn-gold" style="width:auto;padding:9px 15px;font-size:0.82rem;" onclick="openOrderModal('personal')">🔓 解鎖完整三層深度刻劃＋17頁命書 PDF →</button>` : ''}
+          ${maskBannerHtml}
+          <div class="cult-gate-list">${gateRowsHtml}</div>
+
+          ${isPublicFree ? `
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-gold" style="width:100%;padding:10px 15px;font-size:0.85rem;" onclick="openOrderModal('personal')">🔓 解鎖完整三層深度刻劃＋第 2–3 關突破方案（17 頁命書 PDF）→</button>
+            </div>
+          ` : ''}
         </div>
       </div>
     </div>
   `;
   hosts.forEach(h => { h.innerHTML = resultHtml; });
 
+  refreshLiveTarotPreviews();
   refreshSoulPdfSection();
 }
 
@@ -5822,7 +5928,17 @@ async function renderCultivationTarotCanvas(styleOverride = null) {
 }
 
 async function downloadCultivationCardPng() {
-  const out = await renderCultivationTarotCanvas();
+  if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
+  const styleKey = activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
+  const cacheKey = `${currentSoulData.birthKey}|${currentCultAnswers.join(',') }|${currentCultHonestyChoice}|${styleKey}`;
+  if (lastTarotCache.key === cacheKey && lastTarotCache.dataUrl) {
+    const link = document.createElement('a');
+    link.download = lastTarotCache.filename;
+    link.href = lastTarotCache.dataUrl;
+    link.click();
+    return;
+  }
+  const out = await renderCultivationTarotCanvas(styleKey);
   if (!out) return;
   const todayStr = new Date().toISOString().slice(0, 10);
   const link = document.createElement('a');
