@@ -5227,14 +5227,14 @@ function computeCultivationResult(scores, honestyChoice = 'honest') {
 
 function renderCultQuizQuestionsHtml(quizList) {
   return quizList.map((item, qi) => `
-    <div class="cult-q-item" id="cultQ_${qi}">
+    <div class="cult-q-item" data-cult-qrow="${qi}">
       <div class="cult-q-label">
         <span style="color:#8c5c16;">${item.axis}・${item.gateName}</span><br>
         ${qi + 1}. ${item.q}
       </div>
       <div class="cult-opts">
         ${item.opts.map((opt, oi) => `
-          <button type="button" class="cult-opt-btn" id="cultOpt_${qi}_${oi}" onclick="selectCultivationOpt(${qi}, ${oi})">
+          <button type="button" class="cult-opt-btn" data-cult-q="${qi}" data-cult-opt="${oi}" onclick="selectCultivationOpt(${qi}, ${oi})">
             ${['A', 'B', 'C'][oi]}. ${opt.txt}
           </button>
         `).join('')}
@@ -5243,7 +5243,7 @@ function renderCultQuizQuestionsHtml(quizList) {
   `).join('');
 }
 
-function renderSoulScrollCardHtml(soul, isPublicFree = false) {
+function renderSoulScrollCardHtml(soul, isPublicFree = false, boxId = 'soulEasyScrollBox') {
   if (!currentQuizSession.length) currentQuizSession = buildRandomizedQuizSession(soul);
   const hist = loadCultivationHistory(soul.birthKey);
   const lastRec = hist.length ? hist[hist.length - 1] : null;
@@ -5252,7 +5252,7 @@ function renderSoulScrollCardHtml(soul, isPublicFree = false) {
     : `<span style="font-size:0.74rem;color:#8c6222;font-weight:700;">⚔️ 7 分犀利點中痛點 ＋ 3 分客觀修煉解藥</span>`;
 
   return `
-    <div class="soul-scroll-box soul-easy-compact" id="soulEasyScrollBox">
+    <div class="soul-scroll-box soul-easy-compact" id="${boxId}">
       <div class="soul-scroll-head">
         <span class="soul-scroll-eyebrow">📜 靈魂雙面刻劃 × 宋韻修煉段位</span>
         ${prevTip}
@@ -5286,7 +5286,7 @@ function renderSoulScrollCardHtml(soul, isPublicFree = false) {
         </div>
       `}
 
-      <div class="cult-wrap cult-quiz-interactive no-print" id="cultivationQuizBox" data-public-free="${isPublicFree ? '1' : '0'}">
+      <div class="cult-wrap cult-quiz-interactive no-print" data-cult-quiz="1" data-public-free="${isPublicFree ? '1' : '0'}">
         <div class="cult-head">
           <div>
             <div style="font-size:0.96rem;font-weight:900;color:#221a11;">⚔️ 20 秒宋韻修煉情景心理測驗（128 題庫隨機抽題・無標準答案）</div>
@@ -5294,15 +5294,28 @@ function renderSoulScrollCardHtml(soul, isPublicFree = false) {
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sub" style="padding:3px 9px;font-size:0.73rem;border-color:#d4bc88;color:#7a5610;" onclick="rerollCultivationQuiz()">🎲 換一組新情景</button>
-            <span style="font-size:0.74rem;font-weight:800;color:#9f2626;background:#fff1ee;border:1px solid #e6b8b0;padding:3px 9px;border-radius:999px;" id="cultProgressBadge">已完成 0 / 4 題</span>
+            <span style="font-size:0.74rem;font-weight:800;color:#9f2626;background:#fff1ee;border:1px solid #e6b8b0;padding:3px 9px;border-radius:999px;" data-cult-progress="1">已完成 0 / 4 題</span>
           </div>
         </div>
 
-        <div id="cultQuizListHost">${renderCultQuizQuestionsHtml(currentQuizSession)}</div>
-        <div id="cultResultHost"></div>
+        <div data-cult-list="1">${renderCultQuizQuestionsHtml(currentQuizSession)}</div>
+        <div data-cult-result="1"></div>
       </div>
     </div>
   `;
+}
+
+function syncCultivationQuizDom() {
+  currentCultPickedOptIdx.forEach((oi, qi) => {
+    document.querySelectorAll(`.cult-opt-btn[data-cult-q="${qi}"]`).forEach(btn => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-cult-opt')) === oi);
+    });
+  });
+  const doneCnt = currentCultPickedOptIdx.filter(x => x >= 0).length;
+  document.querySelectorAll('[data-cult-progress="1"]').forEach(badge => {
+    badge.textContent = doneCnt === 4 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 4 題`;
+  });
+  if (doneCnt === 4) renderCultivationResult(false);
 }
 
 function rerollCultivationQuiz() {
@@ -5311,12 +5324,10 @@ function rerollCultivationQuiz() {
   currentCultAnswers = [0, 0, 0];
   currentCultPickedOptIdx = [-1, -1, -1, -1];
   currentCultHonestyChoice = null;
-  const listHost = document.getElementById('cultQuizListHost');
-  if (listHost) listHost.innerHTML = renderCultQuizQuestionsHtml(currentQuizSession);
-  const resHost = document.getElementById('cultResultHost');
-  if (resHost) resHost.innerHTML = '';
-  const badge = document.getElementById('cultProgressBadge');
-  if (badge) badge.textContent = '已完成 0 / 4 題';
+  const qHtml = renderCultQuizQuestionsHtml(currentQuizSession);
+  document.querySelectorAll('[data-cult-list="1"]').forEach(h => { h.innerHTML = qHtml; });
+  document.querySelectorAll('[data-cult-result="1"]').forEach(h => { h.innerHTML = ''; });
+  document.querySelectorAll('[data-cult-progress="1"]').forEach(b => { b.textContent = '已完成 0 / 4 題'; });
 }
 
 function selectSilkTarotStyle(styleKey) {
@@ -5339,22 +5350,22 @@ function selectCultivationOpt(qIdx, optIdx) {
     currentCultAnswers[qIdx] = opt.sc;
   }
 
-  for (let i = 0; i < 3; i++) {
-    const btn = document.getElementById(`cultOpt_${qIdx}_${i}`);
-    if (btn) btn.classList.toggle('active', i === optIdx);
-  }
+  document.querySelectorAll(`.cult-opt-btn[data-cult-q="${qIdx}"]`).forEach(btn => {
+    btn.classList.toggle('active', Number(btn.getAttribute('data-cult-opt')) === optIdx);
+  });
   const doneCnt = currentCultPickedOptIdx.filter(x => x >= 0).length;
-  const badge = document.getElementById('cultProgressBadge');
-  if (badge) badge.textContent = doneCnt === 4 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 4 題`;
+  document.querySelectorAll('[data-cult-progress="1"]').forEach(badge => {
+    badge.textContent = doneCnt === 4 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 4 題`;
+  });
   if (doneCnt === 4) {
     renderCultivationResult(true);
   }
 }
 
 function renderCultivationResult(shouldSave = true) {
-  const host = document.getElementById('cultResultHost');
-  const quizBox = document.getElementById('cultivationQuizBox');
-  if (!host || !currentSoulData) return;
+  const hosts = Array.from(document.querySelectorAll('[data-cult-result="1"]'));
+  const quizBox = document.querySelector('[data-cult-quiz="1"]');
+  if (!hosts.length || !currentSoulData) return;
   const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
   const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -5414,7 +5425,7 @@ function renderCultivationResult(shouldSave = true) {
   }).join('');
 
   const defSilk = currentSoulData.defaultSilkStyle || 'ivory';
-  host.innerHTML = `
+  const resultHtml = `
     <div class="cult-result-scroll">
       <div class="cult-realm-top">
         <div class="cult-seal" style="background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
@@ -5447,6 +5458,7 @@ function renderCultivationResult(shouldSave = true) {
       </div>
     </div>
   `;
+  hosts.forEach(h => { h.innerHTML = resultHtml; });
 
   refreshSoulPdfSection();
 }
@@ -10556,18 +10568,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       </div>
     </div>
   `;
-  if (currentCultPickedOptIdx.some(x => x >= 0)) {
-    currentCultPickedOptIdx.forEach((oi, qi) => {
-      if (oi >= 0) {
-        const btn = document.getElementById(`cultOpt_${qi}_${oi}`);
-        if (btn) btn.classList.add('active');
-      }
-    });
-    const doneCnt = currentCultPickedOptIdx.filter(x => x >= 0).length;
-    const badge = document.getElementById('cultProgressBadge');
-    if (badge) badge.textContent = doneCnt === 4 ? '✅ 已測出境階' : `已完成 ${doneCnt} / 4 題`;
-    if (doneCnt === 4) renderCultivationResult(false);
-  }
+  if (currentCultPickedOptIdx.some(x => x >= 0)) syncCultivationQuizDom();
 }
 
 async function copyEasySummary() {
@@ -10813,6 +10814,15 @@ function renderRitualOverview() {
   const inkHtml = buildInkGalleryHtml(p, bz, zw, thesis, 'inkGalleryImgRitual');
   const crHtml = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
   const a90Html = build90DayCardsHtml(p, bz, zw, months);
+  if (!currentSoulData || currentSoulData.birthKey !== `${p.y}-${p.m}-${p.d}-${p.hr}-${p.gender}`) {
+    currentSoulData = buildSoulPortraitAndCultivation(p, bz, zw);
+    currentQuizSession = buildRandomizedQuizSession(currentSoulData);
+    currentCultAnswers = [0, 0, 0];
+    currentCultPickedOptIdx = [-1, -1, -1, -1];
+    currentCultHonestyChoice = null;
+    activeSilkTarotStyle = currentSoulData.defaultSilkStyle || 'ivory';
+  }
+  const ritualSoulHtml = renderSoulScrollCardHtml(currentSoulData, true, 'soulRitualScrollBox');
 
   host.innerHTML = `
     <div class="ink-frame">
@@ -10844,6 +10854,7 @@ function renderRitualOverview() {
       </div>
     </div>
 
+    <div id="ritualSoulHost">${ritualSoulHtml}</div>
     <div id="ritualCrossroadsHost">${crHtml}</div>
     <div id="ritualAction90Host">${a90Html}</div>
 
@@ -10854,6 +10865,7 @@ function renderRitualOverview() {
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="goRitualStep(1)">🔄 幫親友再起一盤</button>
     </div>
   `;
+  if (currentCultPickedOptIdx.some(x => x >= 0)) syncCultivationQuizDom();
 }
 
 function submitRitualForm() {
