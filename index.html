@@ -9083,30 +9083,33 @@ function buildLuckWallpaperCardHtml(p, bz) {
   const recWx = bz.primaryWx;
   const selWx = (activeWallpaperWx !== null && activeWallpaperWx >= 0 && activeWallpaperWx <= 4) ? activeWallpaperWx : recWx;
   const wp = WX_WALLPAPERS[selWx];
+  const isLockedWx = selWx !== recWx;
   const pills = WX_WALLPAPERS.map(item => {
     const isRec = item.wx === recWx;
     const isAct = item.wx === selWx;
-    return `<button type="button" class="wp-wx-pill ${isAct ? 'active' : ''}" onclick="selectLuckWallpaper(${item.wx})">補${item.name}${isRec ? ' ★推薦' : ''}</button>`;
+    return `<button type="button" class="wp-wx-pill ${isAct ? 'active' : ''}" onclick="selectLuckWallpaper(${item.wx})">補${item.name}${isRec ? ' 🆓免費' : ' 🔒'}</button>`;
   }).join('');
   return `
     <div class="wp-showcase-card no-print" id="wpShowcaseCard">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <h4 style="margin:0;font-size:0.98rem;color:var(--gold);">📱 專屬五行開運・9:16 手機鎖屏 Wallpaper（頂部留白完美避開時鐘位）</h4>
-        <span class="pill p-gg">第一急用神：補【${WX_NAME[recWx]}】</span>
+        <span class="pill p-gg">🆓 本命第一藥神免費送：補【${WX_NAME[recWx]}】</span>
       </div>
       <div class="wp-showcase-grid">
         <div class="wp-phone-mock" title="手機鎖屏預覽（上方雲霧區自動避開時鐘）">
-          <img id="wpPreviewImg" src="${wp.file}" alt="${wp.title}" loading="lazy">
-          <div class="wp-phone-clock"><span>農曆開運鎖屏</span>09:41</div>
+          <img id="wpPreviewImg" src="${wp.file}" alt="${wp.title}" loading="lazy" style="${isLockedWx ? 'filter:brightness(0.75) blur(1.4px);' : ''}">
+          <div class="wp-phone-clock"><span>${isLockedWx ? '🔒 完整版專享' : '農曆開運鎖屏'}</span>09:41</div>
           <div class="wp-phone-seal">${wp.seal.split('').join('<br>')}</div>
         </div>
         <div>
-          <div id="wpTitleTxt" style="font-family:'Noto Serif TC','Songti TC',serif;font-size:1.05rem;font-weight:800;color:#241b0f;">${wp.title}${selWx === recWx ? '（★ 為你度身匹配）' : ''}</div>
-          <div id="wpSubTxt" style="font-size:0.83rem;color:#4a4132;line-height:1.62;margin-top:4px;">${wp.sub} 下載時會自動喺右下角宣紙留白處蓋上「${p.name}」微落款與「${wp.seal}」硃砂小印，絕無多餘文字干擾鎖屏美感！</div>
+          <div id="wpTitleTxt" style="font-family:'Noto Serif TC','Songti TC',serif;font-size:1.05rem;font-weight:800;color:#241b0f;">${wp.title}${selWx === recWx ? '（🆓 本命第一藥神免費送）' : '（🔒 完整典藏版解鎖）'}</div>
+          <div id="wpSubTxt" style="font-size:0.83rem;color:#4a4132;line-height:1.62;margin-top:4px;">${isLockedWx ? `此款屬【補${wp.name}】鎖屏（適合伴侶、家人或流年替換用），升級完整典藏版即可解鎖全部 5 行高清鎖屏；你本命第一急用神【補${WX_NAME[recWx]}】鎖屏現已 100% 免費開放下載！` : `${wp.sub} 下載時會自動喺右下角宣紙留白處蓋上「${p.name}」微落款與「${wp.seal}」硃砂小印，絕無多餘文字干擾鎖屏美感！`}</div>
           <div class="wp-wx-pills" id="wpWxPills">${pills}</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <button type="button" class="btn btn-gold" style="width:auto;padding:8px 16px;font-size:0.84rem;" onclick="downloadLuckWallpaperPng()">📥 一鍵下載 1080×1920 開運鎖屏 PNG</button>
-            <button type="button" class="btn btn-sub" style="padding:7px 12px;font-size:0.8rem;" onclick="downloadLuckWallpaperPng(${recWx})">✨ 切回我嘅推薦（補${WX_NAME[recWx]}）</button>
+            ${isLockedWx
+              ? `<button type="button" class="btn btn-gold" style="width:auto;padding:8px 16px;font-size:0.84rem;" onclick="openOrderModal('personal')">🔓 升級解鎖全部 5 行開運鎖屏 →</button>
+                 <button type="button" class="btn btn-sub" style="padding:7px 12px;font-size:0.8rem;" onclick="selectLuckWallpaper(${recWx})">🆓 切回免費本命鎖屏（補${WX_NAME[recWx]}）</button>`
+              : `<button type="button" class="btn btn-gold" style="width:auto;padding:8px 16px;font-size:0.84rem;" onclick="downloadLuckWallpaperPng(${recWx})">📥 免費下載本命開運鎖屏 PNG（補${WX_NAME[recWx]}）</button>`}
           </div>
           <div id="wpDownloadMsg" class="small-note" style="color:var(--green);font-weight:700;margin-top:6px;"></div>
         </div>
@@ -9131,6 +9134,10 @@ async function downloadLuckWallpaperPng(wxIdxOverride = null) {
   const targetWx = (wxIdxOverride !== null && wxIdxOverride >= 0 && wxIdxOverride <= 4)
     ? wxIdxOverride
     : ((activeWallpaperWx !== null && activeWallpaperWx >= 0 && activeWallpaperWx <= 4) ? activeWallpaperWx : bz.primaryWx);
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && targetWx !== bz.primaryWx) {
+    openOrderModal('personal');
+    return;
+  }
   const wp = WX_WALLPAPERS[targetWx];
   const nmClean = (p.name || '命盤').replace(/[\\/:*?"<>|]/g, '_');
   const setWpMsg = (txt) => {
@@ -9948,6 +9955,23 @@ function build90DayCardsHtml(p, bz, zw, months) {
       : mObj.sc >= 0.8
         ? '忌心雄大洗或同時開太多支線分心，集中火力打穿 1 個最高回報目標就夠。'
         : '忌三心兩意半途而廢，亦唔好俾別人嘅焦慮帶偏自己節奏。';
+    if (idx > 0) {
+      return `
+        <div class="a90-card" style="background:linear-gradient(160deg,#fdfaf2 0%,#f5ebd6 100%);border-style:dashed;border-color:#c8a55a;">
+          <div>
+            <div class="a90-top">
+              <strong>第 ${idx + 1} 階段・${fy} ${mObj.lbl}（${mObj.dt}起）</strong>
+              <span class="a90-badge" style="font-size:0.74rem;font-weight:700;white-space:nowrap;flex-shrink:0;">${statusBadge}</span>
+            </div>
+            <div style="margin-top:9px;padding:10px 11px;border-radius:9px;background:rgba(255,252,244,0.86);border:1px solid #dfd0ae;color:#6e4f16;font-size:0.79rem;line-height:1.58;">
+              <b>🔒 已偵測流月觸動【${palName}】關鍵部署與避坑紅線</b><br>
+              升級 17 頁完整典藏命書 PDF，即時解鎖後 60 日具體進攻動作、止損避坑細節及全年 12 流月逐月指引。
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold no-print" style="margin-top:10px;padding:7px 10px;font-size:0.77rem;" onclick="openOrderModal('personal')">🔓 解鎖第 ${idx + 1} 階段破局部署 →</button>
+        </div>
+      `;
+    }
     return `
       <div class="a90-card ${checked ? 'checked' : ''}">
         <div>
@@ -9959,7 +9983,7 @@ function build90DayCardsHtml(p, bz, zw, months) {
           <div style="margin-top:6px;color:#6b2c1a;"><b>🚫 本月絕對忍手：</b>${dontAction}</div>
         </div>
         <button type="button" class="a90-check-btn no-print" onclick="toggleAction90Check('${cardId}')">
-          ${checked ? '✅ 已完成本月打卡（再撳可取消）' : '⬜ 標記本月破局行動已打卡'}
+          ${checked ? '✅ 已完成首月打卡（再撳可取消）' : '⬜ 標記首月破局行動已打卡'}
         </button>
       </div>
     `;
@@ -9969,8 +9993,8 @@ function build90DayCardsHtml(p, bz, zw, months) {
   return `
     <div class="section a90-section" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-        <h3 style="margin:0;">🗓️ 未來 90 日破局行動卡<span class="no-print">（可勾選打卡・本機自動保存）</span></h3>
-        <span class="pill ${doneCount === 3 ? 'p-gg' : 'p-y'} no-print">進度：已完成 ${doneCount} / 3 個月</span>
+        <h3 style="margin:0;">🗓️ 未來 90 日破局行動卡<span class="no-print">（首 30 日免費試閱・後 60 日完整版解鎖）</span></h3>
+        <span class="pill p-y no-print">🆓 已開放第 1 階段 ｜ 第 2–3 階段 🔒</span>
       </div>
       <div class="season-scroll-banner">
         <img src="${leadSeason.file}" alt="${leadSeason.title}" loading="eager" decoding="sync">
@@ -10428,7 +10452,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
             <span class="ez-tag">#急補${WX_NAME[bz.primaryWx]}能量</span>
           </div>
         </div>
-        <button class="btn btn-sub no-print" style="padding:7px 12px;font-size:0.8rem;" onclick="copyEasySummary()">📸 複製 WhatsApp 懶人包</button>
+        <button class="btn btn-sub no-print" style="padding:7px 12px;font-size:0.8rem;" onclick="copyEasySummary()">📸 複製 WhatsApp 精華摘要</button>
       </div>
       ${starEmblemHtml}
       <div style="font-size:0.92rem;line-height:1.7;color:#2b3140;margin-top:4px;">
@@ -10513,7 +10537,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     <div id="easyWallpaperHost">${wallpaperCardHtml}</div>
 
     <div class="section ez-six-section" style="margin-bottom:0;">
-      <h3>🃏 六大範疇「一句講晒」人話速查卡</h3>
+      <h3>🃏 六大範疇・一語斷訣</h3>
       <div class="ez-grid-6">
         ${easyCards.map(c => `
           <div class="ez-mini-card ${c.cls}">
@@ -10551,7 +10575,7 @@ async function copyEasySummary() {
   if (!lastEasySummaryText) return;
   try {
     await navigator.clipboard.writeText(lastEasySummaryText);
-    if (msg) msg.textContent = '✅ 已複製 WhatsApp 人話懶人包！直接貼落群組或備忘錄就得。';
+    if (msg) msg.textContent = '✅ 已複製 WhatsApp 命格精華摘要！直接貼落群組或備忘錄即可。';
   } catch {
     alert(lastEasySummaryText);
   }
