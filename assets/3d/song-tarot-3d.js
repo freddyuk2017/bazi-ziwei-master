@@ -719,6 +719,65 @@
   }
   const mounted=new Map();
   let current;
+  const gyro={
+    listening:false,active:false,permission:'unknown',
+    baseB:null,baseG:null,pitch:0,yaw:0,subs:new Set()
+  };
+  function hasGyroAPI(){ return typeof global.DeviceOrientationEvent!=='undefined'; }
+  function needsGyroPermission(){
+    return hasGyroAPI() && typeof global.DeviceOrientationEvent.requestPermission==='function'
+      && gyro.permission!=='granted' && gyro.permission!=='denied';
+  }
+  function recenterGyro(){ gyro.baseB=null; gyro.baseG=null; }
+  function onGyroEvent(e){
+    if(typeof e.beta!=='number'||typeof e.gamma!=='number'||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)) return;
+    const orient=(global.screen&&global.screen.orientation&&typeof global.screen.orientation.angle==='number')
+      ? global.screen.orientation.angle : (typeof global.orientation==='number'?global.orientation:0);
+    let b=e.beta,g=e.gamma;
+    if(orient===90){ const t=b; b=-g; g=t; }
+    else if(orient===-90||orient===270){ const t=b; b=g; g=-t; }
+    else if(orient===180){ b=-b; g=-g; }
+    if(gyro.baseB===null||gyro.baseG===null){ gyro.baseB=b; gyro.baseG=g; }
+    let db=b-gyro.baseB,dg=g-gyro.baseG;
+    if(dg>90) dg-=180; else if(dg<-90) dg+=180;
+    if(db>180) db-=360; else if(db<-180) db+=360;
+    // Gentle posture auto-recentering so sitting/lying stays neutral
+    gyro.baseB+=db*0.012; gyro.baseG+=dg*0.012;
+    const dz=(v,d)=>Math.abs(v)<=d?0:(v>0?v-d:v+d);
+    const maxRad=11.5*PI/180;
+    const targetYaw=clamp(dz(dg,1.2)/26,-1,1)*maxRad;
+    const targetPitch=-clamp(dz(db,1.2)/26,-1,1)*maxRad;
+    gyro.pitch+=(targetPitch-gyro.pitch)*0.18;
+    gyro.yaw+=(targetYaw-gyro.yaw)*0.18;
+    gyro.active=true;
+    for(const notify of gyro.subs) notify();
+  }
+  function startGyroListener(){
+    if(gyro.listening||!hasGyroAPI()) return;
+    global.addEventListener('deviceorientation',onGyroEvent,true);
+    gyro.listening=true;
+  }
+  function stopGyroListener(){
+    if(!gyro.listening) return;
+    global.removeEventListener('deviceorientation',onGyroEvent,true);
+    gyro.listening=false; gyro.active=false; gyro.pitch=0; gyro.yaw=0; recenterGyro();
+  }
+  async function enableGyro(){
+    if(!hasGyroAPI()){ gyro.permission='unsupported'; return 'unsupported'; }
+    if(typeof global.DeviceOrientationEvent.requestPermission==='function'){
+      try {
+        const res=await global.DeviceOrientationEvent.requestPermission();
+        gyro.permission=res==='granted'?'granted':'denied';
+        if(gyro.permission==='granted'){ recenterGyro(); startGyroListener(); }
+        return gyro.permission;
+      } catch (_) {
+        gyro.permission='denied';
+        return 'denied';
+      }
+    }
+    gyro.permission='granted'; recenterGyro(); startGyroListener();
+    return 'granted';
+  }
   function mount(container,initial={}) {
     mounted.get(container)?.destroy();
     const prior=container.style.touchAction;
@@ -731,9 +790,12 @@
     stage.setAttribute('aria-hidden','true');
     const reduced=global.matchMedia('(prefers-reduced-motion: reduce)');
     let requested={},options={},art,faces,view,gpu=false,failed=false,dead=false,version=0,frame=0,prev=0;
-    let tx=0,ty=0,x=0,y=0,vx=0,vy=0,angle=0,from=0,start=0,back=false,drag,skip=false,phase=0;
+    let tx=0,ty=0,x=0,y=0,vx=0,vy=0,angle=0,from=0,start=0,back=false,drag,skip=false,phase=0,pointerActive=false;
     const motion={dx:0,dy:0,fog:0,tilt:0,shell:0};
     function wake(){ if(!dead && !frame) frame=requestAnimationFrame(animate); }
+    const onGyroWake=()=>{ if(!dead && visible && !document.hidden && !reduced.matches) wake(); };
+    gyro.subs.add(onGyroWake);
+    if(hasGyroAPI() && !needsGyroPermission() && !gyro.listening) startGyroListener();
     function fallback() {
       failed=true;
       if(dead||!faces) return;
@@ -801,11 +863,13 @@
       frame=0;
       const dt=Math.min(.033,Math.max(0,(now-prev)/1000)); prev=now;
       const end=back?PI:0;
+      const effTx=pointerActive?tx:(gyro.active?gyro.pitch:tx);
+      const effTy=pointerActive?ty:(gyro.active?gyro.yaw:ty);
       if(reduced.matches) {x=y=tx=ty=vx=vy=0;angle=end;}
       else {
         // Exact critically damped spring, stable even after background throttling.
-        const k=16,e=Math.exp(-k*dt),ax=vx+k*(x-tx),ay=vy+k*(y-ty);
-        x=tx+(x-tx+ax*dt)*e; y=ty+(y-ty+ay*dt)*e;
+        const k=16,e=Math.exp(-k*dt),ax=vx+k*(x-effTx),ay=vy+k*(y-effTy);
+        x=effTx+(x-effTx+ax*dt)*e; y=effTy+(y-effTy+ay*dt)*e;
         vx=(vx-k*ax*dt)*e; vy=(vy-k*ay*dt)*e;
         const t=clamp((now-start)/650,0,1);
         angle=from+(end-from)*(t<.5?4*t*t*t:1-4*(1-t)**3);
@@ -825,11 +889,11 @@
       halo.style.transform='perspective('+(gpu?(stage.clientHeight/2+Math.ceil(stage.clientWidth*.2))/Math.tan(29*PI/360):1100)+'px) rotateX('+(-px)+'rad) rotateY('+(py+angle)+'rad)';
       halo.style.opacity=motes.style.opacity=String(Math.abs(Math.cos(angle))**3);
       try {view?.render(px,py,angle,phase,motion);} catch(err) {if(gpu) fallback();else throw err;}
-      if(auto||Math.abs(x-tx)+Math.abs(y-ty)+Math.abs(vx)+Math.abs(vy)>.0001||angle!==end) wake();
+      if(auto||Math.abs(x-effTx)+Math.abs(y-effTy)+Math.abs(vx)+Math.abs(vy)>.0001||angle!==end) wake();
     }
-    function reset(){tx=ty=0;drag=null;wake();}
+    function reset(){tx=ty=0;drag=null;pointerActive=false;wake();}
     host.onpointerdown=e=>{
-      skip=false; drag={x:e.clientX,y:e.clientY};
+      skip=false; drag={x:e.clientX,y:e.clientY}; pointerActive=true;
     };
     host.onpointermove=e=>{
       if(reduced.matches||(!drag && e.pointerType!=='mouse')) return;
@@ -839,6 +903,7 @@
         if(Math.hypot(dx,dy)>6) skip=true;
         if(e.pointerType!=='mouse' && Math.abs(dy)>Math.abs(dx)) return;
       }
+      pointerActive=true;
       tx=-limit*clamp(2*(e.clientY-b.top)/b.height-1,-1,1);
       ty= limit*clamp(2*(e.clientX-b.left)/b.width-1,-1,1); wake();
     };
@@ -858,6 +923,8 @@
       dead=true; cancelAnimationFrame(frame); observer?.disconnect(); resize?.disconnect();
       global.removeEventListener('resize',wake); document.removeEventListener('visibilitychange',wake);
       reduced.removeEventListener('change',choose);
+      gyro.subs.delete(onGyroWake);
+      if(gyro.subs.size===0) stopGyroListener();
       view?.dispose(); view=faces=null; host.remove(); container.style.touchAction=prior;
       mounted.delete(container);
       if(current===handle) current=Array.from(mounted.values()).pop();
@@ -866,7 +933,9 @@
     mounted.set(container,handle); current=handle; handle.ready=update(initial); return handle;
   }
   global.SongTarot3D={stems:Object.freeze(stems),defaultSilk,mount,update:o=>current?.update(o),flip:()=>current?.flip(),
-    destroy:node=>(node?mounted.get(node):current)?.destroy()};
+    destroy:node=>(node?mounted.get(node):current)?.destroy(),
+    needsGyroPermission,enableGyro,recenterGyro,
+    getGyroStatus:()=>({supported:hasGyroAPI(),needsPermission:needsGyroPermission(),permission:gyro.permission,active:gyro.active})};
 })(window);
 
 

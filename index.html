@@ -6508,6 +6508,7 @@ async function refreshLiveTarotPreviews() {
       if (reqId !== tarotPreviewReqId) return;
       loaders.forEach(el => { el.style.display = 'none'; });
       imgs.forEach(img => { img.style.display = 'none'; });
+      syncLive3DGyroButtons();
       return;
     } catch (err) {
       console.warn('SongTarot3D fallback to 2D canvas preview:', err);
@@ -6541,6 +6542,32 @@ async function refreshLiveTarotPreviews() {
   } catch (e) {
     loaders.forEach(el => { el.textContent = '⚠️ 預覽載入失敗，請直接按下方下載掣'; });
   }
+}
+
+function syncLive3DGyroButtons() {
+  const show = !!(window.SongTarot3D && typeof window.SongTarot3D.needsGyroPermission === 'function' && window.SongTarot3D.needsGyroPermission());
+  document.querySelectorAll('[data-tarot-gyro-btn="1"]').forEach(btn => {
+    btn.style.display = show ? 'inline-flex' : 'none';
+  });
+}
+
+function enableLive3DGyro() {
+  if (!window.SongTarot3D || typeof window.SongTarot3D.enableGyro !== 'function') return;
+  const req = window.SongTarot3D.enableGyro();
+  Promise.resolve(req).then(status => {
+    document.querySelectorAll('[data-tarot-gyro-btn="1"]').forEach(btn => {
+      if (status === 'granted') {
+        btn.textContent = '✨ 已開啟手機體感微傾賞光';
+        btn.style.borderColor = '#2e7d52';
+        btn.style.color = '#1b5e38';
+        btn.style.background = '#eefaf3';
+        setTimeout(() => { btn.style.display = 'none'; }, 2400);
+      } else {
+        btn.textContent = 'ℹ️ 未授權體感，仍可拖曳牌面賞光';
+        setTimeout(() => { btn.style.display = 'none'; }, 2600);
+      }
+    });
+  });
 }
 
 function selectSilkTarotStyle(styleKey) {
@@ -6684,8 +6711,9 @@ function renderCultivationResult(shouldSave = true) {
               🗡️ 故宮石青絹${defSilk === 'jade' ? ' ★' : ''}
             </button>
           </div>
+          <button type="button" class="silk-pick-btn" data-tarot-gyro-btn="1" style="display:none;width:100%;max-width:274px;justify-content:center;align-items:center;border-color:#c69841;color:#7a5315;background:#fffaf0;" onclick="enableLive3DGyro()">📱 開啟手機體感微傾賞光</button>
           <button type="button" class="btn btn-poster" data-tarot-dl-btn="1" style="width:100%;max-width:274px;padding:9px 12px;font-size:0.82rem;" onclick="downloadCultivationCardPng()">📸 儲存高清 9:16 修行牌 PNG</button>
-          <div class="cult-3d-hint">拖曳可賞古絹流光，輕點牌面或按鈕翻睇開運密碼與六印</div>
+          <div class="cult-3d-hint">輕傾手機或拖曳可賞古絹流光，輕點牌面或按鈕翻睇開運密碼與六印</div>
         </div>
 
         <!-- Right: Realm Seal, Progress, Anti-Self-Deception Note & 3-Gate Breakdown -->
