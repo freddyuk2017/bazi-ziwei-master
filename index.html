@@ -1967,21 +1967,62 @@
     margin: 0 0 10px;
   }
   .ritual-soul-punch-cta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.8px solid #e6be6c;
+    background: linear-gradient(115deg, #9d241b 0%, #7d1912 52%, #9a271d 100%);
+    color: #fff8e6;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(154, 38, 28, 0.28), inset 0 0 0 1px rgba(255, 236, 184, 0.28);
+    transition: transform 0.16s ease, filter 0.16s ease;
+    text-align: left;
+  }
+  .ritual-soul-punch-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .ritual-soul-punch-cta .cta-go {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f6de9c, #d9aa4e);
+    color: #3a1f05;
+    font-size: 0.78rem;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  /* 水墨畫底 3 粒下載掣合併為 1 粒整潔下拉選單，消除「太多制」壓迫感 */
+  .ink-dl-menu { position: relative; display: inline-block; }
+  .ink-dl-menu > summary {
+    list-style: none;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
     border-radius: 999px;
-    border: 1.2px solid #c9a355;
-    background: #fff9eb;
-    color: #7c4f0f;
+    border: 1.3px solid #cbb17c;
+    background: #fffdf6;
+    color: #6b4b16;
     font-size: 0.77rem;
     font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.16s ease;
+    user-select: none;
   }
-  .ritual-soul-punch-cta:hover { background: #f6e4bc; border-color: #9e6c18; }
+  .ink-dl-menu > summary::-webkit-details-marker { display: none; }
+  .ink-dl-menu[open] > summary { background: #f8edd4; border-color: #9e7324; }
+  .ink-dl-panel {
+    margin-top: 7px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    background: #fffcf4;
+    border: 1px solid #dfd0ac;
+  }
 
   /* 單題翻頁測驗卡（手機減壓，答完第 4 題自動收合直出 3D 閃卡） */
   .cult-stepper-bar {
@@ -3440,10 +3481,40 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const isSummer = [5, 6, 7].includes(mz); // 巳午未盛夏
   const firePct = wxScore[1] / totalPower * 100;
   const waterPct = wxScore[4] / totalPower * 100;
+  const earthPct = wxScore[2] / totalPower * 100;
+  const metalPct = wxScore[3] / totalPower * 100;
   const yinPct = wxScore[yinWx] / totalPower * 100;
+  const guanPct = wxScore[guanWx] / totalPower * 100;
+  const zSet = new Set([yz, mz, dz, hz]);
+  const hasFireCombo = (zSet.has(5) && zSet.has(6) && zSet.has(7)) || (zSet.has(2) && zSet.has(6) && zSet.has(10)); // 巳午未三會／寅午戌三合火局
+  const hasWaterCombo = (zSet.has(11) && zSet.has(0) && zSet.has(1)) || (zSet.has(8) && zSet.has(0) && zSet.has(4)); // 亥子丑三會／申子辰三合水局
+  // 冬月「假寒實燥」與「身弱冬水／身極旺冬土」攔截（《窮通寶鑑》＋《子平真詮》扶抑調候並重）：
+  // 1) 原局地支成三會／三合火局，或火土燥勢>=58%且火>=14% -> 假寒實燥，絕不盲目補火；
+  // 2) 冬水日主若本身身弱(selfPct<=42%) -> 必因殺重或食傷洩重，絕不可將金水印比雙雙打成忌神；
+  // 3) 冬土身極旺(>=62%)且原局已有火(>=10%) -> 土重埋金，毋須再以火印助土！
+  const winterFalseCold = isWinter && (
+    hasFireCombo ||
+    (firePct + earthPct >= 58 && firePct >= 14) ||
+    (dWx === 4 && selfPct <= 42) ||
+    (dWx === 3 && selfPct <= 40 && firePct >= 16 && !pattern.includes('印')) ||
+    (dWx === 2 && selfPct >= 62 && firePct >= 10)
+  );
+  // 夏月「假燥實濕」與「身弱夏火／身極旺夏水・夏木」攔截：
+  // 1) 原局地支成三會／三合水局，或金水濕勢>=58%且水>=14% -> 假燥實濕；
+  // 2) 夏火日主若本身身弱(selfPct<=42%) -> 絕非火炎土燥，不可將木火印比雙雙判忌；
+  // 3) 夏水身極旺(>=62%)或夏木身極旺(>=65%)且有水(>=14%) -> 絕非枯竭，毋須再補金水印比！
+  const summerFalseDry = isSummer && (
+    hasWaterCombo ||
+    (waterPct + metalPct >= 58 && waterPct >= 14) ||
+    (dWx === 1 && selfPct <= 42) ||
+    (dWx === 4 && selfPct >= 62) ||
+    (dWx === 0 && selfPct >= 65 && waterPct >= 14)
+  );
 
   let climateNote = '';
-  if (isWinter) climateNote = '生於冬季寒濕（亥／子／丑月），調候急喜【火】暖局解凍';
+  if (winterFalseCold) climateNote = `雖生於冬季（${ZHI[mz]}月），但原局${hasFireCombo ? '地支成三會／三合火局' : (dWx === 4 && selfPct <= 42 ? '水弱殺重或洩氣過甚' : '寒暖已轉勢或身強土厚')}，毋須盲目再補火，宜回歸格局通關與扶抑平衡`;
+  else if (isWinter) climateNote = '生於冬季寒濕（亥／子／丑月），調候急喜【火】暖局解凍';
+  else if (summerFalseDry) climateNote = `雖生於夏季（${ZHI[mz]}月），但原局${hasWaterCombo ? '地支成三會／三合水局' : (dWx === 1 && selfPct <= 42 ? '火虛身弱洩剋過甚' : '水勢反足或金水成黨')}，毋須盲目再強補水，宜回歸格局通關與扶抑平衡`;
   else if (isSummer) climateNote = '生於夏季炎燥（巳／午／未月），調候急喜【水】潤局降溫';
   else if ([2, 3].includes(mz)) climateNote = '生於春季木旺（寅／卯月），兼看【金】修剪與【火】舒展';
   else if ([8, 9].includes(mz)) climateNote = '生於秋季金肅（申／酉月），兼看【火】煉器與【水】淘洗';
@@ -3455,8 +3526,8 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const yongReasons = [];
   let tiaoHouOverride = false;
 
-  // Tier 1: 調候為急（冬月用火、夏月用水）
-  if (isWinter && firePct < 28) {
+  // Tier 1: 調候為急（真寒 firePct < 20、真燥 waterPct < 20，並已排除假寒實燥／假燥實濕與身弱反判）
+  if (isWinter && firePct < 20 && !winterFalseCold) {
     tiaoHouOverride = true;
     primaryWx = 1; // 火為第一調候藥神
     favSet.push(1);
@@ -3487,11 +3558,18 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       else favSet.push(2, 3);
       avoidSet.push(4);
     } else if (dWx === 2) {
-      // 冬月寒土無火不生萬物
-      yongReasons.push(`<b>【寒土喜火暖局】</b>${GAN[dg]}土生於${ZHI[mz]}月凍土寒濕，第一急藥必係【火】暖土（火土印比相生），有火則萬物生機立現；最忌寒水氾濫沖崩凍土。`);
-      if (selfPct <= 48) favSet.push(2);
-      else favSet.push(0);
-      avoidSet.push(4, 3);
+      // 冬月寒土：若身極旺(>=62%)土厚無火，先用木疏凍土＋火暖土＋金洩秀，絕唔再以火印為唯一首用加厚土氣
+      if (selfPct >= 62) {
+        primaryWx = 0;
+        favSet = [0, 3, 1];
+        avoidSet.push(2, 4);
+        yongReasons.push(`<b>【冬土厚重・疏土暖局】</b>${GAN[dg]}土生於${ZHI[mz]}月且身極旺（${selfPct.toFixed(1)}%），凍土過厚易埋塞生機：首用【木】疏通厚土，配【金】洩秀與微【火】解凍，忌再堆厚【土】與寒【水】。`);
+      } else {
+        yongReasons.push(`<b>【寒土喜火暖局】</b>${GAN[dg]}土生於${ZHI[mz]}月凍土寒濕，第一急藥必係【火】暖土（火土印比相生），有火則萬物生機立現；最忌寒水氾濫沖崩凍土。`);
+        if (selfPct <= 48) favSet.push(2);
+        else favSet.push(0);
+        avoidSet.push(4, 3);
+      }
     } else if (dWx === 4) {
       // 冬月水旺急喜火暖＋土堤防
       yongReasons.push(`<b>【冬水喜火照暖】</b>${GAN[dg]}水生於${ZHI[mz]}月寒冰之時，第一急藥係【火】解凍兼財星暖局，次用【土／木】收斂疏導，最忌再見寒水與金生冷氣。`);
@@ -3503,7 +3581,7 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       favSet.push(0);
       avoidSet.push(4, 3);
     }
-  } else if (isSummer && waterPct < 28) {
+  } else if (isSummer && waterPct < 20 && !summerFalseDry) {
     tiaoHouOverride = true;
     primaryWx = 4; // 水為第一調候藥神
     favSet.push(4);
@@ -3512,9 +3590,17 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       favSet.push(3);
       avoidSet.push(1, 0);
     } else if (dWx === 0) {
-      yongReasons.push(`<b>【夏木急喜水潤】</b>${GAN[dg]}木生於${ZHI[mz]}月酷暑焦枯，《窮通寶鑑》明言「夏木離水必枯」，第一藥神必係【水】印星潤根降溫，次看【金】發水源；最忌火多焚木、燥土枯根。`);
-      favSet.push(3);
-      avoidSet.push(1, 2);
+      // 夏木急喜水潤；若身極旺(>=65%)水枯，改以金水並進洩秀兼發水源，避免純印過旺
+      if (selfPct >= 65) {
+        primaryWx = 3;
+        favSet = [3, 4];
+        avoidSet.push(0, 1);
+        yongReasons.push(`<b>【夏木身極旺・金水並濟】</b>${GAN[dg]}木生於${ZHI[mz]}月且身極旺（${selfPct.toFixed(1)}%），首喜【金】修剪兼發水源，配【水】潤根降溫；忌再見【木・火】燥烈過旺。`);
+      } else {
+        yongReasons.push(`<b>【夏木急喜水潤】</b>${GAN[dg]}木生於${ZHI[mz]}月酷暑焦枯，《窮通寶鑑》明言「夏木離水必枯」，第一藥神必係【水】印星潤根降溫，次看【金】發水源；最忌火多焚木、燥土枯根。`);
+        favSet.push(3);
+        avoidSet.push(1, 2);
+      }
     } else if (dWx === 2) {
       yongReasons.push(`<b>【燥土急喜水潤】</b>${GAN[dg]}土生於${ZHI[mz]}月烈日焦裂，第一急藥必係【水】潤澤成良田（兼看【金】生水洩秀），最忌烈火燥土火上加油。`);
       favSet.push(3);
@@ -3532,17 +3618,20 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
 
   // Tier 2 & 3: 春秋四季土月，或冬夏已不缺調候時，採格局通關＋扶抑平衡
   if (!tiaoHouOverride) {
-    if (pattern === '傷官配印格') {
+    if (pattern === '傷官配印格' && selfPct < 58) {
       primaryWx = yinWx;
       favSet = [yinWx, dWx];
       avoidSet = [caiWx, guanWx];
       yongReasons.push(`<b>【格局優先：傷官配印】</b>《子平真詮》重印星制伏傷官狂氣，故以【${WX_NAME[yinWx]}】印星為第一核心用神，配【${WX_NAME[dWx]}】助身；最忌【${WX_NAME[caiWx]}】財星過重「貪財壞印」破格。`);
-    } else if (pattern === '殺印相生格' || (pattern.includes('印') && yinPct >= 25 && selfPct < 58)) {
+    } else if ((pattern === '殺印相生格' && selfPct < 58) || (pattern.includes('印') && yinPct >= 25 && selfPct < 58)) {
+      const heavyGuan = guanPct >= 34 && selfPct < 48;
       primaryWx = selfPct >= 48 ? guanWx : yinWx;
-      favSet = selfPct >= 48 ? [guanWx, yinWx] : [yinWx, guanWx, dWx];
-      avoidSet = [caiWx];
-      yongReasons.push(`<b>【格局通關：官／殺印相生】</b>原局印星（${WX_NAME[yinWx]}）有根有氣，能將官殺（${WX_NAME[guanWx]}）化為己用，形成「官印相生」貴氣循環，最忌【${WX_NAME[caiWx]}】重財破印。`);
-    } else if (pattern === '食傷制殺格') {
+      favSet = selfPct >= 48 ? [guanWx, yinWx] : (heavyGuan ? [yinWx, dWx] : [yinWx, dWx, guanWx]);
+      avoidSet = heavyGuan ? [caiWx, guanWx] : [caiWx];
+      yongReasons.push(heavyGuan
+        ? `<b>【格局通關：身弱殺重・殺印相生】</b>原局官殺（${WX_NAME[guanWx]} ${guanPct.toFixed(1)}%）過重攻身${hasFireCombo ? '兼地支已成火局燥烈（假寒實燥）' : ''}，全賴印星（${WX_NAME[yinWx]}）化殺生身兼比劫（${WX_NAME[dWx]}）潤局護主；<b>切忌再見【${WX_NAME[caiWx]}】財星黨殺壞印</b>，亦忌厚【${WX_NAME[guanWx]}】加重壓力。`
+        : `<b>【格局通關：官／殺印相生】</b>原局印星（${WX_NAME[yinWx]}）有根有氣，能將官殺（${WX_NAME[guanWx]}）化為己用，形成「官印相生」貴氣循環，最忌【${WX_NAME[caiWx]}】重財破印。`);
+    } else if (pattern === '食傷制殺格' && selfPct < 65) {
       primaryWx = shiWx;
       favSet = [shiWx, dWx];
       avoidSet = [yinWx];
@@ -12042,16 +12131,19 @@ function renderRitualOverview() {
       ${inkHtml}
       <div class="ink-caption">
         <span>🖌️ <b>${p.name} 專屬命格畫</b>：${meta.fullTitle}（${meta.garmentTag}）</span>
-        <div class="pdf-toolbar no-print" style="margin-top:0;">
-          <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;" onclick="downloadInkPng()">🖼️ 下載高清國畫 PNG</button>
-          <button type="button" class="btn btn-poster" style="padding:5px 11px;font-size:0.76rem;" onclick="downloadMobilePosterPng()">📱 一鍵下載 9:16 手機分享海報</button>
-          <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.76rem;border-color:#b89242;color:#7a5410;font-weight:700;" onclick="downloadLuckWallpaperPng(${bz.primaryWx})">📲 下載補${WX_NAME[bz.primaryWx]}開運鎖屏</button>
-        </div>
+        <details class="ink-dl-menu no-print">
+          <summary>📥 儲存國畫／海報／開運鎖屏 ▾</summary>
+          <div class="ink-dl-panel">
+            <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.75rem;" onclick="downloadInkPng()">🖼️ 下載高清國畫 PNG</button>
+            <button type="button" class="btn btn-poster" style="padding:5px 11px;font-size:0.75rem;" onclick="downloadMobilePosterPng()">📱 下載 9:16 分享海報</button>
+            <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:0.75rem;border-color:#b89242;color:#7a5410;font-weight:700;" onclick="downloadLuckWallpaperPng(${bz.primaryWx})">📲 下載補${WX_NAME[bz.primaryWx]}開運鎖屏</button>
+          </div>
+        </details>
       </div>
       <div id="ritualExportMsg" class="small-note" style="color:var(--green);font-weight:700;padding:0 4px;"></div>
     </div>
 
-    <!-- 🔥 第 2 元素：7 分犀利命中痛點・靈魂雙面直斷（手機免長碌即時震撼） -->
+    <!-- 🔥 第 2 元素：7 分犀利命中痛點・靈魂雙面直斷 ＋ 超顯眼 3D 宋韻閃卡主入口 -->
     <div class="ritual-soul-punch">
       <div class="ritual-soul-punch-head">
         <span class="ritual-soul-punch-tag">📜 靈魂雙面直斷・7 分犀利點中痛點</span>
@@ -12059,7 +12151,13 @@ function renderRitualOverview() {
       </div>
       <div class="ritual-soul-punch-quote">${currentSoulData.hookQuote}</div>
       <div class="ritual-soul-punch-sub">${currentSoulData.freeTeaser}</div>
-      <button type="button" class="ritual-soul-punch-cta no-print" onclick="document.getElementById('ritualSoulHost')?.scrollIntoView({behavior:'smooth',block:'start'})">⚔️ 往下做 20 秒心理測驗，抽你嘅 3D 宋韻閃卡 ↓</button>
+      <button type="button" class="ritual-soul-punch-cta no-print" onclick="document.getElementById('ritualSoulHost')?.scrollIntoView({behavior:'smooth',block:'start'})">
+        <div>
+          <div style="font-size:0.9rem;font-weight:900;letter-spacing:0.03em;">✨ 20 秒抽你嘅 3D 宋韻雕花閃卡</div>
+          <div style="font-size:0.72rem;color:#f7dfb0;margin-top:2px;">憑直覺答 4 題，免費領取雙面古絹立體卡＋開運密碼與六印</div>
+        </div>
+        <span class="cta-go">即刻抽卡 →</span>
+      </button>
     </div>
 
     <div class="ez-hero">

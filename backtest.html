@@ -1529,14 +1529,34 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
   const isSummer = [5, 6, 7].includes(mz);
   const firePct = wxScore[1] / totalPower * 100;
   const waterPct = wxScore[4] / totalPower * 100;
+  const earthPct = wxScore[2] / totalPower * 100;
+  const metalPct = wxScore[3] / totalPower * 100;
   const yinPct = wxScore[yinWx] / totalPower * 100;
+  const guanPct = wxScore[guanWx] / totalPower * 100;
+  const zSet = new Set([yz, mz, dz, hz]);
+  const hasFireCombo = (zSet.has(5) && zSet.has(6) && zSet.has(7)) || (zSet.has(2) && zSet.has(6) && zSet.has(10));
+  const hasWaterCombo = (zSet.has(11) && zSet.has(0) && zSet.has(1)) || (zSet.has(8) && zSet.has(0) && zSet.has(4));
+  const winterFalseCold = isWinter && (
+    hasFireCombo ||
+    (firePct + earthPct >= 58 && firePct >= 14) ||
+    (dWx === 4 && selfPct <= 42) ||
+    (dWx === 3 && selfPct <= 40 && firePct >= 16 && !pattern.includes('印')) ||
+    (dWx === 2 && selfPct >= 62 && firePct >= 10)
+  );
+  const summerFalseDry = isSummer && (
+    hasWaterCombo ||
+    (waterPct + metalPct >= 58 && waterPct >= 14) ||
+    (dWx === 1 && selfPct <= 42) ||
+    (dWx === 4 && selfPct >= 62) ||
+    (dWx === 0 && selfPct >= 65 && waterPct >= 14)
+  );
 
   let primaryWx = baseFav[0];
   let favSet = [];
   let avoidSet = [];
   let tiaoHouOverride = false;
 
-  if (isWinter && firePct < 28) {
+  if (isWinter && firePct < 20 && !winterFalseCold) {
     tiaoHouOverride = true;
     primaryWx = 1;
     favSet.push(1);
@@ -1556,8 +1576,8 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
       if (selfPct <= 48) favSet.push(0); else favSet.push(2, 3);
       avoidSet.push(4);
     } else if (dWx === 2) {
-      if (selfPct <= 48) favSet.push(2); else favSet.push(0);
-      avoidSet.push(4, 3);
+      if (selfPct >= 62) { primaryWx = 0; favSet = [0, 3, 1]; avoidSet.push(2, 4); }
+      else { if (selfPct <= 48) favSet.push(2); else favSet.push(0); avoidSet.push(4, 3); }
     } else if (dWx === 4) {
       favSet.push(selfPct >= 48 ? 2 : 0);
       avoidSet.push(4, 3);
@@ -1565,25 +1585,26 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
       favSet.push(0);
       avoidSet.push(4, 3);
     }
-  } else if (isSummer && waterPct < 28) {
+  } else if (isSummer && waterPct < 20 && !summerFalseDry) {
     tiaoHouOverride = true;
     primaryWx = 4;
     favSet.push(4);
     if (dWx === 3) { favSet.push(3); avoidSet.push(1, 0); }
-    else if (dWx === 0) { favSet.push(3); avoidSet.push(1, 2); }
+    else if (dWx === 0) { if (selfPct >= 65) { primaryWx = 3; favSet = [3, 4]; avoidSet.push(0, 1); } else { favSet.push(3); avoidSet.push(1, 2); } }
     else if (dWx === 2) { favSet.push(3); avoidSet.push(1); }
     else if (dWx === 1) { favSet.push(3, 2); avoidSet.push(1, 0); }
     else { favSet.push(3); avoidSet.push(1, 2); }
   }
 
   if (!tiaoHouOverride) {
-    if (pattern === '傷官配印格') {
+    if (pattern === '傷官配印格' && selfPct < 58) {
       primaryWx = yinWx; favSet = [yinWx, dWx]; avoidSet = [caiWx, guanWx];
-    } else if (pattern === '殺印相生格' || (pattern.includes('印') && yinPct >= 25 && selfPct < 58)) {
+    } else if ((pattern === '殺印相生格' && selfPct < 58) || (pattern.includes('印') && yinPct >= 25 && selfPct < 58)) {
+      const heavyGuan = guanPct >= 34 && selfPct < 48;
       primaryWx = selfPct >= 48 ? guanWx : yinWx;
-      favSet = selfPct >= 48 ? [guanWx, yinWx] : [yinWx, guanWx, dWx];
-      avoidSet = [caiWx];
-    } else if (pattern === '食傷制殺格') {
+      favSet = selfPct >= 48 ? [guanWx, yinWx] : (heavyGuan ? [yinWx, dWx] : [yinWx, dWx, guanWx]);
+      avoidSet = heavyGuan ? [caiWx, guanWx] : [caiWx];
+    } else if (pattern === '食傷制殺格' && selfPct < 65) {
       primaryWx = shiWx; favSet = [shiWx, dWx]; avoidSet = [yinWx];
     } else {
       primaryWx = baseFav[0];
