@@ -322,13 +322,61 @@
   }
   // Version 2-M QR, byte payload https://songyundestiny.com, four-module quiet zone.
   const qr=["1111111001111010101111111", "1000001000111101101000001", "1011101010111011101011101", "1011101011100111001011101", "1011101010101010101011101", "1000001010100011001000001", "1111111010101010101111111", "0000000010010001100000000", "1011111001100111001111100", "0111010010010100100100010", "1101111110101001010111011", "1010010111011010110000001", "0100011000001110011110111", "1001110100101100100101010", "1010011010100111110111011", "1011100010000001100110001", "1000101100111111111110100", "0000000010110110100011000", "1111111001000000101010111", "1000001011010010100011000", "1011101010111101111110100", "1011101011110100011011111", "1011101011000111100001101", "1000001000111000111111001", "1111111010001110010111111"];
+  function guestSingleChar(name){
+    const s=String(name||'').trim();
+    if(!s)return '';
+    const cjk=s.match(/[\u4e00-\u9fff]/g);
+    if(cjk&&cjk.length)return cjk[cjk.length-1];
+    return Array.from(s)[0].toUpperCase();
+  }
   function footer(c,o,p,back=false){
     const id=o.serial||'SY-'+o.year+'-LV'+(o.realmIdx+1)+'-'+String(o.pct).padStart(3,'0');
-    label(c,'NO. '+id+(back?'  ·  '+stems[o.stem]:''),114,1776,34,p.ink,'Consolas,monospace','left',back?876:716);
-    label(c,back?'玄機合參・宋韻命格館':'songyundestiny.com  ·  '+(o.userName?o.userName+' · ':'')+stems[o.stem]+'本命',114,1826,35,p.muted,'Georgia,'+song,'left',696);
+    const starTxt=o.ziweiStar?o.ziweiStar+' · ':'';
+    label(c,'NO. '+id+(back?'  ·  '+starTxt+stems[o.stem]:''),114,1776,34,p.ink,'Consolas,monospace','left',back?876:716);
+    label(c,back?'玄機合參・宋韻命格館':'songyundestiny.com  ·  '+starTxt+stems[o.stem],114,1826,35,p.muted,'Georgia,'+song,'left',696);
     if(back){label(c,'雙面古絹立體藏品',966,1826,32,p.muted,song,'right');return}
     rect(c,830,1718,132,132,7,'#fff7e1');rect(c,830,1718,132,132,7,p.line,2);
     c.fillStyle='#201910';qr.forEach((row,y)=>[...row].forEach((b,x)=>{if(b==='1')c.fillRect(846+4*x,1734+4*y,4,4)}));
+  }
+  // Privacy-safe personal mark: single name char + ZiWei main star (zero full name / zero full BaZi leak)
+  function personalColophon(c,o,p){
+    const ch=o.guestChar||guestSingleChar(o.userName);
+    const star=String(o.ziweiStar||'').trim();
+    if(!ch&&!star)return;
+    const isJade=p===palettes.jade;
+    // Place an elegant antique Song vertical plaque on the top-right inside arch margin (clean sky area)
+    const x=916,yTop=496;
+    c.save();
+    // Subtle translucent parchment backing so calligraphy stays legible on any sky tone
+    rect(c,x-32,yTop-24,64,star?276:152,14,isJade?'#102325b8':'#f8f0dcbf');
+    rect(c,x-32,yTop-24,64,star?276:152,14,p.line+'99',1.6);
+    const colInk=isJade?'#f6e5bc':'#3c2814';
+    let cy=yTop+8;
+    if(star){
+      const starChars=Array.from(star).slice(0,4);
+      starChars.forEach(v=>{label(c,v,x,cy,30,colInk,kai);cy+=34;});
+      cy+=6;
+    }
+    if(ch){
+      // Mini vermilion single-character personal seal (私印)
+      const sw=44,sh=44;
+      rect(c,x-sw/2,cy-6,sw,sh,7,'#a82d1e');
+      rect(c,x-sw/2+3,cy-3,sw-6,sh-6,5,'#f7dfbe',1.5);
+      bold(c,ch,x,cy+17,29,'#fff5e2','center',36,kai);
+    }
+    c.restore();
+  }
+  // Tasteful diagonal Song ink watermark when previewing an unlocked higher realm (anti-screenshot-fake)
+  function previewWatermark(c,o){
+    if(!o.isPreview)return;
+    c.save();
+    c.translate(W/2,H*0.44);
+    c.rotate(-0.34);
+    rect(c,-420,-78,840,156,22,'rgba(24,18,12,0.58)');
+    rect(c,-408,-66,816,132,16,'rgba(242,208,132,0.72)',3);
+    bold(c,'僅 供 預 覽 ・ 待 修 解 鎖',0,-12,56,'#fff4d2','center',760,kai);
+    label(c,o.previewHint||'修行達標即自動解鎖此境閃卡並移除水印',0,40,28,'#edd498',song,'center',760);
+    c.restore();
   }
   function heading(c,o,p,back=false){
     const l=o.realmIdx,s=back?o.year+' '+(o.solarTerm||'冬至')+'・'+ranks[l]:tiers[l][4];
@@ -366,6 +414,7 @@
     bold(c,'Lv.'+(l+1)+' / 4  ・  先天死穴已化 '+o.pct+'%',inset?417:115,1173,inset?36:40,'#ffe6a9','left',inset?454:730,'Georgia,'+song);
     bold(c,ranks[l]+'・'+tiers[l][3],inset?414:113,1260,inset?64:76,'#fffae5','left',inset?457:737);
     c.restore();seal(c,tiers[l][5],928,1234,82,148,true,false,p);
+    personalColophon(c,o,p);
     const active=p===palettes.jade?'#ffda87':'#884e0a';
     ranks.forEach((name,i)=>{
       const x=96+267*i,y=1439;
@@ -381,6 +430,7 @@
     const lines=Array.isArray(o.quote)&&o.quote.length===2?o.quote:verses[l];
     lines.forEach((s,i)=>bold(c,(i?'':'「')+s+(i?'」':''),540,1579+65*i,40,p.ink,'center',869));
     footer(c,o,p);
+    previewWatermark(c,o);
   }
   function reverse(c,o,p){
     const l=o.realmIdx,bright=p===palettes.jade?'#f0bd56':'#b57815';
