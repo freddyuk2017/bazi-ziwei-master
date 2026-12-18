@@ -1594,32 +1594,36 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    max-width: 100%;
+    overflow-x: clip;
   }
   .cult-card-frame {
     width: 100%;
     max-width: 274px;
     aspect-ratio: 9 / 16;
     border-radius: 16px;
-    overflow: hidden;
-    background: #efe7d4;
-    box-shadow: 0 14px 34px rgba(32, 24, 14, 0.22), 0 2px 8px rgba(158, 124, 56, 0.18);
-    border: 1.5px solid rgba(182, 146, 72, 0.55);
+    overflow: visible;
+    background: transparent;
     position: relative;
-    transition: transform 0.26s ease, box-shadow 0.26s ease;
+    transition: transform 0.26s ease;
   }
-  .cult-card-frame:hover {
-    transform: translateY(-3px) scale(1.01);
-    box-shadow: 0 20px 42px rgba(32, 24, 14, 0.28), 0 4px 12px rgba(158, 124, 56, 0.24);
+  .cult-card-3d-host {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    position: relative;
+    border-radius: 14px;
+    touch-action: pan-y;
   }
-  .cult-card-frame img {
+  .cult-card-frame > img[data-tarot-preview="1"] {
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
     opacity: 0;
     transition: opacity 0.24s ease;
+    border-radius: 14px;
   }
-  .cult-card-frame img.loaded { opacity: 1; }
+  .cult-card-frame > img[data-tarot-preview="1"].loaded { opacity: 1; }
   .cult-card-loading {
     position: absolute;
     inset: 0;
@@ -1631,10 +1635,430 @@
     font-weight: 700;
     color: #7c5c22;
     background: linear-gradient(160deg, #f7f1e2, #eadec4);
+    border-radius: 14px;
+    border: 1.5px solid rgba(182, 146, 72, 0.55);
+    z-index: 3;
   }
+  .cult-3d-flip-btn {
+    width: 100%;
+    max-width: 274px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1.4px solid #c7a258;
+    background: linear-gradient(135deg, #fbf4e2 0%, #f1e1bd 100%);
+    color: #5b3d10;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+  }
+  .cult-3d-flip-btn:hover { background: linear-gradient(135deg, #fff8ea 0%, #ebd29d 100%); border-color: #9e7324; }
+  .cult-3d-hint {
+    font-size: 0.72rem;
+    color: #7a6a50;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  /* 🗂️ 宋韻藏卡閣（12 節氣月槽・修行蛻變年表・六枚朱砂閒章・修行護照） */
+  .vault-drawer {
+    margin-top: 14px;
+    border-radius: 12px;
+    border: 1.4px solid #d4bc88;
+    background: linear-gradient(180deg, #fcf9f0 0%, #f5eedb 100%);
+    overflow: hidden;
+  }
+  .vault-drawer > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.87rem;
+    font-weight: 800;
+    color: #3a2a14;
+    user-select: none;
+  }
+  .vault-drawer > summary::-webkit-details-marker { display: none; }
+  .vault-drawer[open] > summary {
+    border-bottom: 1px solid #e2d1a8;
+    background: rgba(182, 146, 72, 0.1);
+  }
+  .vault-summary-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+  }
+  .vault-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff8ea;
+    border: 1px solid #d5ba82;
+    color: #7a5214;
+    font-weight: 700;
+  }
+  .vault-pill.red { background: #fff1ee; border-color: #e4b5aa; color: #9c2b1e; }
+  .vault-body { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 14px; }
+  .vault-sec-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #6b4b18;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vault-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .vault-slot {
+    padding: 8px 6px;
+    border-radius: 9px;
+    border: 1.2px dashed #cbb584;
+    background: rgba(255, 253, 247, 0.58);
+    text-align: center;
+    font-size: 0.74rem;
+    color: #8a785c;
+    transition: all 0.15s ease;
+  }
+  .vault-slot.filled {
+    border-style: solid;
+    border-color: #b88c3a;
+    background: linear-gradient(145deg, #fffdf6 0%, #f5e6c3 100%);
+    color: #3a2710;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(158, 124, 56, 0.14);
+  }
+  .vault-slot.filled:hover { transform: translateY(-1px); border-color: #9c2b1e; }
+  .vault-slot.current { box-shadow: 0 0 0 2px rgba(159, 38, 38, 0.25); border-color: #9f2626; }
+  .vault-slot-term { font-weight: 900; font-size: 0.84rem; color: #3a2710; }
+  .vault-slot:not(.filled) .vault-slot-term { color: #8c7a60; }
+  .vault-slot-meta { font-size: 0.69rem; margin-top: 2px; color: #7a5a26; font-weight: 700; }
+  .vault-seals-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .vault-seal-chip {
+    border-radius: 8px;
+    padding: 7px 5px;
+    text-align: center;
+    border: 1.2px dashed #ccb88c;
+    background: rgba(255, 252, 244, 0.55);
+    color: #8b7a5e;
+  }
+  .vault-seal-chip.unlocked {
+    border-style: solid;
+    border-color: #b42e1d;
+    background: linear-gradient(160deg, #fff5f2 0%, #fce5dc 100%);
+    color: #8c2114;
+  }
+  .vault-seal-stamp {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: "DFKai-SB","BiauKai","Kaiti TC","KaiTi","STKaiti",serif;
+    font-weight: 900;
+    font-size: 0.92rem;
+    line-height: 1.05;
+    padding: 4px 3px;
+    border-radius: 4px;
+    border: 1.4px solid currentColor;
+    margin-bottom: 4px;
+  }
+  .vault-seal-chip.unlocked.solid .vault-seal-stamp {
+    background: #b42e1d;
+    color: #fff3dc;
+    border-color: #8e2113;
+  }
+  .vault-spark-box {
+    background: #fffdf7;
+    border: 1px solid #dfd0ac;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .vault-passport-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid #e2d1a8;
+  }
+  /* ✨ 四境閃卡進化預覽圖鑑條（照顧一、二境客人，預告三境鎏金／四境月白貝母閃卡） */
+  .evo-strip-wrap {
+    margin-bottom: 14px;
+    padding: 10px 12px 12px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fcf8ed 0%, #f4ead2 100%);
+    border: 1.3px solid #d5bc86;
+  }
+  .evo-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+    font-size: 0.79rem;
+    font-weight: 800;
+    color: #5e3f12;
+  }
+  .evo-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .evo-mini-card {
+    position: relative;
+    border-radius: 10px;
+    padding: 6px 6px 8px;
+    background: #fffdf7;
+    border: 1.3px solid #dfd0ac;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .evo-mini-card:hover { transform: translateY(-2px); border-color: #b48a3c; }
+  .evo-mini-card.is-current {
+    border-color: #9f2626;
+    box-shadow: 0 0 0 2px rgba(159, 38, 38, 0.18);
+    background: linear-gradient(160deg, #fffaf0 0%, #f8ebd0 100%);
+  }
+  .evo-mini-card.is-previewing {
+    border-color: #b87c18;
+    box-shadow: 0 0 0 2px rgba(208, 152, 42, 0.36);
+  }
+  /* 金框／彩框與金閃／彩閃只集中於風景畫窗（.evo-mini-thumb），下方文字區保持純淨易讀 */
+  .evo-mini-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #1c2c2b;
+    margin-bottom: 6px;
+    border: 1.5px solid #c5b186;
+  }
+  .evo-mini-card.tier-2 .evo-mini-thumb {
+    border: 2px solid #c89a45;
+    box-shadow: inset 0 0 0 1px rgba(255, 232, 168, 0.55);
+  }
+  .evo-mini-card.tier-3 .evo-mini-thumb {
+    border: 3px solid transparent;
+    background:
+      linear-gradient(#1c2c2b, #1c2c2b) padding-box,
+      linear-gradient(135deg, #9f6d18, #ffe494, #cf9122, #fff4c4, #a97319) border-box;
+    box-shadow: 0 0 13px rgba(226, 170, 52, 0.58), inset 0 0 0 1px rgba(255, 240, 186, 0.65);
+  }
+  .evo-mini-card.tier-4 .evo-mini-thumb {
+    border: 3.2px solid transparent;
+    background:
+      linear-gradient(#1c2c2b, #1c2c2b) padding-box,
+      linear-gradient(135deg, #ffd382, #ff9fbe, #b49eff, #7cdbff, #7cead0, #fff4a8, #f7a4cc) border-box;
+    box-shadow: 0 0 14px rgba(132, 224, 214, 0.55), 0 0 11px rgba(246, 174, 212, 0.45), inset 0 0 0 1px rgba(255, 255, 244, 0.78);
+  }
+  .evo-mini-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 5px;
+  }
+  .evo-mini-card.is-locked .evo-mini-thumb img {
+    filter: brightness(0.9) saturate(0.96);
+  }
+  /* 金閃／彩閃光帶 + 星芒微光，嚴格裁切於風景畫內 */
+  .evo-mini-card.tier-3 .evo-mini-thumb::before,
+  .evo-mini-card.tier-4 .evo-mini-thumb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .evo-mini-card.tier-3 .evo-mini-thumb::before {
+    background:
+      radial-gradient(circle at 22% 24%, rgba(255, 243, 186, 0.85) 0 1.5px, transparent 5px),
+      radial-gradient(circle at 78% 36%, rgba(255, 228, 138, 0.82) 0 1.8px, transparent 6px),
+      radial-gradient(circle at 64% 68%, rgba(255, 245, 200, 0.75) 0 1.4px, transparent 5px),
+      linear-gradient(135deg, rgba(255, 222, 128, 0.24) 0%, transparent 45%, rgba(255, 210, 102, 0.22) 100%);
+  }
+  .evo-mini-card.tier-4 .evo-mini-thumb::before {
+    background:
+      radial-gradient(circle at 20% 22%, rgba(255, 255, 245, 0.92) 0 1.8px, transparent 6px),
+      radial-gradient(circle at 80% 28%, rgba(162, 244, 232, 0.9) 0 1.8px, transparent 6px),
+      radial-gradient(circle at 30% 66%, rgba(255, 198, 230, 0.86) 0 1.6px, transparent 6px),
+      radial-gradient(circle at 74% 70%, rgba(255, 246, 188, 0.9) 0 1.6px, transparent 6px),
+      linear-gradient(125deg, rgba(255, 212, 150, 0.22) 0%, rgba(255, 174, 214, 0.22) 28%, rgba(154, 186, 255, 0.22) 55%, rgba(132, 242, 216, 0.24) 82%, rgba(255, 244, 178, 0.22) 100%);
+  }
+  .evo-mini-card.tier-3 .evo-mini-thumb::after,
+  .evo-mini-card.tier-4 .evo-mini-thumb::after {
+    content: "";
+    position: absolute;
+    inset: -15% -90%;
+    pointer-events: none;
+    z-index: 1;
+    transform: skewX(-24deg) translateX(-115%);
+    animation: evoMiniSweep 3.4s ease-in-out infinite;
+  }
+  .evo-mini-card.tier-3 .evo-mini-thumb::after {
+    background: linear-gradient(90deg, transparent 28%, rgba(255, 206, 86, 0.42) 41%, rgba(255, 248, 204, 0.88) 50%, rgba(255, 206, 86, 0.42) 59%, transparent 72%);
+  }
+  .evo-mini-card.tier-4 .evo-mini-thumb::after {
+    background: linear-gradient(90deg, transparent 18%, rgba(255, 176, 214, 0.52) 34%, rgba(154, 190, 255, 0.56) 43%, rgba(255, 255, 238, 0.9) 50%, rgba(124, 242, 214, 0.58) 58%, rgba(255, 226, 138, 0.5) 68%, transparent 82%);
+    animation-delay: 0.7s;
+  }
+  @keyframes evoMiniSweep {
+    0%, 18% { transform: skewX(-24deg) translateX(-115%); }
+    64%, 100% { transform: skewX(-24deg) translateX(115%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .evo-mini-card.tier-3 .evo-mini-thumb::after,
+    .evo-mini-card.tier-4 .evo-mini-thumb::after { animation: none; opacity: 0.65; transform: skewX(-24deg) translateX(-6%); }
+  }
+  .evo-mini-filigree {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .evo-mini-tier {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    background: rgba(24, 20, 14, 0.78);
+    color: #f6dfaa;
+    border: 1px solid rgba(226, 186, 102, 0.65);
+    z-index: 2;
+  }
+  .evo-mini-card.tier-4 .evo-mini-tier {
+    background: linear-gradient(90deg, #b88c38, #f3dc98, #c59845);
+    color: #3a2306;
+    border-color: #fff6d2;
+  }
+  .evo-mini-state {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    z-index: 2;
+    background: rgba(20, 16, 12, 0.76);
+    color: #f7e9c7;
+  }
+  .evo-mini-card.is-current .evo-mini-state {
+    background: #9f2626;
+    color: #fff7e6;
+  }
+  .evo-mini-name { font-size: 0.76rem; font-weight: 900; color: #2a1f10; line-height: 1.25; }
+  .evo-mini-sub { font-size: 0.65rem; color: #7b633c; font-weight: 700; margin-top: 1px; }
+  .evo-preview-banner {
+    display: none;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fff4dd;
+    border: 1px solid #d9b25f;
+    font-size: 0.75rem;
+    color: #6b430b;
+    font-weight: 700;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .evo-preview-banner.show { display: flex; }
+
+  /* 📜 一分鐘破局總覽・第 2 元素：7 分犀利點中痛點紅線震撼卡 */
+  .ritual-soul-punch {
+    margin: 0 0 14px;
+    padding: 15px 18px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fffdf8 0%, #faf2e0 100%);
+    border: 1.5px solid #d5bc86;
+    border-left: 5px solid #9f2626;
+    box-shadow: 0 6px 20px rgba(84, 52, 18, 0.08);
+  }
+  .ritual-soul-punch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .ritual-soul-punch-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff1ee;
+    border: 1px solid #e5b7ae;
+    color: #96221c;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+  .ritual-soul-punch-quote {
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    font-size: 1.08rem;
+    font-weight: 900;
+    line-height: 1.62;
+    color: #1c150d;
+    margin: 0 0 8px;
+  }
+  .ritual-soul-punch-sub {
+    font-size: 0.86rem;
+    line-height: 1.66;
+    color: #3a3022;
+    margin: 0 0 10px;
+  }
+  .ritual-soul-punch-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.2px solid #c9a355;
+    background: #fff9eb;
+    color: #7c4f0f;
+    font-size: 0.77rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+  }
+  .ritual-soul-punch-cta:hover { background: #f6e4bc; border-color: #9e6c18; }
+
   @media (max-width: 780px) {
     .cult-showcase-grid { grid-template-columns: 1fr; gap: 14px; }
     .cult-card-frame { max-width: 300px; }
+    .vault-slots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vault-seals-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .evo-strip-grid { gap: 6px; }
+    .evo-mini-card { padding: 4px 3px 6px; }
+    .evo-mini-name { font-size: 0.69rem; }
+    .evo-mini-sub { font-size: 0.6rem; }
   }
 
   .cult-growth-pill {
@@ -1655,6 +2079,7 @@
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { background: #ffffff !important; font-size: 10.2pt; }
     .cult-quiz-interactive { display: none !important; }
+    .vault-drawer { display: none !important; }
     #soulEasyScrollBox { display: none !important; }
     .soul-pdf-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; padding: 12px 15px !important; }
     .soul-pdf-section .soul-hook-quote { font-size: 0.98rem !important; margin: 5px 0 9px !important; }
@@ -4264,10 +4689,28 @@ function buildSoulPortraitAndCultivation(p, bz, zw) {
 
   const inkMeta = (typeof resolveInkPaintingMeta === 'function') ? resolveInkPaintingMeta(p, bz) : { src: 'assets/seasons/autumn.webp', title: '宋韻原畫' };
   const defaultSilkStyle = (typeof resolveDefaultSilkStyle === 'function') ? resolveDefaultSilkStyle(bz) : 'ivory';
+  const stemKeys = ['jia', 'yi', 'bing', 'ding', 'wu', 'ji', 'geng', 'xin', 'ren', 'gui'];
+  const stemKey = stemKeys[bz.dg] || 'xin';
+  const genderKey = p.gender === 'F' ? 'f' : 'm';
+  const wxNamesShort = ['木', '火', '土', '金', '水'];
+  const wxColorShort = ['墨綠・青翠', '酒紅・琥珀', '大地棕・暖黃', '純白・香檳金', '藏青・海藍'];
+  const wxDirShort = ['正東・東南', '正南（離卦）', '西南・東北', '正西・西北', '正北（坎卦）'];
+  const wxNobleShort = ['屬虎・屬兔', '屬蛇・屬馬', '屬龍・屬狗', '屬猴・屬雞', '屬豬・屬鼠'];
+  const pWx = (bz.primaryWx >= 0 && bz.primaryWx <= 4) ? bz.primaryWx : 4;
+  const secWx = (Array.isArray(bz.favWx) && bz.favWx.length > 1 && bz.favWx[1] !== pWx) ? bz.favWx[1] : null;
+  const lucky = {
+    wx: `喜${wxNamesShort[pWx]}${secWx !== null ? '・輔' + wxNamesShort[secWx] : (bz.tiaoHouOverride ? '・調候藥神' : '・扶身成器')}`,
+    color: wxColorShort[pWx],
+    dir: wxDirShort[pWx],
+    noble: wxNobleShort[pWx]
+  };
   return {
     birthKey,
     userName: p.name,
     flowYear: p.flowYear,
+    stemKey,
+    genderKey,
+    lucky,
     mStar0,
     patKey,
     socialTagLabel,
@@ -5221,14 +5664,544 @@ function resolveDefaultSilkStyle(bz) {
 }
 
 
-// --- Cultivation Assessment State, Persistence & 9:16 Museum Silk Tarot PNG ---
+// --- Cultivation Assessment State, Persistence, 3D PBR Card & 12 Solar-Term Vault ---
 const CULT_STORAGE_KEY = 'songyun_cultivation_log_v1';
+const CARD_VAULT_STORAGE_KEY = 'songyun_card_vault_v1';
+const BAZI_12_SOLAR_TERMS = [
+  { idx: 0, name: '立春', m: 2, d: 4, hint: '寅月・2月' },
+  { idx: 1, name: '驚蟄', m: 3, d: 6, hint: '卯月・3月' },
+  { idx: 2, name: '清明', m: 4, d: 5, hint: '辰月・4月' },
+  { idx: 3, name: '立夏', m: 5, d: 6, hint: '巳月・5月' },
+  { idx: 4, name: '芒種', m: 6, d: 6, hint: '午月・6月' },
+  { idx: 5, name: '小暑', m: 7, d: 7, hint: '未月・7月' },
+  { idx: 6, name: '立秋', m: 8, d: 8, hint: '申月・8月' },
+  { idx: 7, name: '白露', m: 9, d: 8, hint: '酉月・9月' },
+  { idx: 8, name: '寒露', m: 10, d: 8, hint: '戌月・10月' },
+  { idx: 9, name: '立冬', m: 11, d: 7, hint: '亥月・11月' },
+  { idx: 10, name: '大雪', m: 12, d: 7, hint: '子月・12月' },
+  { idx: 11, name: '小寒', m: 1, d: 6, hint: '丑月・1月' }
+];
+const SONG_LEISURE_SEALS = [
+  { id: 'chuwu', name: '初悟', solid: true, rule: '完成首次 4 題修行自評' },
+  { id: 'jianzhen', name: '見真', solid: false, rule: '第 4 題真心問誠實作答' },
+  { id: 'poju', name: '破局', solid: true, rule: '勾選 90 日行動卡任一月' },
+  { id: 'zhizhi', name: '知止', solid: false, rule: '隔日覆測較前次進步' },
+  { id: 'shouheng', name: '守恆', solid: true, rule: '藏卡閣集齊 3 個節氣月' },
+  { id: 'yuanrong', name: '圓融', solid: false, rule: '修煉達至四境・圓融宗師' }
+];
+
 let currentSoulData = null;
 let currentQuizSession = [];
 let currentCultAnswers = [0, 0, 0];
 let currentCultPickedOptIdx = [-1, -1, -1, -1];
 let currentCultHonestyChoice = null; // null | 'honest' | 'trap'
 let activeSilkTarotStyle = 'ivory';  // 'ivory' (文士暖米黃古絹) | 'jade' (武士故宮石青絹)
+let songTarot3DLoaderPromise = null;
+const activeTarot3DMounts = new Map();
+let activeTarot3DBackSide = false;
+
+function resolveBaZiSolarTermFromDate(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = dateObj.getMonth() + 1;
+  const d = dateObj.getDate();
+  const md = m * 100 + d;
+  if (md < 106) return { baziYear: y - 1, termIdx: 10, termName: '大雪', slotKey: `${y - 1}_大雪` };
+  if (md < 204) return { baziYear: y - 1, termIdx: 11, termName: '小寒', slotKey: `${y - 1}_小寒` };
+  const boundaries = [
+    [204, 0, '立春'], [306, 1, '驚蟄'], [405, 2, '清明'], [506, 3, '立夏'],
+    [606, 4, '芒種'], [707, 5, '小暑'], [808, 6, '立秋'], [908, 7, '白露'],
+    [1008, 8, '寒露'], [1107, 9, '立冬'], [1207, 10, '大雪']
+  ];
+  let chosen = boundaries[0];
+  for (const b of boundaries) {
+    if (md >= b[0]) chosen = b;
+  }
+  return { baziYear: y, termIdx: chosen[1], termName: chosen[2], slotKey: `${y}_${chosen[2]}` };
+}
+
+function parseDateStrSafe(dateStr) {
+  const parts = String(dateStr || '').split('-').map(Number);
+  if (parts.length === 3 && parts[0] > 1900) return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  return new Date();
+}
+
+function loadAllCardVaults() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CARD_VAULT_STORAGE_KEY) || '{}');
+    return (raw && typeof raw === 'object') ? raw : {};
+  } catch { return {}; }
+}
+
+function saveAllCardVaults(all) {
+  try { localStorage.setItem(CARD_VAULT_STORAGE_KEY, JSON.stringify(all)); } catch (_) {}
+}
+
+function hasAnyAction90CheckedForBirth(birthKey) {
+  try {
+    const st = (typeof loadAction90State === 'function') ? loadAction90State() : {};
+    const keys = Object.keys(st).filter(k => st[k]);
+    if (!keys.length) return false;
+    if (lastEasyReportData && lastEasyReportData.p) {
+      const sig = getAction90ProfileSig(lastEasyReportData.p);
+      if (keys.some(k => k.startsWith(sig))) return true;
+    }
+    return keys.length > 0;
+  } catch { return false; }
+}
+
+function recomputeVaultSeals(entry, birthKey) {
+  const set = new Set(Array.isArray(entry.seals) ? entry.seals : []);
+  const hist = Array.isArray(entry.history) ? entry.history : [];
+  if (hist.length >= 1) set.add('chuwu');
+  if (entry.honestPassed || hist.some(h => h.honest === true)) set.add('jianzhen');
+  if (hasAnyAction90CheckedForBirth(birthKey)) set.add('poju');
+  const sorted = [...hist].filter(h => h && h.dateStr).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].dateStr !== sorted[i - 1].dateStr && sorted[i].pct > sorted[i - 1].pct) {
+      set.add('zhizhi');
+      break;
+    }
+  }
+  const slotCnt = Object.keys(entry.slots || {}).length;
+  if (slotCnt >= 3) set.add('shouheng');
+  if (hist.some(h => h.realmIdx === 3 || h.pct >= 88)) set.add('yuanrong');
+  entry.seals = Array.from(set);
+  return entry;
+}
+
+function loadCardVault(birthKey) {
+  const all = loadAllCardVaults();
+  let entry = all[birthKey];
+  if (!entry || typeof entry !== 'object') {
+    const legacy = loadCultivationHistory(birthKey);
+    const slots = {};
+    legacy.forEach(rec => {
+      const st = resolveBaZiSolarTermFromDate(parseDateStrSafe(rec.dateStr));
+      slots[st.slotKey] = {
+        termName: st.termName, baziYear: st.baziYear, termIdx: st.termIdx,
+        dateStr: rec.dateStr, pct: rec.pct, realmIdx: rec.realmIdx, scores: rec.scores || [2, 2, 2]
+      };
+    });
+    entry = { history: legacy.slice(-24), slots, seals: [], honestPassed: false };
+    recomputeVaultSeals(entry, birthKey);
+    if (legacy.length) {
+      all[birthKey] = entry;
+      saveAllCardVaults(all);
+    }
+  } else {
+    entry.history = Array.isArray(entry.history) ? entry.history : [];
+    entry.slots = (entry.slots && typeof entry.slots === 'object') ? entry.slots : {};
+    recomputeVaultSeals(entry, birthKey);
+  }
+  return entry;
+}
+
+function saveCardVaultRecord(birthKey, rec) {
+  const all = loadAllCardVaults();
+  const entry = loadCardVault(birthKey);
+  const last = entry.history[entry.history.length - 1];
+  if (last && last.dateStr === rec.dateStr) {
+    entry.history[entry.history.length - 1] = rec;
+  } else {
+    entry.history.push(rec);
+  }
+  entry.history = entry.history.slice(-24);
+  if (rec.honest) entry.honestPassed = true;
+  const st = resolveBaZiSolarTermFromDate(parseDateStrSafe(rec.dateStr));
+  entry.slots[st.slotKey] = {
+    termName: st.termName, baziYear: st.baziYear, termIdx: st.termIdx,
+    dateStr: rec.dateStr, pct: rec.pct, realmIdx: rec.realmIdx,
+    scores: [...(rec.scores || [2, 2, 2])], styleKey: rec.styleKey || activeSilkTarotStyle || 'ivory'
+  };
+  recomputeVaultSeals(entry, birthKey);
+  all[birthKey] = entry;
+  saveAllCardVaults(all);
+  return entry;
+}
+
+function loadSongTarot3DScripts() {
+  if (window.SongTarot3D) return Promise.resolve(true);
+  if (songTarot3DLoaderPromise) return songTarot3DLoaderPromise;
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve(true);
+    s.onerror = () => reject(new Error('Failed: ' + src));
+    document.head.appendChild(s);
+  });
+  songTarot3DLoaderPromise = (async () => {
+    if (!window.THREE) {
+      await loadScript('assets/lib/three.min.js').catch(() => false);
+    }
+    if (!window.SongTarot3D) {
+      await loadScript('assets/3d/song-tarot-3d.js');
+    }
+    return !!window.SongTarot3D;
+  })().catch(err => {
+    songTarot3DLoaderPromise = null;
+    throw err;
+  });
+  return songTarot3DLoaderPromise;
+}
+
+function destroyAllLive3DTarotMounts() {
+  activeTarot3DMounts.forEach((handle) => {
+    try { handle.destroy(); } catch (_) {}
+  });
+  activeTarot3DMounts.clear();
+}
+
+function build3DCardPayload(res, vault, isPublicFree, overrideSlot = null) {
+  const st = resolveBaZiSolarTermFromDate(new Date());
+  const scores = overrideSlot?.scores || currentCultAnswers;
+  const gatePct = [0, 1, 2].map(i => scores[i] === 3 ? 92 : scores[i] === 2 ? 62 : 28);
+  const hist = (vault?.history || []).filter(r => r && r.dateStr);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const prevDiff = hist.filter(r => r.dateStr !== todayStr).slice(-1)[0] || null;
+  const pct = overrideSlot ? overrideSlot.pct : res.pct;
+  const realmIdx = overrideSlot ? overrideSlot.realmIdx : res.realm.idx;
+  return {
+    stem: currentSoulData.stemKey || 'xin',
+    gender: currentSoulData.genderKey || 'm',
+    styleKey: activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory',
+    realmIdx,
+    pct,
+    userName: currentSoulData.userName || '',
+    year: overrideSlot?.baziYear || st.baziYear,
+    solarTerm: overrideSlot?.termName || st.termName,
+    gatePct,
+    lucky: currentSoulData.lucky || null,
+    prevDelta: (!overrideSlot && prevDiff) ? (pct - prevDiff.pct) : null,
+    history: hist,
+    seals: vault?.seals || ['chuwu'],
+    isPublicFree: !!isPublicFree,
+    back: activeTarot3DBackSide,
+    onFlip: (isBack) => {
+      activeTarot3DBackSide = !!isBack;
+      document.querySelectorAll('[data-tarot-flip-btn="1"]').forEach(btn => {
+        btn.textContent = isBack ? '🔄 翻回正面（欣賞宋韻水墨畫）' : '🔄 翻轉背面（查看開運密碼・六印）';
+      });
+    }
+  };
+}
+
+function flipLive3DTarotCards() {
+  if (!activeTarot3DMounts.size) return;
+  const nextBack = !activeTarot3DBackSide;
+  activeTarot3DBackSide = nextBack;
+  activeTarot3DMounts.forEach((handle) => {
+    try { handle.update({ back: nextBack }); } catch (_) {}
+  });
+  document.querySelectorAll('[data-tarot-flip-btn="1"]').forEach(btn => {
+    btn.textContent = nextBack ? '🔄 翻回正面（欣賞宋韻水墨畫）' : '🔄 翻轉背面（查看開運密碼・六印）';
+  });
+}
+
+function buildFourRealmPreviewStripHtml(soul, actualRealmIdx) {
+  const stem = soul.stemKey || 'xin';
+  const gen = soul.genderKey || 'm';
+  const defs = [
+    { idx: 0, tier: 'R', short: '一境・初悟', mat: '啞面宣紙', need: '起始境階' },
+    { idx: 1, tier: 'SR', short: '二境・立界', mat: '熟絹微光', need: '達 40% 解鎖' },
+    { idx: 2, tier: 'SSR', short: '三境・化煞', mat: '鎏金流光', need: '達 64% 解鎖' },
+    { idx: 3, tier: 'SP', short: '四境・宗師', mat: '月白貝母', need: '達 88% 解鎖' }
+  ];
+  const cards = defs.map(d => {
+    const isCur = d.idx === actualRealmIdx;
+    const isLocked = d.idx > actualRealmIdx;
+    const stateLabel = isCur ? '★ 目前境階' : (isLocked ? '🔒 ' + d.need : '✓ 已突破');
+    const filigreeSvg = d.idx >= 1 ? `
+      <svg class="evo-mini-filigree" viewBox="0 0 120 160" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="efg_${d.idx}" x1="0" y1="0" x2="1" y2="1">
+            ${d.idx === 3
+              ? '<stop offset="0%" stop-color="#ffe09e"/><stop offset="30%" stop-color="#ffadd0"/><stop offset="55%" stop-color="#b4e8ff"/><stop offset="80%" stop-color="#9cf2db"/><stop offset="100%" stop-color="#fff4b8"/>'
+              : (d.idx === 2
+                ? '<stop offset="0%" stop-color="#c98e20"/><stop offset="50%" stop-color="#fff0b0"/><stop offset="100%" stop-color="#b57a16"/>'
+                : '<stop offset="0%" stop-color="#d4b168"/><stop offset="100%" stop-color="#a8813c"/>')}
+          </linearGradient>
+        </defs>
+        <path d="M8 58 A52 50 0 0 1 112 58 L112 152 L8 152 Z" fill="none" stroke="url(#efg_${d.idx})" stroke-width="${d.idx >= 2 ? 1.8 : 1.1}" opacity="${d.idx === 1 ? 0.55 : 0.92}"/>
+        ${d.idx >= 2 ? `
+          <path d="M5 24 V5 H24 M9 18 V9 H18 M115 24 V5 H96 M111 18 V9 H102 M5 136 V155 H24 M9 142 V151 H18 M115 136 V155 H96 M111 142 V151 H102" fill="none" stroke="url(#efg_${d.idx})" stroke-width="2" stroke-linecap="square"/>
+          <path d="M12 22 C18 14 26 14 28 20 M108 22 C102 14 94 14 92 20" fill="none" stroke="url(#efg_${d.idx})" stroke-width="1.4" stroke-linecap="round"/>
+        ` : ''}
+        ${d.idx === 3 ? '<circle cx="60" cy="8" r="2.6" fill="#fff7d4"/><path d="M46 8 Q60 3 74 8" fill="none" stroke="url(#efg_3)" stroke-width="1.5"/>' : ''}
+      </svg>
+    ` : '';
+    return `
+      <div class="evo-mini-card tier-${d.idx + 1} ${isCur ? 'is-current' : ''} ${isLocked ? 'is-locked' : ''}"
+           data-evo-preview-idx="${d.idx}"
+           onclick="previewRealmOn3D(${d.idx})"
+           title="點擊喺下方 3D 牌面即時預覽【${d.short}・${d.mat}】效果">
+        <div class="evo-mini-thumb">
+          <img src="assets/3d/evo/${stem}_${gen}_lv${d.idx + 1}.webp" alt="${d.short}" loading="lazy" />
+          ${filigreeSvg}
+          <span class="evo-mini-tier">${d.tier}</span>
+          <span class="evo-mini-state">${stateLabel}</span>
+        </div>
+        <div class="evo-mini-name">${d.short}</div>
+        <div class="evo-mini-sub">${d.mat}</div>
+      </div>
+    `;
+  }).join('');
+  const tip = actualRealmIdx < 2
+    ? '修行升上三境／四境即可解鎖「鎏金 SSR」與「月白貝母 SP」閃卡！點擊預覽 👇'
+    : (actualRealmIdx === 2 ? '差一步即解鎖終極「四境・月白貝母 SP」閃卡！點擊預覽 👇' : '恭喜已修至最高四境 SP！可點擊重溫歷代境階 👇');
+  return `
+    <div class="evo-strip-wrap no-print" data-evo-strip="1">
+      <div class="evo-strip-head">
+        <span>✨ 本命四境閃卡進化圖鑑（Lv.1 宣紙 → Lv.4 月白貝母 SP）</span>
+        <span style="font-size:0.72rem;font-weight:700;color:#8c5c16;">${tip}</span>
+      </div>
+      <div class="evo-strip-grid">${cards}</div>
+      <div class="evo-preview-banner" data-evo-preview-banner="1">
+        <span data-evo-preview-text="1"></span>
+        <button type="button" class="btn btn-sub" style="padding:3px 9px;font-size:0.72rem;" onclick="resetPreviewRealmOn3D()">↩️ 回到我目前境階</button>
+      </div>
+    </div>
+  `;
+}
+
+function previewRealmOn3D(targetRealmIdx) {
+  if (!currentSoulData || !activeTarot3DMounts.size) return;
+  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
+  const vault = loadCardVault(currentSoulData.birthKey);
+  const quizBox = document.querySelector('[data-cult-quiz="1"]');
+  const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
+  const targetPct = targetRealmIdx === res.realm.idx ? res.pct : [28, 54, 76, 94][targetRealmIdx];
+  const payload = build3DCardPayload(res, vault, isPublicFree);
+  payload.realmIdx = targetRealmIdx;
+  payload.pct = targetPct;
+  payload.back = false;
+  activeTarot3DBackSide = false;
+  activeTarot3DMounts.forEach((handle) => {
+    try { handle.update(payload); } catch (_) {}
+  });
+  document.querySelectorAll('[data-tarot-flip-btn="1"]').forEach(btn => {
+    btn.textContent = '🔄 翻轉背面（查看開運密碼・六印）';
+  });
+  document.querySelectorAll('[data-evo-preview-idx]').forEach(el => {
+    el.classList.toggle('is-previewing', Number(el.getAttribute('data-evo-preview-idx')) === targetRealmIdx && targetRealmIdx !== res.realm.idx);
+  });
+  const names = ['一境・凡塵初悟（R 宣紙）', '二境・定心立界（SR 熟絹）', '三境・化煞為權（SSR 鎏金）', '四境・圓融宗師（SP 月白貝母）'];
+  const needs = ['起始境階', '40%', '64%', '88%'];
+  const isPreviewLocked = targetRealmIdx > res.realm.idx;
+  document.querySelectorAll('[data-evo-preview-banner="1"]').forEach(b => {
+    b.classList.toggle('show', targetRealmIdx !== res.realm.idx);
+  });
+  document.querySelectorAll('[data-evo-preview-text="1"]').forEach(t => {
+    t.textContent = isPreviewLocked
+      ? `👀 正在預覽未解鎖閃卡：【${names[targetRealmIdx]}】— 修行化解率達 ${needs[targetRealmIdx]} 即可永久收入藏卡閣！`
+      : `🕰️ 正在重溫：【${names[targetRealmIdx]}】牌面效果`;
+  });
+}
+
+function resetPreviewRealmOn3D() {
+  if (!currentSoulData) return;
+  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
+  previewRealmOn3D(res.realm.idx);
+}
+
+function previewVaultSlotOn3D(slotKey) {
+  if (!currentSoulData || !activeTarot3DMounts.size) return;
+  const vault = loadCardVault(currentSoulData.birthKey);
+  const slot = vault.slots?.[slotKey];
+  if (!slot) return;
+  const quizBox = document.querySelector('[data-cult-quiz="1"]');
+  const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
+  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
+  const payload = build3DCardPayload(res, vault, isPublicFree, slot);
+  activeTarot3DMounts.forEach((handle) => {
+    try { handle.update(payload); } catch (_) {}
+  });
+  document.querySelectorAll('[data-vault-slot]').forEach(el => {
+    el.classList.toggle('current', el.getAttribute('data-vault-slot') === slotKey);
+  });
+  document.querySelectorAll('[data-vault-msg="1"]').forEach(el => {
+    el.textContent = `✨ 正在牌面預覽【${slot.baziYear}・${slot.termName}】藏品（Lv.${slot.realmIdx + 1} · ${slot.pct}%）`;
+  });
+}
+
+function exportCultivationPassport() {
+  if (!currentSoulData) return;
+  const payload = {
+    version: 'songyun_passport_v1',
+    exportedAt: new Date().toISOString(),
+    vaults: loadAllCardVaults(),
+    legacyLogs: JSON.parse(localStorage.getItem(CULT_STORAGE_KEY) || '{}')
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `宋韻修行護照_${currentSoulData.userName}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+  document.querySelectorAll('[data-vault-msg="1"]').forEach(el => {
+    el.textContent = '✅ 已匯出《宋韻修行護照》JSON 備份！換手機或清瀏覽器後隨時可一鍵還原。';
+  });
+}
+
+function triggerImportCultivationPassport() {
+  let inp = document.getElementById('songyunPassportImportInput');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file';
+    inp.id = 'songyunPassportImportInput';
+    inp.accept = '.json,application/json';
+    inp.style.display = 'none';
+    inp.onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (data.vaults && typeof data.vaults === 'object') {
+            const cur = loadAllCardVaults();
+            saveAllCardVaults({ ...cur, ...data.vaults });
+          }
+          if (data.legacyLogs && typeof data.legacyLogs === 'object') {
+            const curL = JSON.parse(localStorage.getItem(CULT_STORAGE_KEY) || '{}');
+            localStorage.setItem(CULT_STORAGE_KEY, JSON.stringify({ ...curL, ...data.legacyLogs }));
+          }
+          if (currentCultAnswers.every(x => x > 0)) renderCultivationResult(false);
+          document.querySelectorAll('[data-vault-msg="1"]').forEach(el => {
+            el.textContent = '✅ 已成功還原《宋韻修行護照》所有節氣藏卡與朱砂印記！';
+          });
+        } catch {
+          document.querySelectorAll('[data-vault-msg="1"]').forEach(el => {
+            el.textContent = '⚠️ 護照檔案格式不正確，請確認為本館匯出嘅 JSON 備份檔。';
+          });
+        }
+        inp.value = '';
+      };
+      reader.readAsText(file);
+    };
+    document.body.appendChild(inp);
+  }
+  inp.click();
+}
+
+function buildVaultHistorySparklineSvg(history) {
+  const rows = [...(history || [])].filter(r => r && r.dateStr).sort((a, b) => a.dateStr.localeCompare(b.dateStr)).slice(-8);
+  if (!rows.length) {
+    return '<div style="font-size:0.75rem;color:#7a6a50;">完成首次自評後，此處會自動繪製你嘅修行蛻變軌跡。</div>';
+  }
+  const W = 520, H = 112, padL = 34, padR = 26, padT = 18, padB = 28;
+  const spanX = Math.max(1, W - padL - padR);
+  const spanY = H - padT - padB;
+  const pts = rows.map((r, i) => {
+    const x = rows.length === 1 ? W / 2 : padL + (spanX * i) / (rows.length - 1);
+    const y = padT + spanY * (1 - Math.max(0, Math.min(100, r.pct)) / 100);
+    return { x, y, pct: r.pct, lbl: r.dateStr.slice(5), lv: (r.realmIdx ?? 0) + 1 };
+  });
+  const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = pts.length > 1
+    ? `${pts[0].x.toFixed(1)},${H - padB} ${poly} ${pts[pts.length - 1].x.toFixed(1)},${H - padB}`
+    : '';
+  return `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;max-height:118px;" aria-label="修行蛻變年表折線圖">
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2d3b0" stroke-dasharray="4 4"/>
+      <line x1="${padL}" y1="${padT + spanY / 2}" x2="${W - padR}" y2="${padT + spanY / 2}" stroke="#e2d3b0" stroke-dasharray="4 4"/>
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbb482"/>
+      ${area ? `<polygon points="${area}" fill="rgba(214,158,46,0.16)"/>` : ''}
+      ${pts.length > 1 ? `<polyline points="${poly}" fill="none" stroke="#b57c1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${pts.map((p, idx) => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${idx === pts.length - 1 ? 5 : 3.8}" fill="${idx === pts.length - 1 ? '#a33222' : '#c48b24'}" stroke="#fffdf7" stroke-width="1.6"/>
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b3e12">${p.pct}%</text>
+        <text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#7a684b">${p.lbl}·Lv.${p.lv}</text>
+      `).join('')}
+    </svg>
+  `;
+}
+
+function buildCardVaultDrawerHtml(vault) {
+  const curTerm = resolveBaZiSolarTermFromDate(new Date());
+  const slotsObj = vault?.slots || {};
+  const filledCount = Object.keys(slotsObj).length;
+  const unlockedSeals = Array.isArray(vault?.seals) ? vault.seals : [];
+
+  const slotCards = BAZI_12_SOLAR_TERMS.map(term => {
+    const slotKey = `${curTerm.baziYear}_${term.name}`;
+    const rec = slotsObj[slotKey] || Object.values(slotsObj).find(s => s.termName === term.name);
+    const isCur = term.name === curTerm.termName;
+    if (rec) {
+      const actualKey = `${rec.baziYear}_${rec.termName}`;
+      return `
+        <div class="vault-slot filled ${isCur ? 'current' : ''}" data-vault-slot="${actualKey}" onclick="previewVaultSlotOn3D('${actualKey}')" title="點擊喺 3D 牌面預覽此節氣紀錄">
+          <div class="vault-slot-term">${term.name}</div>
+          <div class="vault-slot-meta">Lv.${(rec.realmIdx ?? 0) + 1} · ${rec.pct}%</div>
+          <div style="font-size:0.65rem;color:#8c6e3b;">${rec.dateStr.slice(5)}</div>
+        </div>
+      `;
+    }
+    return `
+      <div class="vault-slot ${isCur ? 'current' : ''}">
+        <div class="vault-slot-term">${term.name}</div>
+        <div style="font-size:0.67rem;margin-top:2px;">${isCur ? '當令待收' : term.hint}</div>
+      </div>
+    `;
+  }).join('');
+
+  const sealChips = SONG_LEISURE_SEALS.map(s => {
+    const ok = unlockedSeals.includes(s.id);
+    return `
+      <div class="vault-seal-chip ${ok ? 'unlocked' : ''} ${s.solid ? 'solid' : ''}" title="${s.rule}">
+        <div class="vault-seal-stamp">${s.name}</div>
+        <div style="font-size:0.67rem;font-weight:700;line-height:1.3;">${ok ? '已蓋印' : s.rule}</div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <details class="vault-drawer no-print" data-vault-drawer="1">
+      <summary>
+        <span>🗂️ 我嘅宋韻藏卡閣（12 節氣月槽・蛻變年表・六印圖鑑）</span>
+        <span class="vault-summary-pills">
+          <span class="vault-pill">節氣藏卡 ${filledCount} / 12</span>
+          <span class="vault-pill red">朱砂閒章 ${unlockedSeals.length} / 6</span>
+          <span style="font-size:0.75rem;color:#8a6a34;">展開 ▾</span>
+        </span>
+      </summary>
+      <div class="vault-body">
+        <div>
+          <div class="vault-sec-title">
+            <span>🗓️ ${curTerm.baziYear} 年八字 12 節氣月卡槽（當令：${curTerm.termName}）</span>
+            <span style="font-weight:600;color:#8c744e;">點擊已收藏節氣可即時重溫 3D 牌面</span>
+          </div>
+          <div class="vault-slots-grid">${slotCards}</div>
+        </div>
+
+        <div class="vault-spark-box">
+          <div class="vault-sec-title" style="margin-bottom:4px;">
+            <span>📈 修行蛻變年表（跨日覆測成長軌跡）</span>
+            <span style="font-weight:600;color:#8c744e;">共記錄 ${vault?.history?.length || 0} 次覆測</span>
+          </div>
+          ${buildVaultHistorySparklineSvg(vault?.history || [])}
+        </div>
+
+        <div>
+          <div class="vault-sec-title">
+            <span>💮 背面六枚宋代朱砂閒章解鎖進度（白文・朱文交替）</span>
+            <span style="font-weight:600;color:#9c2b1e;">已蓋 ${unlockedSeals.length} / 6 印</span>
+          </div>
+          <div class="vault-seals-row">${sealChips}</div>
+        </div>
+
+        <div class="vault-passport-bar">
+          <div style="font-size:0.74rem;color:#6e5b3d;">🧳 藏卡與印記存於本機瀏覽器；換機前可匯出護照備份：</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:0.74rem;" onclick="exportCultivationPassport()">📤 匯出修行護照 JSON</button>
+            <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:0.74rem;" onclick="triggerImportCultivationPassport()">📥 匯入還原護照</button>
+          </div>
+        </div>
+        <div data-vault-msg="1" style="font-size:0.75rem;color:#1d6f42;font-weight:700;"></div>
+      </div>
+    </details>
+  `;
+}
 
 function loadCultivationHistory(birthKey) {
   try {
@@ -5374,6 +6347,8 @@ function syncCultivationQuizDom() {
 
 function rerollCultivationQuiz() {
   if (!currentSoulData) return;
+  destroyAllLive3DTarotMounts();
+  activeTarot3DBackSide = false;
   currentQuizSession = buildRandomizedQuizSession(currentSoulData);
   currentCultAnswers = [0, 0, 0];
   currentCultPickedOptIdx = [-1, -1, -1, -1];
@@ -5388,13 +6363,44 @@ let tarotPreviewReqId = 0;
 let lastTarotCache = { key: '', dataUrl: '', filename: '' };
 
 async function refreshLiveTarotPreviews() {
+  const hosts3d = Array.from(document.querySelectorAll('[data-tarot-3d-host="1"]'));
   const imgs = Array.from(document.querySelectorAll('img[data-tarot-preview="1"]'));
-  if (!imgs.length || !currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
+  if ((!hosts3d.length && !imgs.length) || !currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
   const reqId = ++tarotPreviewReqId;
   const loaders = Array.from(document.querySelectorAll('[data-tarot-loader="1"]'));
   const styleKey = activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
-  const cacheKey = `${currentSoulData.birthKey}|${currentCultAnswers.join(',') }|${currentCultHonestyChoice}|${styleKey}`;
+  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
+  const vault = loadCardVault(currentSoulData.birthKey);
+  const quizBox = document.querySelector('[data-cult-quiz="1"]');
+  const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
 
+  // Primary path: Interactive 3D PBR / CSS3D Double-Sided Evolving Song Silk Tarot Card
+  if (hosts3d.length) {
+    try {
+      await loadSongTarot3DScripts();
+      if (reqId !== tarotPreviewReqId) return;
+      const payload = build3DCardPayload(res, vault, isPublicFree);
+      for (const host of hosts3d) {
+        const existing = activeTarot3DMounts.get(host);
+        if (existing) {
+          await existing.update(payload);
+        } else {
+          const handle = window.SongTarot3D.mount(host, payload);
+          activeTarot3DMounts.set(host, handle);
+          await handle.ready;
+        }
+      }
+      if (reqId !== tarotPreviewReqId) return;
+      loaders.forEach(el => { el.style.display = 'none'; });
+      imgs.forEach(img => { img.style.display = 'none'; });
+      return;
+    } catch (err) {
+      console.warn('SongTarot3D fallback to 2D canvas preview:', err);
+    }
+  }
+
+  // Fallback path: Classic 2D 9:16 Silk Canvas PNG
+  const cacheKey = `${currentSoulData.birthKey}|${currentCultAnswers.join(',') }|${currentCultHonestyChoice}|${styleKey}`;
   try {
     let dataUrl = '';
     if (lastTarotCache.key === cacheKey && lastTarotCache.dataUrl) {
@@ -5412,6 +6418,7 @@ async function refreshLiveTarotPreviews() {
     }
     if (reqId !== tarotPreviewReqId) return;
     imgs.forEach(img => {
+      img.style.display = 'block';
       img.src = dataUrl;
       img.classList.add('loaded');
     });
@@ -5426,7 +6433,13 @@ function selectSilkTarotStyle(styleKey) {
   document.querySelectorAll('.silk-pick-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-silk') === activeSilkTarotStyle);
   });
-  refreshLiveTarotPreviews();
+  if (activeTarot3DMounts.size) {
+    activeTarot3DMounts.forEach((handle) => {
+      try { handle.update({ styleKey: activeSilkTarotStyle }); } catch (_) {}
+    });
+  } else {
+    refreshLiveTarotPreviews();
+  }
 }
 
 function selectCultivationOpt(qIdx, optIdx) {
@@ -5464,10 +6477,18 @@ function renderCultivationResult(shouldSave = true) {
 
   const prevHist = loadCultivationHistory(currentSoulData.birthKey);
   const prevDiffRec = prevHist.filter(r => r.dateStr !== todayStr).slice(-1)[0] || null;
+  let vaultEntry;
   if (shouldSave) {
-    saveCultivationRecord(currentSoulData.birthKey, {
-      dateStr: todayStr, pct: res.pct, realmIdx: res.realm.idx, scores: [...currentCultAnswers]
-    });
+    const rec = {
+      dateStr: todayStr, pct: res.pct, realmIdx: res.realm.idx,
+      scores: [...currentCultAnswers],
+      honest: currentCultHonestyChoice === 'honest',
+      styleKey: activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory'
+    };
+    saveCultivationRecord(currentSoulData.birthKey, rec);
+    vaultEntry = saveCardVaultRecord(currentSoulData.birthKey, rec);
+  } else {
+    vaultEntry = loadCardVault(currentSoulData.birthKey);
   }
 
   let growthHtml = '';
@@ -5517,15 +6538,22 @@ function renderCultivationResult(shouldSave = true) {
   }).join('');
 
   const defSilk = currentSoulData.defaultSilkStyle || 'ivory';
+  const evoStripHtml = buildFourRealmPreviewStripHtml(currentSoulData, res.realm.idx);
+  const vaultDrawerHtml = buildCardVaultDrawerHtml(vaultEntry);
   const resultHtml = `
     <div class="cult-result-scroll">
+      ${evoStripHtml}
       <div class="cult-showcase-grid">
-        <!-- Left / Top on Mobile: Live Rendered 9:16 Museum Silk Tarot Card! -->
+        <!-- Left / Top on Mobile: Live 3D PBR / CSS3D Double-Sided Song Silk Tarot Card -->
         <div class="cult-card-stage">
-          <div class="cult-card-frame" title="長按圖片或點擊下方按鈕即可儲存 9:16 高清打卡牌">
-            <div class="cult-card-loading" data-tarot-loader="1">🖌️ 正在裱製你嘅<br>故宮古絹修行牌……</div>
-            <img data-tarot-preview="1" alt="${currentSoulData.userName} 專屬 9:16 宋韻古絹修行牌" />
+          <div class="cult-card-frame" title="拖曳傾斜賞光，輕點翻轉背面查看本命開運密碼與六枚朱砂閒章">
+            <div class="cult-card-loading" data-tarot-loader="1">🖌️ 正在裱製你嘅<br>3D 宋韻古絹修行牌……</div>
+            <div class="cult-card-3d-host" data-tarot-3d-host="1"></div>
+            <img data-tarot-preview="1" style="display:none;" alt="${currentSoulData.userName} 專屬 9:16 宋韻古絹修行牌" />
           </div>
+          <button type="button" class="cult-3d-flip-btn" data-tarot-flip-btn="1" onclick="flipLive3DTarotCards()">
+            ${activeTarot3DBackSide ? '🔄 翻回正面（欣賞宋韻水墨畫）' : '🔄 翻轉背面（查看開運密碼・六印）'}
+          </button>
           <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;">
             <button type="button" class="silk-pick-btn ${activeSilkTarotStyle === 'ivory' ? 'active' : ''}" data-silk="ivory" onclick="selectSilkTarotStyle('ivory')">
               📜 暖米黃古絹${defSilk === 'ivory' ? ' ★' : ''}
@@ -5535,7 +6563,7 @@ function renderCultivationResult(shouldSave = true) {
             </button>
           </div>
           <button type="button" class="btn btn-poster" style="width:100%;max-width:274px;padding:9px 12px;font-size:0.82rem;" onclick="downloadCultivationCardPng()">📸 儲存高清 9:16 修行牌 PNG</button>
-          <div style="font-size:0.71rem;color:#7a6a50;text-align:center;">手機可直接長按牌面存相，或切換雙色即時換裝</div>
+          <div class="cult-3d-hint">拖曳可賞古絹流光，輕點牌面或按鈕翻睇開運密碼與六印</div>
         </div>
 
         <!-- Right: Realm Seal, Progress, Anti-Self-Deception Note & 3-Gate Breakdown -->
@@ -5562,7 +6590,9 @@ function renderCultivationResult(shouldSave = true) {
         </div>
       </div>
     </div>
+    ${vaultDrawerHtml}
   `;
+  destroyAllLive3DTarotMounts();
   hosts.forEach(h => { h.innerHTML = resultHtml; });
 
   refreshLiveTarotPreviews();
@@ -5764,14 +6794,17 @@ async function renderCultivationTarotCanvas(styleOverride = null) {
 
   let imgLoaded = false;
   try {
-    const imgSrc = currentSoulData.inkSrc || res.realm.bgImg;
-    const img = await new Promise((resolve, reject) => {
+    const evoSrc = currentSoulData.stemKey ? `assets/3d/evo/${currentSoulData.stemKey}_${currentSoulData.genderKey || 'm'}_lv${res.realm.idx + 1}.webp` : '';
+    const loadImg = (src) => new Promise((resolve, reject) => {
       const im = new Image();
       im.crossOrigin = 'anonymous';
       im.onload = () => resolve(im);
       im.onerror = reject;
-      im.src = imgSrc;
+      im.src = src;
     });
+    const img = evoSrc
+      ? await loadImg(evoSrc).catch(() => loadImg(currentSoulData.inkSrc || res.realm.bgImg))
+      : await loadImg(currentSoulData.inkSrc || res.realm.bgImg);
     // Wide 16:9 Song ink paintings have hero + peaks in the LEFT 64% (right 36% is calligraphy margin)
     const cropW = img.width > img.height * 1.3 ? img.width * 0.64 : img.width;
     const scale = Math.max(archW / cropW, archH / img.height);
@@ -6500,6 +7533,9 @@ function switchTab(id, el) {
       const st = b.getAttribute ? b.getAttribute('data-subtab') : '';
       b.classList.toggle('active', st === id);
     });
+  }
+  if (id === 't-easy' && activeTarot3DMounts.size) {
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 }
 
@@ -10044,6 +11080,26 @@ function toggleAction90Check(cardId) {
   const a2 = document.getElementById('ritualAction90Host');
   if (a1) a1.innerHTML = html;
   if (a2) a2.innerHTML = html;
+  // Sync「破局」朱砂閒章 when checking off any 90-day action card!
+  if (currentSoulData && currentCultAnswers.every(x => x > 0)) {
+    const allV = loadAllCardVaults();
+    const vEntry = loadCardVault(currentSoulData.birthKey);
+    recomputeVaultSeals(vEntry, currentSoulData.birthKey);
+    allV[currentSoulData.birthKey] = vEntry;
+    saveAllCardVaults(allV);
+    activeTarot3DMounts.forEach((handle) => {
+      try { handle.update({ seals: vEntry.seals }); } catch (_) {}
+    });
+    document.querySelectorAll('[data-vault-drawer="1"]').forEach(d => {
+      const wasOpen = d.open;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = buildCardVaultDrawerHtml(vEntry);
+      if (tmp.firstElementChild) {
+        tmp.firstElementChild.open = wasOpen;
+        d.replaceWith(tmp.firstElementChild);
+      }
+    });
+  }
 }
 
 function build90DayCardsHtml(p, bz, zw, months) {
@@ -10745,6 +11801,9 @@ function goRitualStep(step) {
     }
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (step === 3 && activeTarot3DMounts.size) {
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
 }
 
 function pickRitualFocus(focusKey, btnEl) {
@@ -10954,6 +12013,17 @@ function renderRitualOverview() {
       <div id="ritualExportMsg" class="small-note" style="color:var(--green);font-weight:700;padding:0 4px;"></div>
     </div>
 
+    <!-- 🔥 第 2 元素：7 分犀利命中痛點・靈魂雙面直斷（手機免長碌即時震撼） -->
+    <div class="ritual-soul-punch">
+      <div class="ritual-soul-punch-head">
+        <span class="ritual-soul-punch-tag">📜 靈魂雙面直斷・7 分犀利點中痛點</span>
+        <span style="font-size:0.74rem;color:#8c6222;font-weight:700;">八字 × 紫微合參直戳本能</span>
+      </div>
+      <div class="ritual-soul-punch-quote">${currentSoulData.hookQuote}</div>
+      <div class="ritual-soul-punch-sub">${currentSoulData.freeTeaser}</div>
+      <button type="button" class="ritual-soul-punch-cta no-print" onclick="document.getElementById('ritualSoulHost')?.scrollIntoView({behavior:'smooth',block:'start'})">⚔️ 往下做 20 秒心理測驗，抽你嘅 3D 宋韻閃卡 ↓</button>
+    </div>
+
     <div class="ez-hero">
       <span class="thesis-badge">✨ 一分鐘破局總覽・八字 × 紫微合參</span>
       <div style="font-size:1.36rem;font-weight:800;color:#1a1f2b;margin-top:4px;font-family:'Noto Serif TC','Songti TC',serif;">${p.name}：${thesis.styleTitle}</div>
@@ -11010,6 +12080,9 @@ function enterProMode(tabId = 't-easy', rememberPro = false) {
   if (rememberPro) localStorage.setItem(RITUAL_MODE_KEY, 'pro');
   switchTab(tabId || 't-easy');
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (activeTarot3DMounts.size) {
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
 }
 
 function openRitualMode() {

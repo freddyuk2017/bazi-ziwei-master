@@ -1,0 +1,660 @@
+{
+  "version": 1,
+  "resolution": "768x1024",
+  "format": "webp",
+  "totalExpected": 80,
+  "totalPresent": 80,
+  "totalBytes": 9704254,
+  "stems": {
+    "jia": {
+      "cn": "甲木",
+      "element": "木",
+      "defaultSilk": "jade",
+      "m": [
+        {
+          "lv": 1,
+          "file": "jia_m_lv1.webp",
+          "path": "assets/3d/evo/jia_m_lv1.webp",
+          "exists": true,
+          "kb": 111.2
+        },
+        {
+          "lv": 2,
+          "file": "jia_m_lv2.webp",
+          "path": "assets/3d/evo/jia_m_lv2.webp",
+          "exists": true,
+          "kb": 191
+        },
+        {
+          "lv": 3,
+          "file": "jia_m_lv3.webp",
+          "path": "assets/3d/evo/jia_m_lv3.webp",
+          "exists": true,
+          "kb": 170
+        },
+        {
+          "lv": 4,
+          "file": "jia_m_lv4.webp",
+          "path": "assets/3d/evo/jia_m_lv4.webp",
+          "exists": true,
+          "kb": 113.8
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "jia_f_lv1.webp",
+          "path": "assets/3d/evo/jia_f_lv1.webp",
+          "exists": true,
+          "kb": 160.2
+        },
+        {
+          "lv": 2,
+          "file": "jia_f_lv2.webp",
+          "path": "assets/3d/evo/jia_f_lv2.webp",
+          "exists": true,
+          "kb": 167.4
+        },
+        {
+          "lv": 3,
+          "file": "jia_f_lv3.webp",
+          "path": "assets/3d/evo/jia_f_lv3.webp",
+          "exists": true,
+          "kb": 138
+        },
+        {
+          "lv": 4,
+          "file": "jia_f_lv4.webp",
+          "path": "assets/3d/evo/jia_f_lv4.webp",
+          "exists": true,
+          "kb": 88.3
+        }
+      ]
+    },
+    "yi": {
+      "cn": "乙木",
+      "element": "木",
+      "defaultSilk": "ivory",
+      "m": [
+        {
+          "lv": 1,
+          "file": "yi_m_lv1.webp",
+          "path": "assets/3d/evo/yi_m_lv1.webp",
+          "exists": true,
+          "kb": 154.8
+        },
+        {
+          "lv": 2,
+          "file": "yi_m_lv2.webp",
+          "path": "assets/3d/evo/yi_m_lv2.webp",
+          "exists": true,
+          "kb": 164.5
+        },
+        {
+          "lv": 3,
+          "file": "yi_m_lv3.webp",
+          "path": "assets/3d/evo/yi_m_lv3.webp",
+          "exists": true,
+          "kb": 163.7
+        },
+        {
+          "lv": 4,
+          "file": "yi_m_lv4.webp",
+          "path": "assets/3d/evo/yi_m_lv4.webp",
+          "exists": true,
+          "kb": 137.2
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "yi_f_lv1.webp",
+          "path": "assets/3d/evo/yi_f_lv1.webp",
+          "exists": true,
+          "kb": 100.1
+        },
+        {
+          "lv": 2,
+          "file": "yi_f_lv2.webp",
+          "path": "assets/3d/evo/yi_f_lv2.webp",
+          "exists": true,
+          "kb": 121.2
+        },
+        {
+          "lv": 3,
+          "file": "yi_f_lv3.webp",
+          "path": "assets/3d/evo/yi_f_lv3.webp",
+          "exists": true,
+          "kb": 112.9
+        },
+        {
+          "lv": 4,
+          "file": "yi_f_lv4.webp",
+          "path": "assets/3d/evo/yi_f_lv4.webp",
+          "exists": true,
+          "kb": 114
+        }
+      ]
+    },
+    "bing": {
+      "cn": "丙火",
+      "element": "火",
+      "defaultSilk": "jade",
+      "m": [
+        {
+          "lv": 1,
+          "file": "bing_m_lv1.webp",
+          "path": "assets/3d/evo/bing_m_lv1.webp",
+          "exists": true,
+          "kb": 78.2
+        },
+        {
+          "lv": 2,
+          "file": "bing_m_lv2.webp",
+          "path": "assets/3d/evo/bing_m_lv2.webp",
+          "exists": true,
+          "kb": 120.7
+        },
+        {
+          "lv": 3,
+          "file": "bing_m_lv3.webp",
+          "path": "assets/3d/evo/bing_m_lv3.webp",
+          "exists": true,
+          "kb": 113.4
+        },
+        {
+          "lv": 4,
+          "file": "bing_m_lv4.webp",
+          "path": "assets/3d/evo/bing_m_lv4.webp",
+          "exists": true,
+          "kb": 78.6
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "bing_f_lv1.webp",
+          "path": "assets/3d/evo/bing_f_lv1.webp",
+          "exists": true,
+          "kb": 138.5
+        },
+        {
+          "lv": 2,
+          "file": "bing_f_lv2.webp",
+          "path": "assets/3d/evo/bing_f_lv2.webp",
+          "exists": true,
+          "kb": 161.5
+        },
+        {
+          "lv": 3,
+          "file": "bing_f_lv3.webp",
+          "path": "assets/3d/evo/bing_f_lv3.webp",
+          "exists": true,
+          "kb": 143.5
+        },
+        {
+          "lv": 4,
+          "file": "bing_f_lv4.webp",
+          "path": "assets/3d/evo/bing_f_lv4.webp",
+          "exists": true,
+          "kb": 112.4
+        }
+      ]
+    },
+    "ding": {
+      "cn": "丁火",
+      "element": "火",
+      "defaultSilk": "ivory",
+      "m": [
+        {
+          "lv": 1,
+          "file": "ding_m_lv1.webp",
+          "path": "assets/3d/evo/ding_m_lv1.webp",
+          "exists": true,
+          "kb": 99.8
+        },
+        {
+          "lv": 2,
+          "file": "ding_m_lv2.webp",
+          "path": "assets/3d/evo/ding_m_lv2.webp",
+          "exists": true,
+          "kb": 153.7
+        },
+        {
+          "lv": 3,
+          "file": "ding_m_lv3.webp",
+          "path": "assets/3d/evo/ding_m_lv3.webp",
+          "exists": true,
+          "kb": 153.3
+        },
+        {
+          "lv": 4,
+          "file": "ding_m_lv4.webp",
+          "path": "assets/3d/evo/ding_m_lv4.webp",
+          "exists": true,
+          "kb": 104.5
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "ding_f_lv1.webp",
+          "path": "assets/3d/evo/ding_f_lv1.webp",
+          "exists": true,
+          "kb": 72
+        },
+        {
+          "lv": 2,
+          "file": "ding_f_lv2.webp",
+          "path": "assets/3d/evo/ding_f_lv2.webp",
+          "exists": true,
+          "kb": 120.4
+        },
+        {
+          "lv": 3,
+          "file": "ding_f_lv3.webp",
+          "path": "assets/3d/evo/ding_f_lv3.webp",
+          "exists": true,
+          "kb": 144.9
+        },
+        {
+          "lv": 4,
+          "file": "ding_f_lv4.webp",
+          "path": "assets/3d/evo/ding_f_lv4.webp",
+          "exists": true,
+          "kb": 81.9
+        }
+      ]
+    },
+    "wu": {
+      "cn": "戊土",
+      "element": "土",
+      "defaultSilk": "jade",
+      "m": [
+        {
+          "lv": 1,
+          "file": "wu_m_lv1.webp",
+          "path": "assets/3d/evo/wu_m_lv1.webp",
+          "exists": true,
+          "kb": 115.2
+        },
+        {
+          "lv": 2,
+          "file": "wu_m_lv2.webp",
+          "path": "assets/3d/evo/wu_m_lv2.webp",
+          "exists": true,
+          "kb": 130.7
+        },
+        {
+          "lv": 3,
+          "file": "wu_m_lv3.webp",
+          "path": "assets/3d/evo/wu_m_lv3.webp",
+          "exists": true,
+          "kb": 135.8
+        },
+        {
+          "lv": 4,
+          "file": "wu_m_lv4.webp",
+          "path": "assets/3d/evo/wu_m_lv4.webp",
+          "exists": true,
+          "kb": 101.3
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "wu_f_lv1.webp",
+          "path": "assets/3d/evo/wu_f_lv1.webp",
+          "exists": true,
+          "kb": 51.4
+        },
+        {
+          "lv": 2,
+          "file": "wu_f_lv2.webp",
+          "path": "assets/3d/evo/wu_f_lv2.webp",
+          "exists": true,
+          "kb": 104.7
+        },
+        {
+          "lv": 3,
+          "file": "wu_f_lv3.webp",
+          "path": "assets/3d/evo/wu_f_lv3.webp",
+          "exists": true,
+          "kb": 114.3
+        },
+        {
+          "lv": 4,
+          "file": "wu_f_lv4.webp",
+          "path": "assets/3d/evo/wu_f_lv4.webp",
+          "exists": true,
+          "kb": 96.6
+        }
+      ]
+    },
+    "ji": {
+      "cn": "己土",
+      "element": "土",
+      "defaultSilk": "ivory",
+      "m": [
+        {
+          "lv": 1,
+          "file": "ji_m_lv1.webp",
+          "path": "assets/3d/evo/ji_m_lv1.webp",
+          "exists": true,
+          "kb": 77.5
+        },
+        {
+          "lv": 2,
+          "file": "ji_m_lv2.webp",
+          "path": "assets/3d/evo/ji_m_lv2.webp",
+          "exists": true,
+          "kb": 119.8
+        },
+        {
+          "lv": 3,
+          "file": "ji_m_lv3.webp",
+          "path": "assets/3d/evo/ji_m_lv3.webp",
+          "exists": true,
+          "kb": 130.7
+        },
+        {
+          "lv": 4,
+          "file": "ji_m_lv4.webp",
+          "path": "assets/3d/evo/ji_m_lv4.webp",
+          "exists": true,
+          "kb": 106.7
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "ji_f_lv1.webp",
+          "path": "assets/3d/evo/ji_f_lv1.webp",
+          "exists": true,
+          "kb": 103.5
+        },
+        {
+          "lv": 2,
+          "file": "ji_f_lv2.webp",
+          "path": "assets/3d/evo/ji_f_lv2.webp",
+          "exists": true,
+          "kb": 131.2
+        },
+        {
+          "lv": 3,
+          "file": "ji_f_lv3.webp",
+          "path": "assets/3d/evo/ji_f_lv3.webp",
+          "exists": true,
+          "kb": 131.5
+        },
+        {
+          "lv": 4,
+          "file": "ji_f_lv4.webp",
+          "path": "assets/3d/evo/ji_f_lv4.webp",
+          "exists": true,
+          "kb": 112.2
+        }
+      ]
+    },
+    "geng": {
+      "cn": "庚金",
+      "element": "金",
+      "defaultSilk": "jade",
+      "m": [
+        {
+          "lv": 1,
+          "file": "geng_m_lv1.webp",
+          "path": "assets/3d/evo/geng_m_lv1.webp",
+          "exists": true,
+          "kb": 114.4
+        },
+        {
+          "lv": 2,
+          "file": "geng_m_lv2.webp",
+          "path": "assets/3d/evo/geng_m_lv2.webp",
+          "exists": true,
+          "kb": 127.3
+        },
+        {
+          "lv": 3,
+          "file": "geng_m_lv3.webp",
+          "path": "assets/3d/evo/geng_m_lv3.webp",
+          "exists": true,
+          "kb": 125.6
+        },
+        {
+          "lv": 4,
+          "file": "geng_m_lv4.webp",
+          "path": "assets/3d/evo/geng_m_lv4.webp",
+          "exists": true,
+          "kb": 102.4
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "geng_f_lv1.webp",
+          "path": "assets/3d/evo/geng_f_lv1.webp",
+          "exists": true,
+          "kb": 99.3
+        },
+        {
+          "lv": 2,
+          "file": "geng_f_lv2.webp",
+          "path": "assets/3d/evo/geng_f_lv2.webp",
+          "exists": true,
+          "kb": 162.6
+        },
+        {
+          "lv": 3,
+          "file": "geng_f_lv3.webp",
+          "path": "assets/3d/evo/geng_f_lv3.webp",
+          "exists": true,
+          "kb": 140.4
+        },
+        {
+          "lv": 4,
+          "file": "geng_f_lv4.webp",
+          "path": "assets/3d/evo/geng_f_lv4.webp",
+          "exists": true,
+          "kb": 106
+        }
+      ]
+    },
+    "xin": {
+      "cn": "辛金",
+      "element": "金",
+      "defaultSilk": "ivory",
+      "m": [
+        {
+          "lv": 1,
+          "file": "xin_m_lv1.webp",
+          "path": "assets/3d/evo/xin_m_lv1.webp",
+          "exists": true,
+          "kb": 91.7
+        },
+        {
+          "lv": 2,
+          "file": "xin_m_lv2.webp",
+          "path": "assets/3d/evo/xin_m_lv2.webp",
+          "exists": true,
+          "kb": 126.3
+        },
+        {
+          "lv": 3,
+          "file": "xin_m_lv3.webp",
+          "path": "assets/3d/evo/xin_m_lv3.webp",
+          "exists": true,
+          "kb": 128.2
+        },
+        {
+          "lv": 4,
+          "file": "xin_m_lv4.webp",
+          "path": "assets/3d/evo/xin_m_lv4.webp",
+          "exists": true,
+          "kb": 84.4
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "xin_f_lv1.webp",
+          "path": "assets/3d/evo/xin_f_lv1.webp",
+          "exists": true,
+          "kb": 63.8
+        },
+        {
+          "lv": 2,
+          "file": "xin_f_lv2.webp",
+          "path": "assets/3d/evo/xin_f_lv2.webp",
+          "exists": true,
+          "kb": 119.3
+        },
+        {
+          "lv": 3,
+          "file": "xin_f_lv3.webp",
+          "path": "assets/3d/evo/xin_f_lv3.webp",
+          "exists": true,
+          "kb": 135.1
+        },
+        {
+          "lv": 4,
+          "file": "xin_f_lv4.webp",
+          "path": "assets/3d/evo/xin_f_lv4.webp",
+          "exists": true,
+          "kb": 119.7
+        }
+      ]
+    },
+    "ren": {
+      "cn": "壬水",
+      "element": "水",
+      "defaultSilk": "jade",
+      "m": [
+        {
+          "lv": 1,
+          "file": "ren_m_lv1.webp",
+          "path": "assets/3d/evo/ren_m_lv1.webp",
+          "exists": true,
+          "kb": 156.7
+        },
+        {
+          "lv": 2,
+          "file": "ren_m_lv2.webp",
+          "path": "assets/3d/evo/ren_m_lv2.webp",
+          "exists": true,
+          "kb": 158.5
+        },
+        {
+          "lv": 3,
+          "file": "ren_m_lv3.webp",
+          "path": "assets/3d/evo/ren_m_lv3.webp",
+          "exists": true,
+          "kb": 111.3
+        },
+        {
+          "lv": 4,
+          "file": "ren_m_lv4.webp",
+          "path": "assets/3d/evo/ren_m_lv4.webp",
+          "exists": true,
+          "kb": 44.6
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "ren_f_lv1.webp",
+          "path": "assets/3d/evo/ren_f_lv1.webp",
+          "exists": true,
+          "kb": 165.4
+        },
+        {
+          "lv": 2,
+          "file": "ren_f_lv2.webp",
+          "path": "assets/3d/evo/ren_f_lv2.webp",
+          "exists": true,
+          "kb": 170.1
+        },
+        {
+          "lv": 3,
+          "file": "ren_f_lv3.webp",
+          "path": "assets/3d/evo/ren_f_lv3.webp",
+          "exists": true,
+          "kb": 156.7
+        },
+        {
+          "lv": 4,
+          "file": "ren_f_lv4.webp",
+          "path": "assets/3d/evo/ren_f_lv4.webp",
+          "exists": true,
+          "kb": 65.6
+        }
+      ]
+    },
+    "gui": {
+      "cn": "癸水",
+      "element": "水",
+      "defaultSilk": "ivory",
+      "m": [
+        {
+          "lv": 1,
+          "file": "gui_m_lv1.webp",
+          "path": "assets/3d/evo/gui_m_lv1.webp",
+          "exists": true,
+          "kb": 84.6
+        },
+        {
+          "lv": 2,
+          "file": "gui_m_lv2.webp",
+          "path": "assets/3d/evo/gui_m_lv2.webp",
+          "exists": true,
+          "kb": 105.3
+        },
+        {
+          "lv": 3,
+          "file": "gui_m_lv3.webp",
+          "path": "assets/3d/evo/gui_m_lv3.webp",
+          "exists": true,
+          "kb": 102.9
+        },
+        {
+          "lv": 4,
+          "file": "gui_m_lv4.webp",
+          "path": "assets/3d/evo/gui_m_lv4.webp",
+          "exists": true,
+          "kb": 84.3
+        }
+      ],
+      "f": [
+        {
+          "lv": 1,
+          "file": "gui_f_lv1.webp",
+          "path": "assets/3d/evo/gui_f_lv1.webp",
+          "exists": true,
+          "kb": 70.7
+        },
+        {
+          "lv": 2,
+          "file": "gui_f_lv2.webp",
+          "path": "assets/3d/evo/gui_f_lv2.webp",
+          "exists": true,
+          "kb": 101
+        },
+        {
+          "lv": 3,
+          "file": "gui_f_lv3.webp",
+          "path": "assets/3d/evo/gui_f_lv3.webp",
+          "exists": true,
+          "kb": 113.4
+        },
+        {
+          "lv": 4,
+          "file": "gui_f_lv4.webp",
+          "path": "assets/3d/evo/gui_f_lv4.webp",
+          "exists": true,
+          "kb": 90.4
+        }
+      ]
+    }
+  }
+}
