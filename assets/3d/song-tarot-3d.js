@@ -728,7 +728,7 @@
       mesh.rotation.y=PI*i; mesh.position.z=(i?-1:1)*.0102; group.add(mesh);
       return mat;
     });
-    let width=0,distance=1100,depth=1;
+    let width=0,lastDpr=0,distance=1100,depth=1;
     return {
       set(faces,lv,art,palette) {
         if(paint)paint.layer.remove();
@@ -753,8 +753,10 @@
       render(x,y,angle,phase,motion) {
         const size=host.clientWidth;
         if(!size) return;
-        if(size!==width) {
-          width=size;
+        const dpr=Math.min(global.devicePixelRatio||1,2);
+        if(size!==width||dpr!==lastDpr) {
+          width=size; lastDpr=dpr;
+          renderer.setPixelRatio(dpr);
           const mx=Math.ceil(width*.115),my=Math.ceil(width*.2),h=Math.round(width*16/9);
           const rw=Math.round(width)+2*mx,rh=h+2*my;
           renderer.setSize(rw,rh);
@@ -1008,7 +1010,8 @@
       if(drag){
         const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
         if(Math.hypot(dx,dy)>6) skip=true;
-        if(e.pointerType!=='mouse' && Math.abs(dy)>Math.abs(dx)) return;
+        const inImm=!!(host.closest && host.closest('.is-immersive-active'));
+        if(e.pointerType!=='mouse' && !inImm && Math.abs(dy)>Math.abs(dx)) return;
       }
       pointerActive=true;
       tx=-limit*clamp(2*(e.clientY-b.top)/b.height-1,-1,1);
@@ -1022,9 +1025,16 @@
     let visible=true;
     const observer=global.IntersectionObserver && new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;wake();});
     observer?.observe(host);
-    const resize=global.ResizeObserver && new ResizeObserver(wake); resize?.observe(host);
+    const resize=global.ResizeObserver && new ResizeObserver(()=>{if(host.isConnected&&host.clientWidth>0)visible=true;wake();}); resize?.observe(host);
     global.addEventListener('resize',wake); document.addEventListener('visibilitychange',wake);
     reduced.addEventListener('change',choose);
+    function refresh() {
+      if(dead) return;
+      if(observer){try{observer.unobserve(host);observer.observe(host);}catch(_){}}
+      const r=host.getBoundingClientRect();
+      visible=!!(host.isConnected && r.width>0 && r.height>0);
+      wake();
+    }
     function destroy() {
       if(dead) return;
       dead=true; cancelAnimationFrame(frame); observer?.disconnect(); resize?.disconnect();
@@ -1036,7 +1046,7 @@
       mounted.delete(container);
       if(current===handle) current=Array.from(mounted.values()).pop();
     }
-    const handle={update,flip,destroy,get renderer(){return host.dataset.renderer;}};
+    const handle={update,flip,refresh,destroy,get renderer(){return host.dataset.renderer;},get side(){return back?'back':'front';}};
     mounted.set(container,handle); current=handle; handle.ready=update(initial); return handle;
   }
   global.SongTarot3D={stems:Object.freeze(stems),defaultSilk,mount,update:o=>current?.update(o),flip:()=>current?.flip(),
