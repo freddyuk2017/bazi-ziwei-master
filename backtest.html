@@ -1274,27 +1274,48 @@ function jdToDate(jd) {
   const year = month > 2 ? C - 4716 : C - 4715;
   return { year, month, day, hour: Math.floor(mins / 60), min: mins % 60 };
 }
-function sunLon(jd) {
-  const T = (jd - 2451545.0) / 36525.0;
-  let L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
-  if (L0 < 0) L0 += 360;
-  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD;
-  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
-          + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
-  const omega = (125.04 - 1934.136 * T) * RAD;
-  let lam = L0 + C - 0.00569 - 0.00478 * Math.sin(omega);
-  return ((lam % 360) + 360) % 360;
+function deltaTSec(y) {
+  if (y < 1920) { const t = y - 1900; return -2.79 + 1.494119*t - 0.0598939*t*t + 0.0061966*t*t*t - 0.000197*t*t*t*t; }
+  if (y < 1941) { const t = y - 1920; return 21.20 + 0.84493*t - 0.076100*t*t + 0.0020936*t*t*t; }
+  if (y < 1961) { const t = y - 1950; return 29.07 + 0.407*t - t*t/233 + t*t*t/2547; }
+  if (y < 1986) { const t = y - 1975; return 45.45 + 1.067*t - t*t/260 - t*t*t/718; }
+  if (y < 2005) { const t = y - 2000; return 63.86 + 0.3345*t - 0.060374*t*t + 0.0017275*t*t*t + 0.000651814*t*t*t*t + 0.00002373599*t*t*t*t*t; }
+  if (y < 2050) { const t = y - 2000; return 62.92 + 0.32217*t + 0.005589*t*t; }
+  const t = (y - 1820) / 100; return -20 + 32 * t * t - 0.5628 * (2150 - y);
+}
+const VSOP_L0 = [[175347046,0,0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42]];
+const VSOP_L1 = [[628331966747,0,0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42]];
+const VSOP_L2 = [[52919,0,0],[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3]];
+const VSOP_L3 = [[289,5.844,6283.076],[35,0,0],[17,5.49,12566.15]];
+const VSOP_L4 = [[114,3.142,0],[8,4.13,6283.08]];
+const VSOP_L5 = [[1,3.14,0]];
+function sumVSOP(arr, tau) { let s = 0; for (let i = 0; i < arr.length; i++) s += arr[i][0] * Math.cos(arr[i][1] + arr[i][2] * tau); return s; }
+function sunLon(jde) {
+  const tau = (jde - 2451545.0) / 365250.0;
+  const Lrad = (sumVSOP(VSOP_L0, tau) + tau * (sumVSOP(VSOP_L1, tau) + tau * (sumVSOP(VSOP_L2, tau) + tau * (sumVSOP(VSOP_L3, tau) + tau * (sumVSOP(VSOP_L4, tau) + tau * sumVSOP(VSOP_L5, tau)))))) / 1e8;
+  let theta = ((Lrad / RAD + 180) % 360 + 360) % 360;
+  const T = tau * 10;
+  theta += -0.09033 / 3600;
+  const D = (297.85036 + 445267.11148 * T - 0.0019142 * T * T) * RAD;
+  const M = (357.52772 + 35999.05034 * T - 0.0001603 * T * T) * RAD;
+  const Mp = (134.96298 + 477198.867398 * T + 0.0086972 * T * T) * RAD;
+  const F = (93.27191 + 483202.017538 * T - 0.0036825 * T * T) * RAD;
+  const Om = (125.04452 - 1934.136261 * T + 0.0020708 * T * T) * RAD;
+  const dPsi = ((-17.1996 - 0.01742 * T) * Math.sin(Om) + (-1.3187 - 0.00016 * T) * Math.sin(2 * (F - D + Om)) - 0.2274 * Math.sin(2 * (F + Om)) + 0.2062 * Math.sin(2 * Om) + 0.1426 * Math.sin(M) + 0.0712 * Math.sin(Mp) - 0.0517 * Math.sin(2 * (F - D + Om) + M) - 0.0386 * Math.sin(2 * (F + Om) - Om) - 0.0301 * Math.sin(2 * (F + Om) + Mp)) / 3600;
+  const R = 1.00014 - 0.01671 * Math.cos(M) - 0.00014 * Math.cos(2 * M);
+  const aberr = -20.4898 / (3600 * R);
+  return ((theta + dPsi + aberr) % 360 + 360) % 360;
 }
 function findSolarTerm(year, deg) {
   let approxDay = ((deg + 80) % 360) * 365.2422 / 360;
-  let jd = toJD(year, 1, 1) + approxDay - 1;
+  let jde = toJD(year, 1, 1) + approxDay - 1;
   for (let i = 0; i < 8; i++) {
-    let diff = sunLon(jd) - deg;
+    let diff = sunLon(jde) - deg;
     if (diff > 180) diff -= 360;
     if (diff < -180) diff += 360;
-    jd -= diff / 0.9856;
+    jde -= diff / 0.9856;
   }
-  return jd;
+  return jde - deltaTSec(year) / 86400;
 }
 function newMoonJD(k) {
   const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
@@ -1347,30 +1368,55 @@ function solarToLunar(y, m, d) {
   }
   return { lYear, lMonth: mNum, lDay: targetDay - moons[mIdx].day + 1, isLeap };
 }
+function validateSolarDate(y, m, d) {
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+  if (y < 1901 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+}
+function getUtcOffsetMinForZone(y, m, d, hr, mn, tz) {
+  if (!tz || tz === 'auto') return null;
+  try {
+    const wallMs = Date.UTC(y, m - 1, d, hr, mn, 0);
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+    const partsToMs = (ms) => {
+      const p = {};
+      for (const x of fmt.formatToParts(new Date(ms))) if (x.type !== 'literal') p[x.type] = Number(x.value);
+      return Date.UTC(p.year, p.month - 1, p.day, p.hour === 24 ? 0 : p.hour, p.minute, p.second);
+    };
+    let utcGuess = wallMs;
+    for (let i = 0; i < 3; i++) {
+      const diff = partsToMs(utcGuess) - wallMs;
+      if (diff === 0) break;
+      utcGuess -= diff;
+    }
+    return Math.round((wallMs - utcGuess) / 60000);
+  } catch (_) { return null; }
+}
 function lunarToSolar(ly, lm, ld, isLeap = false) {
+  if (!Number.isInteger(ly) || !Number.isInteger(lm) || !Number.isInteger(ld)) return null;
+  if (ly < 1901 || ly > 2099 || lm < 1 || lm > 12 || ld < 1 || ld > 30) return null;
   let jd = toJD(ly, 1, 15);
   for (let i = 0; i < 420; i++) {
     const dt = jdToDate(jd + i);
     const l = solarToLunar(dt.year, dt.month, dt.day);
-    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld && l.isLeap === isLeap) {
+    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld && l.isLeap === !!isLeap) {
       return { year: dt.year, month: dt.month, day: dt.day };
     }
   }
-  for (let i = 0; i < 420; i++) {
-    const dt = jdToDate(jd + i);
-    const l = solarToLunar(dt.year, dt.month, dt.day);
-    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld) {
-      return { year: dt.year, month: dt.month, day: dt.day };
-    }
-  }
-  return { year: ly, month: lm, day: ld };
+  return null;
 }
-function getTrueSolarOffsetMin(y, m, d, lon) {
+function getTrueSolarOffsetMin(y, m, d, lon, tzOffsetMin = null) {
   const doy = Math.round(toJD(y, m, d) - toJD(y, 1, 1)) + 1;
   const B = 2 * Math.PI * (doy - 81) / 365.0;
   const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  const stdMeridian = (lon >= 100 && lon <= 125) ? 120.0 : Math.round(lon / 15.0) * 15.0;
-  return (lon - stdMeridian) * 4.0 + eot;
+  const effTzMin = (typeof tzOffsetMin === 'number' && Number.isFinite(tzOffsetMin))
+    ? tzOffsetMin
+    : (((lon >= 100 && lon <= 125) ? 8 : Math.round(lon / 15.0)) * 60);
+  return lon * 4.0 - effTzMin + eot;
 }
 
 // ============================================================================
@@ -1396,12 +1442,18 @@ function getNaYinJu(g, z) {
   return last === '水' ? 2 : last === '木' ? 3 : last === '金' ? 4 : last === '土' ? 5 : 6;
 }
 
-function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
+const BAZI_LU_ZHI = [2,3,5,6,5,6,8,9,11,0];
+const BAZI_REN_ZHI = [3,2,6,5,6,5,9,8,0,11];
+function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true, tz = '') {
+  const safeLon = Number.isFinite(Number(lon)) ? Number(lon) : 114.17;
+  const zoneOffsetMin = getUtcOffsetMinForZone(y, m, d, hr, mn, tz);
+  const stdFallbackMin = ((safeLon >= 100 && safeLon <= 125) ? 8 : Math.round(safeLon / 15)) * 60;
+  const tzOffsetMin = (zoneOffsetMin !== null) ? zoneOffsetMin : stdFallbackMin;
   let effMin = hr * 60 + mn;
   let offsetMin = 0;
   let dayShift = 0;
   if (useTrueSolar && hasTime) {
-    offsetMin = getTrueSolarOffsetMin(y, m, d, lon);
+    offsetMin = getTrueSolarOffsetMin(y, m, d, safeLon, tzOffsetMin);
     effMin += offsetMin;
     if (effMin < 0) { effMin += 1440; dayShift = -1; }
     else if (effMin >= 1440) { effMin -= 1440; dayShift = 1; }
@@ -1412,8 +1464,7 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
   const effH = Math.floor(effTotalMin / 60), effM = effTotalMin % 60;
   const baseJD = toJD(y, m, d, 0) + dayShift;
   const effDate = jdToDate(baseJD);
-  const stdTzHrs = (lon >= 100 && lon <= 125) ? 8 : Math.round(lon / 15);
-  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - stdTzHrs / 24;
+  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - tzOffsetMin / 1440;
 
   const lichunJD = findSolarTerm(y, 315);
   const baziYear = birthJD_UTC < lichunJD ? y - 1 : y;
@@ -1457,13 +1508,15 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
   } else {
     diffDays = birthJD_UTC - jieList[curJieIdx].jd;
   }
-  const startAgeExact = Math.max(1, Math.round(diffDays / 3));
-  const startYear = y + startAgeExact;
+  const startAgeDecimal = Math.max(0, diffDays / 3);
+  const startDateObj = jdToDate(baseJD + Math.round(startAgeDecimal * 365.2422));
+  const startAgeExact = Math.max(0, Math.round(startAgeDecimal));
+  const startYear = startDateObj.year;
   const dayun = [];
-  for (let k = 1; k <= 8; k++) {
+  for (let k = 1; k <= 10; k++) {
     const g = forward ? (mg + k) % 10 : ((mg - k) % 10 + 10) % 10;
     const z = forward ? (mz + k) % 12 : ((mz - k) % 12 + 12) % 12;
-    dayun.push({ g, z, gz: GAN[g] + ZHI[z], age: startAgeExact + (k - 1) * 10, year: startYear + (k - 1) * 10 });
+    dayun.push({ g, z, gz: GAN[g] + ZHI[z], age: Math.max(1, startAgeExact) + (k - 1) * 10, year: startYear + (k - 1) * 10, startMonth: startDateObj.month });
   }
 
   const wxScore = [0, 0, 0, 0, 0];
@@ -1506,8 +1559,8 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
   if (pattern === '傷官格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '傷官配印格';
   else if (pattern === '七殺格' && (allSS.includes('食神') || allSS.includes('傷官'))) pattern = '食傷制殺格';
   else if (pattern === '七殺格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '殺印相生格';
-  else if (pattern === '比肩格') pattern = '建祿格';
-  else if (pattern === '劫財格') pattern = (dg % 2 === 0) ? '陽刃格' : '月劫格';
+  else if (pattern === '比肩格') pattern = (mz === BAZI_LU_ZHI[dg]) ? '建祿格' : '雜氣比肩格';
+  else if (pattern === '劫財格') pattern = (dg % 2 === 0 && mz === BAZI_REN_ZHI[dg]) ? '陽刃格' : '月劫格';
 
   let strength = '中和';
   let baseFav = [], baseAvoid = [];
@@ -1604,7 +1657,7 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, hasTime = true) {
       primaryWx = selfPct >= 48 ? guanWx : yinWx;
       favSet = selfPct >= 48 ? [guanWx, yinWx] : (heavyGuan ? [yinWx, dWx] : [yinWx, dWx, guanWx]);
       avoidSet = heavyGuan ? [caiWx, guanWx] : [caiWx];
-    } else if (pattern === '食傷制殺格' && selfPct < 65) {
+    } else if (pattern === '食傷制殺格' && selfPct >= 42 && selfPct < 65 && !(hasFireCombo && shiWx === 1) && !(hasWaterCombo && shiWx === 4)) {
       primaryWx = shiWx; favSet = [shiWx, dWx]; avoidSet = [yinWx];
     } else {
       primaryWx = baseFav[0];

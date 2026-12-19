@@ -2383,17 +2383,46 @@
         </div>
 
         <details style="margin:8px 0 14px;background:#faf6ec;border:1px solid #e4d8bf;border-radius:9px;padding:9px 12px;">
-          <summary style="cursor:pointer;font-size:0.8rem;font-weight:700;color:#7a5a18;">🌐 進階天文設定（預設香港經度 114.17° ＋ 真太陽時開啟）▾</summary>
+          <summary style="cursor:pointer;font-size:0.8rem;font-weight:700;color:#7a5a18;">🌐 出生城市與時區設定（預設香港 114.17°E・自動夏令時＋真太陽時）▾</summary>
           <div class="row2-stack" style="margin-top:10px;gap:10px;">
             <div class="field" style="margin-bottom:0;">
-              <label>出生地經度（香港 114.17／台北 121.56）</label>
-              <input id="rLon" type="number" step="0.01" value="114.17">
+              <label>快速選擇出生城市（自動帶入經度與歷史夏令時）</label>
+              <select id="rCityPreset" onchange="applyCityPreset('ritual')">
+                <option value="hk" selected>香港（Asia/Hong_Kong · 114.17°）</option>
+                <option value="mo">澳門（Asia/Macau · 113.54°）</option>
+                <option value="tw">台北／台灣（Asia/Taipei · 121.56°）</option>
+                <option value="gz">廣州／深圳（Asia/Shanghai · 113.26°）</option>
+                <option value="sh">上海（Asia/Shanghai · 121.47°）</option>
+                <option value="bj">北京（Asia/Shanghai · 116.40°）</option>
+                <option value="sg">新加坡（Asia/Singapore · 103.82°）</option>
+                <option value="my">吉隆坡（Asia/Kuala_Lumpur · 101.69°）</option>
+                <option value="uk">倫敦・英國（Europe/London · 0.00°）</option>
+                <option value="nyc">紐約・美東（America/New_York · -74.01°）</option>
+                <option value="la">洛杉磯／三藩市・美西（-118.24°）</option>
+                <option value="tor">多倫多・加東（America/Toronto · -79.38°）</option>
+                <option value="van">溫哥華・加西（America/Vancouver · -123.12°）</option>
+                <option value="syd">雪梨・澳洲南半球（Australia/Sydney · 151.21°）</option>
+                <option value="mel">墨爾本・澳洲南半球（Australia/Melbourne · 144.96°）</option>
+                <option value="jp">東京・日本（Asia/Tokyo · 139.69°）</option>
+                <option value="custom">自訂經度與 IANA 時區…</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>出生地時區（IANA・自動換算夏令時間）</label>
+              <input id="rTz" type="text" value="Asia/Hong_Kong" placeholder="如 America/New_York 或 auto">
+            </div>
+          </div>
+          <div class="row2-stack" style="margin-top:8px;gap:10px;">
+            <div class="field" style="margin-bottom:0;">
+              <label>出生地經度（東經為正、西經為負，倫敦為 0）</label>
+              <input id="rLon" type="number" step="0.01" value="114.17" oninput="const el=document.getElementById('rCityPreset');if(el)el.value='custom';">
             </div>
             <div class="chk-row" style="margin:18px 0 0;">
               <input type="checkbox" id="rTrueSolar" checked>
               <label for="rTrueSolar">啟用天文真太陽時校正</label>
             </div>
           </div>
+          <div class="small-note" style="margin-top:6px;">ℹ️ 海外城市已按 IANA 歷史時區自動處理夏令時（DST）；南半球預設沿用傳統中國節氣月令定盤。</div>
         </details>
 
         <!-- Quick-tap Role Bubbles: worker MUST be first! -->
@@ -2514,13 +2543,39 @@
           </select>
         </div>
         <div id="exactTimeRow">
+          <div class="field">
+            <label>出生城市／歷史時區（海外自動計夏令時）</label>
+            <select id="inCityPreset" onchange="applyCityPreset('pro')">
+              <option value="hk" selected>香港（Asia/Hong_Kong · 114.17°）</option>
+              <option value="mo">澳門（113.54°）</option>
+              <option value="tw">台北／台灣（121.56°）</option>
+              <option value="gz">廣州／深圳（113.26°）</option>
+              <option value="sh">上海（121.47°）</option>
+              <option value="bj">北京（116.40°）</option>
+              <option value="sg">新加坡（103.82°）</option>
+              <option value="my">吉隆坡（101.69°）</option>
+              <option value="uk">倫敦・英國（0.00°）</option>
+              <option value="nyc">紐約・美東（-74.01°）</option>
+              <option value="la">洛杉磯／三藩市（-118.24°）</option>
+              <option value="tor">多倫多・加東（-79.38°）</option>
+              <option value="van">溫哥華・加西（-123.12°）</option>
+              <option value="syd">雪梨・澳洲（151.21°）</option>
+              <option value="mel">墨爾本・澳洲（144.96°）</option>
+              <option value="jp">東京・日本（139.69°）</option>
+              <option value="custom">自訂經度與時區…</option>
+            </select>
+          </div>
           <div class="row2">
             <div class="field"><label>出生時間（時：分）</label><input id="inTime" type="time" value="12:00"></div>
-            <div class="field"><label>出生地經度（香港114.17）</label><input id="inLon" type="number" step="0.01" value="114.17"></div>
+            <div class="field"><label>出生地經度（倫敦填 0）</label><input id="inLon" type="number" step="0.01" value="114.17" oninput="const el=document.getElementById('inCityPreset');if(el)el.value='custom';"></div>
+          </div>
+          <div class="field">
+            <label>IANA 時區代碼（自動換算歷史夏令時）</label>
+            <input id="inTz" type="text" value="Asia/Hong_Kong" placeholder="Asia/Hong_Kong / America/New_York">
           </div>
           <div class="chk-row">
             <input type="checkbox" id="inTrueSolar" checked>
-            <label for="inTrueSolar">啟用天文真太陽時校正（經度＋均時差）</label>
+            <label for="inTrueSolar">啟用天文真太陽時校正（經度＋均時差＋夏令時）</label>
           </div>
         </div>
         <div id="shichenRow" style="display:none;">
@@ -3048,27 +3103,49 @@ function jdToDate(jd) {
   const year = month > 2 ? C - 4716 : C - 4715;
   return { year, month, day, hour: Math.floor(mins / 60), min: mins % 60 };
 }
-function sunLon(jd) {
-  const T = (jd - 2451545.0) / 36525.0;
-  let L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
-  if (L0 < 0) L0 += 360;
-  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD;
-  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
-          + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
-  const omega = (125.04 - 1934.136 * T) * RAD;
-  let lam = L0 + C - 0.00569 - 0.00478 * Math.sin(omega);
-  return ((lam % 360) + 360) % 360;
+function deltaTSec(y) {
+  if (y < 1920) { const t = y - 1900; return -2.79 + 1.494119*t - 0.0598939*t*t + 0.0061966*t*t*t - 0.000197*t*t*t*t; }
+  if (y < 1941) { const t = y - 1920; return 21.20 + 0.84493*t - 0.076100*t*t + 0.0020936*t*t*t; }
+  if (y < 1961) { const t = y - 1950; return 29.07 + 0.407*t - t*t/233 + t*t*t/2547; }
+  if (y < 1986) { const t = y - 1975; return 45.45 + 1.067*t - t*t/260 - t*t*t/718; }
+  if (y < 2005) { const t = y - 2000; return 63.86 + 0.3345*t - 0.060374*t*t + 0.0017275*t*t*t + 0.000651814*t*t*t*t + 0.00002373599*t*t*t*t*t; }
+  if (y < 2050) { const t = y - 2000; return 62.92 + 0.32217*t + 0.005589*t*t; }
+  const t = (y - 1820) / 100; return -20 + 32 * t * t - 0.5628 * (2150 - y);
+}
+// VSOP87D Earth Heliocentric Longitude L0..L5 (Meeus Appendix III, 10^-8 rad) — HKO 1900–2100 accuracy < 20s
+const VSOP_L0 = [[175347046,0,0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42]];
+const VSOP_L1 = [[628331966747,0,0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42]];
+const VSOP_L2 = [[52919,0,0],[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3]];
+const VSOP_L3 = [[289,5.844,6283.076],[35,0,0],[17,5.49,12566.15]];
+const VSOP_L4 = [[114,3.142,0],[8,4.13,6283.08]];
+const VSOP_L5 = [[1,3.14,0]];
+function sumVSOP(arr, tau) { let s = 0; for (let i = 0; i < arr.length; i++) s += arr[i][0] * Math.cos(arr[i][1] + arr[i][2] * tau); return s; }
+function sunLon(jde) {
+  const tau = (jde - 2451545.0) / 365250.0;
+  const Lrad = (sumVSOP(VSOP_L0, tau) + tau * (sumVSOP(VSOP_L1, tau) + tau * (sumVSOP(VSOP_L2, tau) + tau * (sumVSOP(VSOP_L3, tau) + tau * (sumVSOP(VSOP_L4, tau) + tau * sumVSOP(VSOP_L5, tau)))))) / 1e8;
+  let theta = ((Lrad / RAD + 180) % 360 + 360) % 360;
+  const T = tau * 10;
+  theta += -0.09033 / 3600;
+  const D = (297.85036 + 445267.11148 * T - 0.0019142 * T * T) * RAD;
+  const M = (357.52772 + 35999.05034 * T - 0.0001603 * T * T) * RAD;
+  const Mp = (134.96298 + 477198.867398 * T + 0.0086972 * T * T) * RAD;
+  const F = (93.27191 + 483202.017538 * T - 0.0036825 * T * T) * RAD;
+  const Om = (125.04452 - 1934.136261 * T + 0.0020708 * T * T) * RAD;
+  const dPsi = ((-17.1996 - 0.01742 * T) * Math.sin(Om) + (-1.3187 - 0.00016 * T) * Math.sin(2 * (F - D + Om)) - 0.2274 * Math.sin(2 * (F + Om)) + 0.2062 * Math.sin(2 * Om) + 0.1426 * Math.sin(M) + 0.0712 * Math.sin(Mp) - 0.0517 * Math.sin(2 * (F - D + Om) + M) - 0.0386 * Math.sin(2 * (F + Om) - Om) - 0.0301 * Math.sin(2 * (F + Om) + Mp)) / 3600;
+  const R = 1.00014 - 0.01671 * Math.cos(M) - 0.00014 * Math.cos(2 * M);
+  const aberr = -20.4898 / (3600 * R);
+  return ((theta + dPsi + aberr) % 360 + 360) % 360;
 }
 function findSolarTerm(year, deg) {
   let approxDay = ((deg + 80) % 360) * 365.2422 / 360;
-  let jd = toJD(year, 1, 1) + approxDay - 1;
+  let jde = toJD(year, 1, 1) + approxDay - 1;
   for (let i = 0; i < 8; i++) {
-    let diff = sunLon(jd) - deg;
+    let diff = sunLon(jde) - deg;
     if (diff > 180) diff -= 360;
     if (diff < -180) diff += 360;
-    jd -= diff / 0.9856;
+    jde -= diff / 0.9856;
   }
-  return jd; // UTC JD
+  return jde - deltaTSec(year) / 86400; // UTC JD
 }
 function newMoonJD(k) {
   const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
@@ -3121,32 +3198,78 @@ function solarToLunar(y, m, d) {
   }
   return { lYear, lMonth: mNum, lDay: targetDay - moons[mIdx].day + 1, isLeap };
 }
+function validateSolarDate(y, m, d) {
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+  if (y < 1901 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+}
+function getLocalDateStr(dObj = new Date()) {
+  const y = dObj.getFullYear(), m = String(dObj.getMonth() + 1).padStart(2, '0'), d = String(dObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+function getUtcOffsetMinForZone(y, m, d, hr, mn, tz) {
+  if (!tz || tz === 'auto') return null;
+  try {
+    const wallMs = Date.UTC(y, m - 1, d, hr, mn, 0);
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+    const partsToMs = (ms) => {
+      const p = {};
+      for (const x of fmt.formatToParts(new Date(ms))) if (x.type !== 'literal') p[x.type] = Number(x.value);
+      return Date.UTC(p.year, p.month - 1, p.day, p.hour === 24 ? 0 : p.hour, p.minute, p.second);
+    };
+    let utcGuess = wallMs;
+    for (let i = 0; i < 3; i++) {
+      const diff = partsToMs(utcGuess) - wallMs;
+      if (diff === 0) break;
+      utcGuess -= diff;
+    }
+    return Math.round((wallMs - utcGuess) / 60000);
+  } catch (_) { return null; }
+}
+const CITY_TZ_PRESETS = {
+  hk: { label: '香港', lon: 114.17, tz: 'Asia/Hong_Kong' },
+  mo: { label: '澳門', lon: 113.54, tz: 'Asia/Macau' },
+  tw: { label: '台北／台灣', lon: 121.56, tz: 'Asia/Taipei' },
+  gz: { label: '廣州／深圳', lon: 113.26, tz: 'Asia/Shanghai' },
+  sh: { label: '上海', lon: 121.47, tz: 'Asia/Shanghai' },
+  bj: { label: '北京', lon: 116.40, tz: 'Asia/Shanghai' },
+  sg: { label: '新加坡', lon: 103.82, tz: 'Asia/Singapore' },
+  my: { label: '吉隆坡', lon: 101.69, tz: 'Asia/Kuala_Lumpur' },
+  uk: { label: '倫敦（英國・自動夏令時）', lon: 0.00, tz: 'Europe/London' },
+  nyc: { label: '紐約（美東・自動夏令時）', lon: -74.01, tz: 'America/New_York' },
+  la: { label: '洛杉磯／三藩市（美西）', lon: -118.24, tz: 'America/Los_Angeles' },
+  tor: { label: '多倫多（加東）', lon: -79.38, tz: 'America/Toronto' },
+  van: { label: '溫哥華（加西）', lon: -123.12, tz: 'America/Vancouver' },
+  syd: { label: '雪梨（澳洲・南半球）', lon: 151.21, tz: 'Australia/Sydney' },
+  mel: { label: '墨爾本（澳洲・南半球）', lon: 144.96, tz: 'Australia/Melbourne' },
+  jp: { label: '東京（日本）', lon: 139.69, tz: 'Asia/Tokyo' }
+};
 function lunarToSolar(ly, lm, ld, isLeap = false) {
-  // Search Gregorian dates around ly (from ly-01-15 to ly+1-02-25)
+  if (!Number.isInteger(ly) || !Number.isInteger(lm) || !Number.isInteger(ld)) return null;
+  if (ly < 1901 || ly > 2099 || lm < 1 || lm > 12 || ld < 1 || ld > 30) return null;
+  // Strict Gregorian search around lunar year ly (ZERO silent leap-flag dropping!)
   let jd = toJD(ly, 1, 15);
   for (let i = 0; i < 420; i++) {
     const dt = jdToDate(jd + i);
     const l = solarToLunar(dt.year, dt.month, dt.day);
-    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld && l.isLeap === isLeap) {
+    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld && l.isLeap === !!isLeap) {
       return { year: dt.year, month: dt.month, day: dt.day };
     }
   }
-  // Fallback ignoring leap flag
-  for (let i = 0; i < 420; i++) {
-    const dt = jdToDate(jd + i);
-    const l = solarToLunar(dt.year, dt.month, dt.day);
-    if (l.lYear === ly && l.lMonth === lm && l.lDay === ld) {
-      return { year: dt.year, month: dt.month, day: dt.day };
-    }
-  }
-  return { year: ly, month: lm, day: ld };
+  return null;
 }
-function getTrueSolarOffsetMin(y, m, d, lon) {
+function getTrueSolarOffsetMin(y, m, d, lon, tzOffsetMin = null) {
   const doy = Math.round(toJD(y, m, d) - toJD(y, 1, 1)) + 1;
   const B = 2 * Math.PI * (doy - 81) / 365.0;
   const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  const stdMeridian = (lon >= 100 && lon <= 125) ? 120.0 : Math.round(lon / 15.0) * 15.0;
-  return (lon - stdMeridian) * 4.0 + eot;
+  const effTzMin = (typeof tzOffsetMin === 'number' && Number.isFinite(tzOffsetMin))
+    ? tzOffsetMin
+    : (((lon >= 100 && lon <= 125) ? 8 : Math.round(lon / 15.0)) * 60);
+  return lon * 4.0 - effTzMin + eot;
 }
 
 // ============================================================================
@@ -3324,13 +3447,33 @@ function getNaYinJu(g, z) {
   return last === '水' ? 2 : last === '木' ? 3 : last === '金' ? 4 : last === '土' ? 5 : 6;
 }
 
-// Compute exact BaZi from Gregorian (y,m,d,hour,min,lon,useTrueSolar,gender)
-function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
+const BAZI_LU_ZHI = [2,3,5,6,5,6,8,9,11,0];   // 十干祿位：甲寅乙卯丙戊巳丁己午庚申辛酉壬亥癸子
+const BAZI_REN_ZHI = [3,2,6,5,6,5,9,8,0,11];  // 五陽刃位：甲卯丙午戊午庚酉壬子（五陰無正式陽刃，歸月劫格）
+
+function getActiveDaYun(bz, yr) {
+  if (!bz || !bz.dayun || !bz.dayun.length) return { g: 0, z: 0, gz: '甲子', age: 0, year: yr, isPreDaYun: false };
+  if (yr < bz.dayun[0].year) {
+    return { g: bz.mg, z: bz.mz, gz: GAN[bz.mg] + ZHI[bz.mz], age: Math.max(0, yr - bz.solar.y), year: bz.solar.y, isPreDaYun: true, statusLabel: '未起運（暫參月柱）' };
+  }
+  const hit = bz.dayun.find(d => yr >= d.year && yr <= d.year + 9);
+  if (hit) return hit;
+  const k = Math.floor((yr - bz.dayun[0].year) / 10) + 1;
+  const g = bz.forward ? (bz.mg + k) % 10 : ((bz.mg - k) % 10 + 10) % 10;
+  const z = bz.forward ? (bz.mz + k) % 12 : ((bz.mz - k) % 12 + 12) % 12;
+  return { g, z, gz: GAN[g] + ZHI[z], age: bz.startAgeExact + (k - 1) * 10, year: bz.startYear + (k - 1) * 10, isExtended: true };
+}
+
+// Compute exact BaZi from Gregorian (y,m,d,hour,min,lon,useTrueSolar,gender,tz)
+function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender, tz = '') {
+  const safeLon = Number.isFinite(Number(lon)) ? Number(lon) : 114.17;
+  const zoneOffsetMin = getUtcOffsetMinForZone(y, m, d, hr, mn, tz);
+  const stdFallbackMin = ((safeLon >= 100 && safeLon <= 125) ? 8 : Math.round(safeLon / 15)) * 60;
+  const tzOffsetMin = (zoneOffsetMin !== null) ? zoneOffsetMin : stdFallbackMin;
   let effMin = hr * 60 + mn;
   let offsetMin = 0;
   let dayShift = 0;
   if (useTrueSolar) {
-    offsetMin = getTrueSolarOffsetMin(y, m, d, lon);
+    offsetMin = getTrueSolarOffsetMin(y, m, d, safeLon, tzOffsetMin);
     effMin += offsetMin;
     if (effMin < 0) { effMin += 1440; dayShift = -1; }
     else if (effMin >= 1440) { effMin -= 1440; dayShift = 1; }
@@ -3341,8 +3484,7 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const effH = Math.floor(effTotalMin / 60), effM = effTotalMin % 60;
   const baseJD = toJD(y, m, d, 0) + dayShift;
   const effDate = jdToDate(baseJD);
-  const stdTzHrs = (lon >= 100 && lon <= 125) ? 8 : Math.round(lon / 15);
-  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - stdTzHrs / 24;
+  const birthJD_UTC = toJD(y, m, d, hr + mn / 60) - tzOffsetMin / 1440;
 
   // Solar Terms for year pillar (立春 = 315 deg)
   const lichunJD = findSolarTerm(y, 315);
@@ -3368,6 +3510,13 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   for (let i = 0; i < jieList.length; i++) {
     if (birthJD_UTC >= jieList[i].jd) curJieIdx = i;
   }
+  const nearestJieDiffMin = Math.min(
+    Math.abs(birthJD_UTC - jieList[curJieIdx].jd) * 1440,
+    jieList[curJieIdx + 1] ? Math.abs(jieList[curJieIdx + 1].jd - birthJD_UTC) * 1440 : 9999
+  );
+  const solarTermEdgeAlert = nearestJieDiffMin <= 10
+    ? `⚠️ <b>交節邊界覆核提醒：</b>出生時刻距離節氣交接僅約 ${nearestJieDiffMin.toFixed(1)} 分鐘，建議以出生證明精準分鐘並配合人工覆核年／月柱交界。`
+    : '';
   const mz = jieList[curJieIdx].zhi;
   const mOffset = (mz - 2 + 12) % 12;
   const mg = ((yg % 5) * 2 + 2 + mOffset) % 10;
@@ -3383,7 +3532,7 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const hz = Math.floor(((effH + 1) % 24) / 2);
   const hg = ((dg % 5) * 2 + hz) % 10;
 
-  // DaYun direction & exact start age
+  // DaYun direction & exact start date / age (三天折一歲，一天折四個月)
   const isYangYear = (yg % 2 === 0);
   const forward = (isYangYear && gender === 'M') || (!isYangYear && gender === 'F');
   let diffDays = 0;
@@ -3393,13 +3542,15 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   } else {
     diffDays = birthJD_UTC - jieList[curJieIdx].jd;
   }
-  const startAgeExact = Math.max(1, Math.round(diffDays / 3));
-  const startYear = y + startAgeExact;
+  const startAgeDecimal = Math.max(0, diffDays / 3);
+  const startDateObj = jdToDate(baseJD + Math.round(startAgeDecimal * 365.2422));
+  const startAgeExact = Math.max(0, Math.round(startAgeDecimal));
+  const startYear = startDateObj.year;
   const dayun = [];
-  for (let k = 1; k <= 8; k++) {
+  for (let k = 1; k <= 10; k++) {
     const g = forward ? (mg + k) % 10 : ((mg - k) % 10 + 10) % 10;
     const z = forward ? (mz + k) % 12 : ((mz - k) % 12 + 12) % 12;
-    dayun.push({ g, z, gz: GAN[g] + ZHI[z], age: startAgeExact + (k - 1) * 10, year: startYear + (k - 1) * 10 });
+    dayun.push({ g, z, gz: GAN[g] + ZHI[z], age: Math.max(1, startAgeExact) + (k - 1) * 10, year: startYear + (k - 1) * 10, startMonth: startDateObj.month });
   }
 
   // Five-Element Scoring & Strength Analysis
@@ -3452,8 +3603,8 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   if (pattern === '傷官格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '傷官配印格';
   else if (pattern === '七殺格' && (allSS.includes('食神') || allSS.includes('傷官'))) pattern = '食傷制殺格';
   else if (pattern === '七殺格' && (allSS.includes('正印') || allSS.includes('偏印'))) pattern = '殺印相生格';
-  else if (pattern === '比肩格') pattern = '建祿格';
-  else if (pattern === '劫財格') pattern = (dg % 2 === 0) ? '陽刃格' : '月劫格';
+  else if (pattern === '比肩格') pattern = (mz === BAZI_LU_ZHI[dg]) ? '建祿格' : '雜氣比肩格';
+  else if (pattern === '劫財格') pattern = (dg % 2 === 0 && mz === BAZI_REN_ZHI[dg]) ? '陽刃格' : '月劫格';
 
   const qtbj = QTBJ[GAN[dg]][ZHI[mz]];
 
@@ -3510,15 +3661,6 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
     (dWx === 4 && selfPct >= 62) ||
     (dWx === 0 && selfPct >= 65 && waterPct >= 14)
   );
-
-  let climateNote = '';
-  if (winterFalseCold) climateNote = `雖生於冬季（${ZHI[mz]}月），但原局${hasFireCombo ? '地支成三會／三合火局' : (dWx === 4 && selfPct <= 42 ? '水弱殺重或洩氣過甚' : '寒暖已轉勢或身強土厚')}，毋須盲目再補火，宜回歸格局通關與扶抑平衡`;
-  else if (isWinter) climateNote = '生於冬季寒濕（亥／子／丑月），調候急喜【火】暖局解凍';
-  else if (summerFalseDry) climateNote = `雖生於夏季（${ZHI[mz]}月），但原局${hasWaterCombo ? '地支成三會／三合水局' : (dWx === 1 && selfPct <= 42 ? '火虛身弱洩剋過甚' : '水勢反足或金水成黨')}，毋須盲目再強補水，宜回歸格局通關與扶抑平衡`;
-  else if (isSummer) climateNote = '生於夏季炎燥（巳／午／未月），調候急喜【水】潤局降溫';
-  else if ([2, 3].includes(mz)) climateNote = '生於春季木旺（寅／卯月），兼看【金】修剪與【火】舒展';
-  else if ([8, 9].includes(mz)) climateNote = '生於秋季金肅（申／酉月），兼看【火】煉器與【水】淘洗';
-  else climateNote = '生於四季土月（辰／戌月），首重【木】疏厚土與水火調節';
 
   let primaryWx = baseFav[0];
   let favSet = [];
@@ -3606,7 +3748,9 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       favSet.push(3);
       avoidSet.push(1);
     } else if (dWx === 1) {
-      yongReasons.push(`<b>【夏火炎上喜水濟】</b>${GAN[dg]}火生於${ZHI[mz]}月當令極旺，扶抑與調候完全一致：首喜【水】官殺降溫成既濟，次用【金】財星發水，忌木火助焰。`);
+      yongReasons.push(selfPct >= 52
+        ? `<b>【夏火炎上喜水濟】</b>${GAN[dg]}火生於${ZHI[mz]}月當令偏旺，扶抑與調候完全一致：首喜【水】官殺降溫成既濟，次用【金】財星發水，忌木火助焰。`
+        : `<b>【夏火得令但全局偏弱・調候潤燥為先】</b>${GAN[dg]}火生於${ZHI[mz]}月雖得月令旺氣，但全局生扶為 ${selfPct.toFixed(1)}%（${strength}）；唯盛夏炎燥水氣不足，故優先以【水】潤局降溫、次以【土／金】洩燥引水，忌再見烈火助燥。`);
       favSet.push(3, 2);
       avoidSet.push(1, 0);
     } else {
@@ -3631,7 +3775,7 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       yongReasons.push(heavyGuan
         ? `<b>【格局通關：身弱殺重・殺印相生】</b>原局官殺（${WX_NAME[guanWx]} ${guanPct.toFixed(1)}%）過重攻身${hasFireCombo ? '兼地支已成火局燥烈（假寒實燥）' : ''}，全賴印星（${WX_NAME[yinWx]}）化殺生身兼比劫（${WX_NAME[dWx]}）潤局護主；<b>切忌再見【${WX_NAME[caiWx]}】財星黨殺壞印</b>，亦忌厚【${WX_NAME[guanWx]}】加重壓力。`
         : `<b>【格局通關：官／殺印相生】</b>原局印星（${WX_NAME[yinWx]}）有根有氣，能將官殺（${WX_NAME[guanWx]}）化為己用，形成「官印相生」貴氣循環，最忌【${WX_NAME[caiWx]}】重財破印。`);
-    } else if (pattern === '食傷制殺格' && selfPct < 65) {
+    } else if (pattern === '食傷制殺格' && selfPct >= 42 && selfPct < 65 && !(hasFireCombo && shiWx === 1) && !(hasWaterCombo && shiWx === 4)) {
       primaryWx = shiWx;
       favSet = [shiWx, dWx];
       avoidSet = [yinWx];
@@ -3648,13 +3792,24 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
   const favWx = [...new Set(favSet)].slice(0, 3);
   const avoidWx = [...new Set(avoidSet.filter(w => !favWx.includes(w)))].slice(0, 2);
   const yongShenLogic = yongReasons.join(' ');
+  const isSpecialPatternPending = !!(extSelfPct <= 14 || extSelfPct >= 78);
+
+  // Generate climateNote AFTER final favWx/avoidWx so it NEVER contradicts final喜忌!
+  let climateNote = '';
+  if (winterFalseCold) climateNote = `雖生於冬季（${ZHI[mz]}月），但原局${hasFireCombo ? '地支成三會／三合火局' : (dWx === 4 && selfPct <= 42 ? '水弱殺重或洩氣過甚' : '寒暖已轉勢或身強土厚')}，毋須盲目再補火，宜回歸格局通關與扶抑平衡`;
+  else if (isWinter) climateNote = (tiaoHouOverride || favWx.includes(1)) ? '生於冬季寒濕（亥／子／丑月），調候急喜【火】暖局解凍' : `生於冬季（${ZHI[mz]}月），原局已有火勢（火佔 ${firePct.toFixed(1)}%），季節調候已具基礎，故以最終喜用【${favWx.map(i=>WX_NAME[i]).join('・')}】為準`;
+  else if (summerFalseDry) climateNote = `雖生於夏季（${ZHI[mz]}月），但原局${hasWaterCombo ? '地支成三會／三合水局' : (dWx === 1 && selfPct <= 42 ? '火虛身弱洩剋過甚' : '水勢反足或金水成黨')}，毋須盲目再強補水，宜回歸格局通關與扶抑平衡`;
+  else if (isSummer) climateNote = (tiaoHouOverride || favWx.includes(4)) ? '生於夏季炎燥（巳／午／未月），調候急喜【水】潤局降溫' : `生於夏季（${ZHI[mz]}月），原局已有水氣潤澤（水佔 ${waterPct.toFixed(1)}%），季節調候已具基礎，故以最終喜用【${favWx.map(i=>WX_NAME[i]).join('・')}】為準`;
+  else if ([2, 3].includes(mz)) climateNote = '生於春季木旺（寅／卯月），兼看【金】修剪與【火】舒展';
+  else if ([8, 9].includes(mz)) climateNote = '生於秋季金肅（申／酉月），兼看【火】煉器與【水】淘洗';
+  else climateNote = '生於四季土月（辰／戌月），首重【木】疏厚土與水火調節';
 
   const lunarRefDate = jdToDate(dayJD_for_pillar);
   const lunar = solarToLunar(lunarRefDate.year, lunarRefDate.month, lunarRefDate.day);
 
   return {
     solar: { y, m, d, hr, mn },
-    eff: { y: effDate.year, m: effDate.month, d: effDate.day, hr: effH, mn: effM, offsetMin },
+    eff: { y: effDate.year, m: effDate.month, d: effDate.day, hr: effH, mn: effM, offsetMin, tz: tz || '', tzOffsetMin },
     lunar, gender, baziYear,
     pillars: [
       { name: '年柱', g: yg, z: yz, gz: GAN[yg] + ZHI[yz], ss: ySS },
@@ -3663,9 +3818,9 @@ function calcBaZi(y, m, d, hr, mn, lon, useTrueSolar, gender) {
       { name: '時柱', g: hg, z: hz, gz: GAN[hg] + ZHI[hz], ss: hSS }
     ],
     yg, yz, mg, mz, dg, dz, hg, hz,
-    wxScore, selfPct, extSelfPct, specialPatternAlert, strength, primaryWx, favWx, avoidWx, climateNote, yongShenLogic, tiaoHouOverride, pattern, patternSource,
+    wxScore, selfPct, extSelfPct, specialPatternAlert, isSpecialPatternPending, solarTermEdgeAlert, strength, primaryWx, favWx, avoidWx, climateNote, yongShenLogic, tiaoHouOverride, pattern, patternSource,
     qtbj,
-    dayun, forward, startAgeExact, startYear
+    dayun, forward, startAgeExact, startAgeDecimal, startDateObj, startYear
   };
 }
 
@@ -3863,7 +4018,10 @@ function calcZiWei(bz, flowYear) {
 
   // Current Virtual Age (虛歲按農曆生年計)
   const vAge = flowYear - zwYear + 1;
-  const curDX = daxian.find(d => vAge >= d.a1 && vAge <= d.a2) || daxian[0];
+  const isChildLimit = vAge < daxian[0].a1;
+  const dxFound = daxian.find(d => vAge >= d.a1 && vAge <= d.a2);
+  const curDX = dxFound || (isChildLimit ? daxian[0] : daxian[((Math.floor((vAge - ju) / 10)) % 12 + 12) % 12]);
+  const dxStatusNote = isChildLimit ? `童限階段（虛歲 ${vAge} 歲，未入首步 ${daxian[0].a1}–${daxian[0].a2} 歲大限，暫借首限宮象作參考）` : '';
   const fyGan = ((flowYear - 4) % 10 + 10) % 10;
   const fyZhi = ((flowYear - 4) % 12 + 12) % 12;
 
@@ -3888,7 +4046,7 @@ function calcZiWei(bz, flowYear) {
   // flowYear DouJun (農曆正月流月宮位): 太歲宮(fyZhi)逆數生月(lm), 順數生時(hr)
   const doujun = ((fyZhi - (lm - 1) + hr) % 12 + 12) % 12;
 
-  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, vAge, fyGan, fyZhi, doujun, zwYear, yg, yz, effLM: lm, leapAdjusted };
+  return { ming, shen, ju, juName: juNames[ju], palaces, daxian, curDX, isChildLimit, dxStatusNote, vAge, fyGan, fyZhi, doujun, zwYear, yg, yz, effLM: lm, leapAdjusted };
 }
 
 // ============================================================================
@@ -4455,6 +4613,19 @@ const SOUL_WORK_DB = {
     lowFix: '建祿格白手興家能力滿分，想由「超級個人」升級做「系統擁有者」，關鍵就係學識借力授權。',
     highPraise: '你已經跳出「凡事親力親為」嘅天花板，懂得靠自己立根、靠協作放大！'
   },
+  '雜氣比肩格': {
+    short: '做實事紮實耐熬、有主見又識守住自己地盤',
+    deep: '土月雜氣比肩賦予你極高承載力同踏實根基，唔靠花巧、肯一步一腳印累積；盲點係遇事太慣自己硬頂同固守舊習慣，有時太遲先肯開口借力或轉彎。',
+    gateName: '第二關・守成固執與借力破框關',
+    q: '當你一路用開嘅穩陣做法開始見頂，身邊有人提出一個更有效率嘅新方案時，你會？',
+    opts: [
+      { sc: 1, txt: '覺得新方法太冒險唔可靠，繼續死守自己最熟嘅舊一套' },
+      { sc: 2, txt: '先觀望一輪睇下有冇伏，確認夠穩先肯慢慢微調少少' },
+      { sc: 3, txt: '留住核心底線，同時小規模試跑新方案，用真實結果決定去留' }
+    ],
+    lowFix: '雜氣比肩最怕「太穩變僵硬」——喺守住根基嘅同時，容許自己每季做一次小範圍借力同試新，格局即刻打開。',
+    highPraise: '你修到「根基穩而手腳活」嘅成熟定力，既守得住基本盤又跟得上變局！'
+  },
   '陽刃格': {
     short: '做實事魄力極猛、遇強越強唔怕硬仗',
     deep: '喺競爭激烈嘅現實環境入面，你比一般人敢搏、敢擔當，越係難搞嘅硬仗越激發到你嘅鬥志；死穴係勝負慾一旦燒上腦，容易為咗「爭啖氣」而硬碰硬，唔識喺唔抵博嘅局及早抽身。',
@@ -4744,7 +4915,7 @@ function buildSoulPortraitAndCultivation(p, bz, zw) {
   } else if (fu.stars.some(s => ['天機', '巨門', '太陰'].includes(s))) {
     stressKey = 'overthink_fude';
     stressCue = `福德宮【${fu.stars.join('・')}】`;
-  } else if (['建祿格', '陽刃格', '月劫格'].includes(patKey) || bz.extSelfPct >= 56) {
+  } else if (['建祿格', '雜氣比肩格', '陽刃格', '月劫格'].includes(patKey) || bz.extSelfPct >= 56) {
     stressKey = 'yangren_bijie';
     stressCue = '八字比劫氣旺';
   } else if (bz.extSelfPct <= 36) {
@@ -4767,7 +4938,8 @@ function buildSoulPortraitAndCultivation(p, bz, zw) {
 
   const freeTeaser = `你係標準嘅多層切換體質：面對真人時，${sClause.replace(/^對人/, '')}；但一進入「要將件事做到最好」嘅實戰狀態，你會即刻切換成「${wClause.replace(/^做實事|^對事/, '')}」模式，兩副面孔截然不同。`;
 
-  const birthKey = `${p.y}-${p.m}-${p.d}-${p.hr}-${p.gender}`;
+  const birthKey = buildChartIdentityKey(p);
+  const legacyBirthKey = `${p.y}-${p.m}-${p.d}-${p.hr}-${p.gender}`;
   const questions = [
     { id: 'q1', axis: '🎭 社交面子關', cue: socialTagLabel, gateName: m0.gateName, q: m0.q, opts: m0.opts, lowFix: m0.lowFix, highPraise: m0.highPraise },
     { id: 'q2', axis: '⚙️ 實戰格局關', cue: `八字【${bz.pattern}】× 官祿【${guan.stars.join('・')}】`, gateName: wk.gateName, q: wk.q, opts: wk.opts, lowFix: wk.lowFix, highPraise: wk.highPraise },
@@ -4777,25 +4949,39 @@ function buildSoulPortraitAndCultivation(p, bz, zw) {
   const inkMeta = (typeof resolveInkPaintingMeta === 'function') ? resolveInkPaintingMeta(p, bz) : { src: 'assets/seasons/autumn.webp', title: '宋韻原畫' };
   const defaultSilkStyle = (typeof resolveDefaultSilkStyle === 'function') ? resolveDefaultSilkStyle(bz) : 'ivory';
   const stemKeys = ['jia', 'yi', 'bing', 'ding', 'wu', 'ji', 'geng', 'xin', 'ren', 'gui'];
-  const stemKey = stemKeys[bz.dg] || 'xin';
-  const genderKey = p.gender === 'F' ? 'f' : 'm';
+  const stemKey = (Number.isInteger(bz.dg) && bz.dg >= 0 && bz.dg < 10) ? stemKeys[bz.dg] : '';
+  const genderKey = p.gender === 'F' ? 'f' : (p.gender === 'M' ? 'm' : '');
   const wxNamesShort = ['木', '火', '土', '金', '水'];
   const wxColorShort = ['墨綠・青翠', '酒紅・琥珀', '大地棕・暖黃', '純白・香檳金', '藏青・海藍'];
   const wxDirShort = ['正東・東南', '正南（離卦）', '西南・東北', '正西・西北', '正北（坎卦）'];
   const wxNobleShort = ['屬虎・屬兔', '屬蛇・屬馬', '屬龍・屬狗', '屬猴・屬雞', '屬豬・屬鼠'];
   const pWx = (bz.primaryWx >= 0 && bz.primaryWx <= 4) ? bz.primaryWx : 4;
   const secWx = (Array.isArray(bz.favWx) && bz.favWx.length > 1 && bz.favWx[1] !== pWx) ? bz.favWx[1] : null;
+  const tyZhis = [[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[2,6],[2,6],[3,5],[3,5]][bz.dg] || [];
+  const tyAnimals = tyZhis.map(z => SHENGXIAO[z]).join('・');
+  const wxShortPair = wxNobleShort[pWx].replace(/屬/g, '');
   const lucky = {
-    wx: `喜${wxNamesShort[pWx]}${secWx !== null ? '・輔' + wxNamesShort[secWx] : (bz.tiaoHouOverride ? '・調候藥神' : '・扶身成器')}`,
+    wx: `${bz.isSpecialPatternPending ? '暫參喜' : '喜'}${wxNamesShort[pWx]}${secWx !== null ? '・輔' + wxNamesShort[secWx] : (bz.tiaoHouOverride ? '・調候藥神' : '・扶身成器')}`,
     color: wxColorShort[pWx],
     dir: wxDirShort[pWx],
-    noble: wxNobleShort[pWx]
+    noble: wxNobleShort[pWx],
+    tianyi: tyAnimals ? `${tyAnimals}（五行助：${wxShortPair}）` : wxNobleShort[pWx]
   };
   const ziweiStar = (socialTagLabel.match(/【([^】]+)】/)?.[1] || mStar0 || '').replace(/・/g, '').slice(0, 4);
-  const cjkChars = String(p.name || '').match(/[\u4e00-\u9fff]/g);
-  const guestChar = (cjkChars && cjkChars.length) ? cjkChars[cjkChars.length - 1] : (String(p.name || '').trim()[0] || '').toUpperCase();
+  const rawNameClean = String(p.name || '').trim();
+  const isAutoDateName = !rawNameClean || /^[\d\-\/\.\s:]+$/.test(rawNameClean);
+  const cjkChars = isAutoDateName ? null : rawNameClean.match(/[\u4e00-\u9fff]/g);
+  const alphaChar = isAutoDateName ? null : rawNameClean.match(/[A-Za-z]/);
+  const guestChar = (cjkChars && cjkChars.length) ? cjkChars[cjkChars.length - 1] : (alphaChar ? alphaChar[0].toUpperCase() : '');
+  // Deterministic 4-char local collection code per unique chart (prevents identical serials across users)
+  let bkHash = 2166136261;
+  for (let i = 0; i < birthKey.length; i++) { bkHash ^= birthKey.charCodeAt(i); bkHash = Math.imul(bkHash, 16777619); }
+  const chartCode4 = ((bkHash >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, '0').slice(-4);
   return {
-    birthKey,
+    birthKey, legacyBirthKey, chartCode4,
+    isSpecialPatternPending: !!bz.isSpecialPatternPending,
+    specialPatternAlert: bz.specialPatternAlert || '',
+    solarTermEdgeAlert: bz.solarTermEdgeAlert || '',
     userName: p.name,
     guestChar,
     ziweiStar,
@@ -5331,6 +5517,24 @@ const SOUL_WORK_EXTRA_Q = {
       ]
     }
   ],
+  '雜氣比肩格': [
+    {
+      q: '你習慣咗一套好穩陣嘅辦事方法，但最近環境變咗、舊做法明顯開始費力。你通常會？',
+      opts: [
+        { sc: 3, txt: '保留最核心原則，主動搵新工具同合作夥伴一齊試跑改良' },
+        { sc: 2, txt: '心裡覺得唔對路，會一邊撐住舊方法一邊慢慢睇定啲先改' },
+        { sc: 1, txt: '信自己套功夫多過信新嘢，情願自己再捱多啲都唔想大郁' }
+      ]
+    },
+    {
+      q: '身邊有位可靠嘅拍檔主動話幫你分擔一半繁重事務，你第一反應多數係？',
+      opts: [
+        { sc: 3, txt: '講清分工同標準就大方放手，大家各司其職效率翻倍' },
+        { sc: 2, txt: '肯分少少外圍嘢俾佢，但最重嘅擔子依然留喺自己手先安心' },
+        { sc: 1, txt: '怕溝通出錯要執手尾，結果多數都係自己頂晒上身' }
+      ]
+    }
+  ],
   '陽刃格': [
     {
       q: '你同一班朋友玩競技類遊戲或者運動比賽，明明只係輕鬆局但對方贏咗仲講咗句挑釁說話。你會？',
@@ -5789,28 +5993,55 @@ let currentCultPickedOptIdx = [-1, -1, -1, -1];
 let currentCultHonestyChoice = null; // null | 'honest' | 'trap'
 let activeSilkTarotStyle = 'ivory';  // 'ivory' (文士暖米黃古絹) | 'jade' (武士故宮石青絹)
 let songTarot3DLoaderPromise = null;
+let songArtworkResolverPromise = null;
 const activeTarot3DMounts = new Map();
 let activeTarot3DBackSide = false;
 let activePreviewLockedRealm = false;
+let activeTarotDisplayState = { mode: 'current', targetRealmIdx: null, vaultSlotKey: null, isLockedPreview: false };
 let currentCultStepIdx = 0;
 
+function resetTarotDisplayState() {
+  activeTarotDisplayState = { mode: 'current', targetRealmIdx: null, vaultSlotKey: null, isLockedPreview: false };
+  activePreviewLockedRealm = false;
+}
+
+function buildChartIdentityKey(p) {
+  const lonStr = Number.isFinite(Number(p.lon)) ? Number(p.lon).toFixed(2) : '114.17';
+  const tzStr = p.tz || 'auto';
+  const tmStr = p.timeMode === 'shichen' ? `sc_${p.shichen || '12:00'}` : `${String(p.hr).padStart(2,'0')}_${String(p.mn).padStart(2,'0')}`;
+  return `${p.y}-${p.m}-${p.d}-${tmStr}-${p.gender}-${lonStr}-${tzStr}-${p.useTrueSolar ? '1' : '0'}`;
+}
+
+function applyCityPreset(scope) {
+  const sel = document.getElementById(scope === 'ritual' ? 'rCityPreset' : 'inCityPreset');
+  const lonEl = document.getElementById(scope === 'ritual' ? 'rLon' : 'inLon');
+  const tzEl = document.getElementById(scope === 'ritual' ? 'rTz' : 'inTz');
+  if (!sel || !CITY_TZ_PRESETS[sel.value]) return;
+  const preset = CITY_TZ_PRESETS[sel.value];
+  if (lonEl) lonEl.value = String(preset.lon);
+  if (tzEl) tzEl.value = preset.tz;
+}
+
 function resolveBaZiSolarTermFromDate(dateObj = new Date()) {
-  const y = dateObj.getFullYear();
-  const m = dateObj.getMonth() + 1;
-  const d = dateObj.getDate();
-  const md = m * 100 + d;
-  if (md < 106) return { baziYear: y - 1, termIdx: 10, termName: '大雪', slotKey: `${y - 1}_大雪` };
-  if (md < 204) return { baziYear: y - 1, termIdx: 11, termName: '小寒', slotKey: `${y - 1}_小寒` };
-  const boundaries = [
-    [204, 0, '立春'], [306, 1, '驚蟄'], [405, 2, '清明'], [506, 3, '立夏'],
-    [606, 4, '芒種'], [707, 5, '小暑'], [808, 6, '立秋'], [908, 7, '白露'],
-    [1008, 8, '寒露'], [1107, 9, '立冬'], [1207, 10, '大雪']
-  ];
-  let chosen = boundaries[0];
-  for (const b of boundaries) {
-    if (md >= b[0]) chosen = b;
+  const dt = (dateObj instanceof Date && !isNaN(dateObj.getTime())) ? dateObj : new Date();
+  const jdUTC = dt.getTime() / 86400000 + 2440587.5;
+  const y = dt.getFullYear();
+  const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285];
+  const jieNames = ['立春','驚蟄','清明','立夏','芒種','小暑','立秋','白露','寒露','立冬','大雪','小寒'];
+  const list = [];
+  for (let yr = y - 1; yr <= y; yr++) {
+    for (let i = 0; i < 12; i++) {
+      const deg = jieDegs[i];
+      const termYr = (deg === 285) ? yr + 1 : yr;
+      list.push({ jd: findSolarTerm(termYr, deg), baziYear: yr, termIdx: i, termName: jieNames[i] });
+    }
   }
-  return { baziYear: y, termIdx: chosen[1], termName: chosen[2], slotKey: `${y}_${chosen[2]}` };
+  list.sort((a, b) => a.jd - b.jd);
+  let chosen = list[0];
+  for (const item of list) {
+    if (jdUTC >= item.jd) chosen = item;
+  }
+  return { baziYear: chosen.baziYear, termIdx: chosen.termIdx, termName: chosen.termName, slotKey: `${chosen.baziYear}_${chosen.termName}` };
 }
 
 function parseDateStrSafe(dateStr) {
@@ -5863,11 +6094,11 @@ function recomputeVaultSeals(entry, birthKey) {
   return entry;
 }
 
-function loadCardVault(birthKey) {
+function loadCardVault(birthKey, legacyKey = '') {
   const all = loadAllCardVaults();
-  let entry = all[birthKey];
+  let entry = all[birthKey] || (legacyKey && all[legacyKey] ? all[legacyKey] : null);
   if (!entry || typeof entry !== 'object') {
-    const legacy = loadCultivationHistory(birthKey);
+    const legacy = loadCultivationHistory(birthKey).length ? loadCultivationHistory(birthKey) : (legacyKey ? loadCultivationHistory(legacyKey) : []);
     const slots = {};
     legacy.forEach(rec => {
       const st = resolveBaZiSolarTermFromDate(parseDateStrSafe(rec.dateStr));
@@ -5913,8 +6144,24 @@ function saveCardVaultRecord(birthKey, rec) {
   return entry;
 }
 
+function ensureSongArtworkResolver() {
+  if (window.SongArtworkResolver) return Promise.resolve(window.SongArtworkResolver);
+  if (songArtworkResolverPromise) return songArtworkResolverPromise;
+  songArtworkResolverPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'assets/3d/song-artwork-resolver.js';
+    s.onload = () => resolve(window.SongArtworkResolver || null);
+    s.onerror = () => {
+      songArtworkResolverPromise = null;
+      reject(new Error('Failed: assets/3d/song-artwork-resolver.js'));
+    };
+    document.head.appendChild(s);
+  });
+  return songArtworkResolverPromise;
+}
+
 function loadSongTarot3DScripts() {
-  if (window.SongTarot3D) return Promise.resolve(true);
+  if (window.SongTarot3D && window.SongArtworkResolver) return Promise.resolve(true);
   if (songTarot3DLoaderPromise) return songTarot3DLoaderPromise;
   const loadScript = (src) => new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -5924,9 +6171,10 @@ function loadSongTarot3DScripts() {
     document.head.appendChild(s);
   });
   songTarot3DLoaderPromise = (async () => {
-    if (!window.THREE) {
-      await loadScript('assets/lib/three.min.js').catch(() => false);
-    }
+    await Promise.all([
+      window.THREE ? Promise.resolve(true) : loadScript('assets/lib/three.min.js').catch(() => false),
+      ensureSongArtworkResolver().catch(() => null)
+    ]);
     if (!window.SongTarot3D) {
       await loadScript('assets/3d/song-tarot-3d.js');
     }
@@ -5945,32 +6193,239 @@ function destroyAllLive3DTarotMounts() {
   activeTarot3DMounts.clear();
 }
 
-function build3DCardPayload(res, vault, isPublicFree, overrideSlot = null) {
-  const st = resolveBaZiSolarTermFromDate(new Date());
-  const scores = overrideSlot?.scores || currentCultAnswers;
-  const gatePct = [0, 1, 2].map(i => scores[i] === 3 ? 92 : scores[i] === 2 ? 62 : 28);
+function realmIdxFromScorePct(pct) {
+  if (pct >= 88) return 3;
+  if (pct >= 64) return 2;
+  if (pct >= 40) return 1;
+  return 0;
+}
+
+function resolveActiveCardSnapshot(styleOverride = null, stateOverride = null) {
+  if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return null;
+  const actualRes = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
+  const stNow = resolveBaZiSolarTermFromDate(new Date());
+  const todayStr = getLocalDateStr();
+  const vault = loadCardVault(currentSoulData.birthKey, currentSoulData.legacyBirthKey);
+  const quizBox = document.querySelector('[data-cult-quiz="1"]');
+  const isPublicFree = !!(quizBox && quizBox.getAttribute('data-public-free') === '1');
+  const styleKey = styleOverride || activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
+  const th = SILK_TAROT_THEMES[styleKey] || SILK_TAROT_THEMES.ivory;
+  const scarcityMap = ['R・破曉啟程', 'SR・清朗覺察', 'SSR・鎏金流光', 'SP・月白貝母'];
+  const chartCode = currentSoulData.chartCode4 || '0001';
+  const state = stateOverride || activeTarotDisplayState || { mode: 'current' };
+  const scoresToGate = (sc) => [0, 1, 2].map(i => sc[i] === 3 ? 92 : sc[i] === 2 ? 62 : 28);
   const hist = (vault?.history || []).filter(r => r && r.dateStr);
-  const todayStr = new Date().toISOString().slice(0, 10);
   const prevDiff = hist.filter(r => r.dateStr !== todayStr).slice(-1)[0] || null;
-  const pct = overrideSlot ? overrideSlot.pct : res.pct;
-  const realmIdx = overrideSlot ? overrideSlot.realmIdx : res.realm.idx;
+  const artVer = (window.SongArtworkResolver && window.SongArtworkResolver.ARTWORK_VERSION) || 'evo-v2';
+
+  if (state.mode === 'preview') {
+    const targetIdx = Math.max(0, Math.min(3, Number.isInteger(state.targetRealmIdx) ? state.targetRealmIdx : actualRes.realm.idx));
+    if (targetIdx !== actualRes.realm.idx) {
+      const isLockedPreview = targetIdx > actualRes.realm.idx;
+      const isRevisitPreview = targetIdx < actualRes.realm.idx;
+      const needs = ['起始境階', '40%', '64%', '88%'];
+      const unlockNeed = needs[targetIdx];
+      const realm = CULTIVATION_REALM_CONFIG[targetIdx] || CULTIVATION_REALM_CONFIG[0];
+      const previewHint = isLockedPreview
+        ? `當前 ${actualRes.pct}% ・ 修行達 ${unlockNeed} 即解鎖並移除水印`
+        : `境階重溫預覽 ・ 當前真實結果 ${actualRes.pct}%`;
+      return {
+        mode: 'preview',
+        vaultSlotKey: '',
+        isPublicFree,
+        styleKey, th, vault, hist,
+        stemKey: currentSoulData.stemKey || '',
+        genderKey: currentSoulData.genderKey || '',
+        realmIdx: targetIdx,
+        realm,
+        scarcity: scarcityMap[targetIdx],
+        pct: actualRes.pct,
+        actualPct: actualRes.pct,
+        actualRealmIdx: actualRes.realm.idx,
+        scores: [...currentCultAnswers],
+        gatePct: scoresToGate(currentCultAnswers),
+        year: stNow.baziYear,
+        solarTerm: stNow.termName,
+        dateStr: todayStr,
+        serial: `PREVIEW-LV${targetIdx + 1}`,
+        isPreview: true,
+        isLockedPreview,
+        isRevisitPreview,
+        unlockNeed,
+        previewHint,
+        prevDelta: null,
+        canExportPng: false,
+        exportBlockReason: isLockedPreview
+          ? `🔒 預覽樣本不可下載（當前 ${actualRes.pct}%，修行達 ${unlockNeed} 解鎖）`
+          : '👀 目前為境階重溫預覽，請先按「↩️ 返回」回到正式藏牌再儲存 PNG',
+        filename: '',
+        cacheKey: [artVer, 'preview', targetIdx, currentSoulData.birthKey, currentSoulData.stemKey, currentSoulData.genderKey, actualRes.pct, styleKey].join('|')
+      };
+    }
+  }
+
+  if (state.mode === 'vault') {
+    const slotKey = String(state.vaultSlotKey || '');
+    const slot = vault?.slots?.[slotKey] || null;
+    if (!slot) {
+      return {
+        mode: 'vault',
+        vaultSlotKey: slotKey,
+        isPublicFree,
+        styleKey, th, vault, hist,
+        stemKey: currentSoulData.stemKey || '',
+        genderKey: currentSoulData.genderKey || '',
+        realmIdx: actualRes.realm.idx,
+        realm: actualRes.realm,
+        scarcity: actualRes.scarcity,
+        pct: null,
+        actualPct: actualRes.pct,
+        actualRealmIdx: actualRes.realm.idx,
+        scores: null,
+        gatePct: null,
+        year: stNow.baziYear,
+        solarTerm: '歷史紀錄',
+        dateStr: todayStr,
+        serial: `HISTORY-MISSING`,
+        isPreview: false,
+        isLockedPreview: false,
+        isRevisitPreview: false,
+        unlockNeed: '',
+        previewHint: '',
+        prevDelta: null,
+        canExportPng: false,
+        exportBlockReason: '⚠️ 找不到此歷史藏卡紀錄，請先返回「今次結果」再儲存 PNG。',
+        filename: '',
+        cacheKey: ''
+      };
+    }
+    const hasValidScores = Array.isArray(slot.scores) && slot.scores.length === 3 && slot.scores.every(s => Number.isInteger(s) && s >= 1 && s <= 3);
+    const hasValidPct = typeof slot.pct === 'number' && Number.isFinite(slot.pct) && slot.pct >= 0 && slot.pct <= 100;
+    const hasValidRealm = Number.isInteger(slot.realmIdx) && slot.realmIdx >= 0 && slot.realmIdx <= 3;
+    const hasValidYearTerm = Number.isInteger(slot.baziYear) && slot.baziYear >= 1900 && slot.baziYear <= 2100 && typeof slot.termName === 'string' && slot.termName.trim().length > 0;
+    const pctRounded = hasValidPct ? Math.round(slot.pct) : null;
+    const maxLegitPct = hasValidScores ? computeCultivationResult(slot.scores, 'honest').pct : 100;
+    const isThresholdConsistent = hasValidPct && hasValidRealm && (slot.realmIdx === realmIdxFromScorePct(pctRounded)) && (!hasValidScores || pctRounded <= maxLegitPct);
+    const hasCompleteData = hasValidScores && hasValidPct && hasValidRealm && hasValidYearTerm && isThresholdConsistent;
+    const safeRealmIdx = (hasValidRealm && isThresholdConsistent) ? slot.realmIdx : (hasValidPct ? realmIdxFromScorePct(pctRounded) : 0);
+    const realm = CULTIVATION_REALM_CONFIG[safeRealmIdx] || CULTIVATION_REALM_CONFIG[0];
+    const cardYear = hasValidYearTerm ? slot.baziYear : (Number.isInteger(slot.baziYear) ? slot.baziYear : stNow.baziYear);
+    const termName = hasValidYearTerm ? slot.termName.trim() : (slot.termName || '歷史紀錄');
+    const dateStr = slot.dateStr || `${cardYear}`;
+    const serial = hasCompleteData
+      ? `SY-${cardYear}-LV${safeRealmIdx + 1}-${chartCode}`
+      : `HISTORY-${cardYear}-INCOMPLETE`;
+    const filename = hasCompleteData
+      ? `${currentSoulData.userName}_宋韻修行牌_${cardYear}${termName}_${th.styleTitle}_${realm.seal}_${dateStr}.png`
+      : '';
+    return {
+      mode: 'vault',
+      vaultSlotKey: slotKey,
+      isPublicFree,
+      styleKey, th, vault, hist,
+      stemKey: currentSoulData.stemKey || '',
+      genderKey: currentSoulData.genderKey || '',
+      realmIdx: safeRealmIdx,
+      realm,
+      scarcity: scarcityMap[safeRealmIdx],
+      pct: pctRounded,
+      actualPct: actualRes.pct,
+      actualRealmIdx: actualRes.realm.idx,
+      scores: hasValidScores ? [...slot.scores] : null,
+      gatePct: hasValidScores ? scoresToGate(slot.scores) : null,
+      year: cardYear,
+      solarTerm: termName,
+      dateStr,
+      serial,
+      isPreview: false,
+      isLockedPreview: false,
+      isRevisitPreview: false,
+      unlockNeed: '',
+      previewHint: '',
+      prevDelta: null,
+      canExportPng: hasCompleteData,
+      exportBlockReason: !isThresholdConsistent
+        ? '⚠️ 此歷史藏卡資料未通過門檻校驗，無法匯出；請先返回「今次結果」再儲存 PNG。'
+        : (!hasCompleteData ? '⚠️ 此歷史藏卡缺少完整三關刻度或節氣年份資料，未能單獨匯出 PNG；請先返回「今次結果」再儲存 PNG。' : ''),
+      filename,
+      cacheKey: [artVer, 'vault', slotKey, currentSoulData.birthKey, currentSoulData.stemKey, currentSoulData.genderKey, cardYear, termName, safeRealmIdx, pctRounded ?? 'na', hasValidScores ? slot.scores.join(',') : 'na', styleKey].join('|')
+    };
+  }
+
+  // Default: 'current' official test result
+  const realmIdx = actualRes.realm.idx;
+  const realm = actualRes.realm;
+  const cardYear = stNow.baziYear;
+  const termName = stNow.termName;
+  const serial = `SY-${cardYear}-LV${realmIdx + 1}-${chartCode}`;
   return {
-    stem: currentSoulData.stemKey || 'xin',
-    gender: currentSoulData.genderKey || 'm',
+    mode: 'current',
+    vaultSlotKey: '',
+    isPublicFree,
+    styleKey, th, vault, hist,
+    stemKey: currentSoulData.stemKey || '',
+    genderKey: currentSoulData.genderKey || '',
+    realmIdx,
+    realm,
+    scarcity: actualRes.scarcity,
+    pct: actualRes.pct,
+    actualPct: actualRes.pct,
+    actualRealmIdx: realmIdx,
+    scores: [...currentCultAnswers],
+    gatePct: scoresToGate(currentCultAnswers),
+    year: cardYear,
+    solarTerm: termName,
+    dateStr: todayStr,
+    serial,
+    isPreview: false,
+    isLockedPreview: false,
+    isRevisitPreview: false,
+    unlockNeed: '',
+    previewHint: '',
+    prevDelta: prevDiff ? (actualRes.pct - prevDiff.pct) : null,
+    canExportPng: true,
+    exportBlockReason: '',
+    filename: `${currentSoulData.userName}_宋韻修行牌_${cardYear}${termName}_${th.styleTitle}_${realm.seal}_${todayStr}.png`,
+    cacheKey: [artVer, 'current', '', currentSoulData.birthKey, currentSoulData.stemKey, currentSoulData.genderKey, cardYear, termName, realmIdx, actualRes.pct, currentCultAnswers.join(','), currentCultHonestyChoice || 'honest', styleKey].join('|')
+  };
+}
+
+function build3DCardPayload(res, vault, isPublicFree, overrideSlot = null) {
+  let stateOverride = activeTarotDisplayState;
+  if (overrideSlot && typeof overrideSlot === 'object') {
+    const matchKey = Object.keys(vault?.slots || {}).find(k => vault.slots[k] === overrideSlot) || '';
+    stateOverride = { mode: 'vault', targetRealmIdx: null, vaultSlotKey: matchKey, isLockedPreview: false };
+  }
+  const snap = resolveActiveCardSnapshot(null, stateOverride) || resolveActiveCardSnapshot(null, { mode: 'current' });
+  const cardYear = snap ? snap.year : resolveBaZiSolarTermFromDate(new Date()).baziYear;
+  const realmIdx = snap ? snap.realmIdx : res.realm.idx;
+  const pct = snap ? snap.pct : res.pct;
+  return {
+    displayMode: snap ? snap.mode : 'current',
+    stem: currentSoulData.stemKey || '',
+    gender: currentSoulData.genderKey || '',
+    neutralFallbackUrl: currentSoulData.inkSrc || '',
     styleKey: activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory',
     realmIdx,
     pct,
+    actualPct: snap ? snap.actualPct : res.pct,
+    actualRealmIdx: snap ? snap.actualRealmIdx : res.realm.idx,
+    serial: snap ? snap.serial : `SY-${cardYear}-LV${realmIdx + 1}-${currentSoulData.chartCode4 || '0001'}`,
+    isSpecialPatternPending: !!currentSoulData.isSpecialPatternPending,
     userName: currentSoulData.userName || '',
     guestChar: currentSoulData.guestChar || '',
     ziweiStar: currentSoulData.ziweiStar || '',
-    isPreview: false,
-    previewHint: '',
-    year: overrideSlot?.baziYear || st.baziYear,
-    solarTerm: overrideSlot?.termName || st.termName,
-    gatePct,
+    isPreview: snap ? snap.isPreview : false,
+    isLockedPreview: snap ? snap.isLockedPreview : false,
+    isRevisitPreview: snap ? snap.isRevisitPreview : false,
+    unlockNeed: snap ? snap.unlockNeed : '',
+    previewHint: snap ? snap.previewHint : '',
+    year: cardYear,
+    solarTerm: snap ? snap.solarTerm : resolveBaZiSolarTermFromDate(new Date()).termName,
+    gatePct: snap ? snap.gatePct : [0, 1, 2].map(i => currentCultAnswers[i] === 3 ? 92 : currentCultAnswers[i] === 2 ? 62 : 28),
     lucky: currentSoulData.lucky || null,
-    prevDelta: (!overrideSlot && prevDiff) ? (pct - prevDiff.pct) : null,
-    history: hist,
+    prevDelta: snap ? snap.prevDelta : null,
+    history: snap ? snap.hist : ((vault?.history || []).filter(r => r && r.dateStr)),
     seals: vault?.seals || ['chuwu'],
     isPublicFree: !!isPublicFree,
     back: activeTarot3DBackSide,
@@ -5988,7 +6443,10 @@ function flipLive3DTarotCards() {
   const nextBack = !activeTarot3DBackSide;
   activeTarot3DBackSide = nextBack;
   activeTarot3DMounts.forEach((handle) => {
-    try { handle.update({ back: nextBack }); } catch (_) {}
+    try {
+      if (typeof handle.flip === 'function') handle.flip(nextBack);
+      else handle.update({ back: nextBack });
+    } catch (_) {}
   });
   document.querySelectorAll('[data-tarot-flip-btn="1"]').forEach(btn => {
     btn.textContent = nextBack ? '🔄 翻回正面（欣賞宋韻水墨畫）' : '🔄 翻轉背面（查看開運密碼・六印）';
@@ -6033,47 +6491,76 @@ function buildFourRealmPreviewStripHtml(soul, actualRealmIdx) {
   `;
 }
 
+function syncTarotControlsFromSnapshot(snap) {
+  if (!snap) return;
+  const names = ['一境・凡塵初悟（R 宣紙）', '二境・定心立界（SR 熟絹）', '三境・化煞為權（SSR 鎏金）', '四境・圓融宗師（SP 月白貝母）'];
+  document.querySelectorAll('[data-tarot-dl-btn="1"]').forEach(btn => {
+    const blocked = !snap.canExportPng;
+    btn.classList.toggle('is-preview-locked', blocked);
+    if (snap.mode === 'preview') {
+      btn.textContent = snap.isLockedPreview
+        ? `🔒 預覽樣本不可下載（修行達 ${snap.unlockNeed} 解鎖）`
+        : '👀 重溫預覽模式（按此返回正式藏牌）';
+    } else if (snap.mode === 'vault') {
+      btn.textContent = snap.canExportPng
+        ? `📸 儲存歷史藏牌 PNG（${snap.year} ${snap.solarTerm}）`
+        : '⚠️ 歷史資料不足（請返回今次結果再儲存）';
+    } else {
+      btn.textContent = '📸 儲存高清 9:16 修行牌 PNG';
+    }
+  });
+  document.querySelectorAll('[data-evo-preview-idx]').forEach(el => {
+    el.classList.toggle('is-previewing', snap.mode === 'preview' && Number(el.getAttribute('data-evo-preview-idx')) === snap.realmIdx);
+  });
+  document.querySelectorAll('[data-evo-preview-banner="1"]').forEach(b => {
+    b.classList.toggle('show', snap.mode === 'preview' || snap.mode === 'vault');
+  });
+  document.querySelectorAll('[data-evo-preview-text="1"]').forEach(t => {
+    if (snap.mode === 'preview') {
+      t.textContent = snap.isLockedPreview
+        ? `👀 正在預覽未解鎖閃卡：【${names[snap.realmIdx]}】— 當前真實 ${snap.actualPct}%，修行達 ${snap.unlockNeed} 即解鎖（正背面已蓋預覽水印）`
+        : `🕰️ 正在重溫：【${names[snap.realmIdx]}】（預覽模式，當前真實 ${snap.actualPct}%）`;
+    } else if (snap.mode === 'vault') {
+      t.textContent = snap.canExportPng
+        ? `🗂️ 正在檢視歷史藏卡：【${snap.year}・${snap.solarTerm}】（${names[snap.realmIdx]} · ${snap.pct}%）— 可直接儲存此歷史卡 PNG`
+        : `⚠️ 歷史藏卡【${snap.year}・${snap.solarTerm}】資料未完整，請按「返回」回到今次結果再儲存`;
+    } else {
+      t.textContent = '';
+    }
+  });
+}
+
 function previewRealmOn3D(targetRealmIdx) {
   if (!currentSoulData || !activeTarot3DMounts.size) return;
   const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
-  const vault = loadCardVault(currentSoulData.birthKey);
+  const vault = loadCardVault(currentSoulData.birthKey, currentSoulData.legacyBirthKey);
   const quizBox = document.querySelector('[data-cult-quiz="1"]');
   const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
-  const targetPct = targetRealmIdx === res.realm.idx ? res.pct : [28, 54, 76, 94][targetRealmIdx];
-  const payload = build3DCardPayload(res, vault, isPublicFree);
-  payload.realmIdx = targetRealmIdx;
-  payload.pct = targetPct;
-  payload.back = false;
+  if (targetRealmIdx === res.realm.idx) {
+    resetTarotDisplayState();
+  } else {
+    activeTarotDisplayState = {
+      mode: 'preview',
+      targetRealmIdx,
+      vaultSlotKey: null,
+      isLockedPreview: targetRealmIdx > res.realm.idx
+    };
+    activePreviewLockedRealm = activeTarotDisplayState.isLockedPreview;
+  }
   activeTarot3DBackSide = false;
-  const names = ['一境・凡塵初悟（R 宣紙）', '二境・定心立界（SR 熟絹）', '三境・化煞為權（SSR 鎏金）', '四境・圓融宗師（SP 月白貝母）'];
-  const needs = ['起始境階', '40%', '64%', '88%'];
-  const isPreviewLocked = targetRealmIdx > res.realm.idx;
-  activePreviewLockedRealm = isPreviewLocked;
-  payload.isPreview = isPreviewLocked;
-  payload.previewHint = isPreviewLocked ? `修行化解率達 ${needs[targetRealmIdx]} 即解鎖並移除水印` : '';
+  const snap = resolveActiveCardSnapshot();
+  const payload = build3DCardPayload(res, vault, isPublicFree);
+  payload.back = false;
   activeTarot3DMounts.forEach((handle) => {
     try { handle.update(payload); } catch (_) {}
   });
   document.querySelectorAll('[data-tarot-flip-btn="1"]').forEach(btn => {
     btn.textContent = '🔄 翻轉背面（查看開運密碼・六印）';
   });
-  document.querySelectorAll('[data-tarot-dl-btn="1"]').forEach(btn => {
-    btn.classList.toggle('is-preview-locked', isPreviewLocked);
-    btn.textContent = isPreviewLocked
-      ? `🔒 預覽樣本不可下載（修行達 ${needs[targetRealmIdx]} 解鎖）`
-      : '📸 儲存高清 9:16 修行牌 PNG';
+  document.querySelectorAll('[data-vault-slot]').forEach(el => {
+    el.classList.remove('current');
   });
-  document.querySelectorAll('[data-evo-preview-idx]').forEach(el => {
-    el.classList.toggle('is-previewing', Number(el.getAttribute('data-evo-preview-idx')) === targetRealmIdx && targetRealmIdx !== res.realm.idx);
-  });
-  document.querySelectorAll('[data-evo-preview-banner="1"]').forEach(b => {
-    b.classList.toggle('show', targetRealmIdx !== res.realm.idx);
-  });
-  document.querySelectorAll('[data-evo-preview-text="1"]').forEach(t => {
-    t.textContent = isPreviewLocked
-      ? `👀 正在預覽未解鎖閃卡：【${names[targetRealmIdx]}】— 牌面已蓋「僅供預覽」水印，修行達 ${needs[targetRealmIdx]} 即可永久解鎖！`
-      : `🕰️ 正在重溫：【${names[targetRealmIdx]}】牌面效果`;
-  });
+  syncTarotControlsFromSnapshot(snap);
 }
 
 function resetPreviewRealmOn3D() {
@@ -6084,21 +6571,32 @@ function resetPreviewRealmOn3D() {
 
 function previewVaultSlotOn3D(slotKey) {
   if (!currentSoulData || !activeTarot3DMounts.size) return;
-  const vault = loadCardVault(currentSoulData.birthKey);
+  const vault = loadCardVault(currentSoulData.birthKey, currentSoulData.legacyBirthKey);
   const slot = vault.slots?.[slotKey];
   if (!slot) return;
   const quizBox = document.querySelector('[data-cult-quiz="1"]');
   const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
   const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
-  const payload = build3DCardPayload(res, vault, isPublicFree, slot);
+  activeTarotDisplayState = {
+    mode: 'vault',
+    targetRealmIdx: null,
+    vaultSlotKey: slotKey,
+    isLockedPreview: false
+  };
+  activePreviewLockedRealm = false;
+  const snap = resolveActiveCardSnapshot();
+  const payload = build3DCardPayload(res, vault, isPublicFree);
   activeTarot3DMounts.forEach((handle) => {
     try { handle.update(payload); } catch (_) {}
   });
+  syncTarotControlsFromSnapshot(snap);
   document.querySelectorAll('[data-vault-slot]').forEach(el => {
     el.classList.toggle('current', el.getAttribute('data-vault-slot') === slotKey);
   });
   document.querySelectorAll('[data-vault-msg="1"]').forEach(el => {
-    el.textContent = `✨ 正在牌面預覽【${slot.baziYear}・${slot.termName}】藏品（Lv.${slot.realmIdx + 1} · ${slot.pct}%）`;
+    el.textContent = snap && snap.canExportPng
+      ? `✨ 正在牌面檢視【${snap.year}・${snap.solarTerm}】歷史藏品（Lv.${snap.realmIdx + 1} · ${snap.pct}% · ${snap.serial}），可直接按下載鍵匯出此歷史卡`
+      : (snap?.exportBlockReason || '⚠️ 此歷史藏卡資料不足，請先返回今次結果再儲存');
   });
 }
 
@@ -6114,7 +6612,7 @@ function exportCultivationPassport() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `宋韻修行護照_${currentSoulData.userName}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `宋韻修行護照_${currentSoulData.userName}_${getLocalDateStr()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1200);
   document.querySelectorAll('[data-vault-msg="1"]').forEach(el => {
@@ -6327,7 +6825,7 @@ function computeCultivationResult(scores, honestyChoice = 'honest') {
   else if (pct >= 40) realmIdx = 1;
   else realmIdx = 0;
   const realm = CULTIVATION_REALM_CONFIG[realmIdx] || CULTIVATION_REALM_CONFIG[1];
-  const scarcityMap = ['破曉啟程 · 潛力無限', '清朗覺察 · 穩步進階', 'SSR · 同頻僅佔 11%', '典藏 SSR · 同頻僅 3%'];
+  const scarcityMap = ['R・破曉啟程', 'SR・清朗覺察', 'SSR・鎏金流光', 'SP・月白貝母'];
   return { sum, rawPct, pct, realm, maskNote, maskTriggered, scarcity: scarcityMap[realmIdx] };
 }
 
@@ -6460,7 +6958,8 @@ function rerollCultivationQuiz() {
   if (!currentSoulData) return;
   destroyAllLive3DTarotMounts();
   activeTarot3DBackSide = false;
-  activePreviewLockedRealm = false;
+  resetTarotDisplayState();
+  lastTarotCache = { key: '', dataUrl: '', filename: '' };
   currentCultStepIdx = 0;
   currentQuizSession = buildRandomizedQuizSession(currentSoulData);
   currentCultAnswers = [0, 0, 0];
@@ -6477,15 +6976,37 @@ function rerollCultivationQuiz() {
 let tarotPreviewReqId = 0;
 let lastTarotCache = { key: '', dataUrl: '', filename: '' };
 
+function buildTarotCacheKey(res, styleKey, snapOverride = null) {
+  const snap = snapOverride || resolveActiveCardSnapshot(styleKey);
+  if (snap && snap.cacheKey) return snap.cacheKey;
+  const artVer = (window.SongArtworkResolver && window.SongArtworkResolver.ARTWORK_VERSION) || 'evo-v2';
+  return [
+    artVer,
+    'current',
+    '',
+    currentSoulData?.birthKey || '',
+    currentSoulData?.stemKey || '',
+    currentSoulData?.genderKey || '',
+    res?.realm?.idx ?? '',
+    currentCultAnswers.join(','),
+    currentCultHonestyChoice || 'honest',
+    styleKey || 'ivory'
+  ].join('|');
+}
+
 async function refreshLiveTarotPreviews() {
   const hosts3d = Array.from(document.querySelectorAll('[data-tarot-3d-host="1"]'));
   const imgs = Array.from(document.querySelectorAll('img[data-tarot-preview="1"]'));
   if ((!hosts3d.length && !imgs.length) || !currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
   const reqId = ++tarotPreviewReqId;
   const loaders = Array.from(document.querySelectorAll('[data-tarot-loader="1"]'));
+  if (!currentSoulData.stemKey || !currentSoulData.genderKey) {
+    loaders.forEach(el => { el.style.display = 'block'; el.textContent = '⚠️ 命盤日主或性別資料不完整，請重新排盤後再開啟修行牌。'; });
+    return;
+  }
   const styleKey = activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
   const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
-  const vault = loadCardVault(currentSoulData.birthKey);
+  const vault = loadCardVault(currentSoulData.birthKey, currentSoulData.legacyBirthKey);
   const quizBox = document.querySelector('[data-cult-quiz="1"]');
   const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
 
@@ -6516,21 +7037,23 @@ async function refreshLiveTarotPreviews() {
   }
 
   // Fallback path: Classic 2D 9:16 Silk Canvas PNG
-  const cacheKey = `${currentSoulData.birthKey}|${currentCultAnswers.join(',') }|${currentCultHonestyChoice}|${styleKey}`;
+  const snap2d = resolveActiveCardSnapshot(styleKey);
+  const cacheKey = buildTarotCacheKey(res, styleKey, snap2d);
   try {
     let dataUrl = '';
     if (lastTarotCache.key === cacheKey && lastTarotCache.dataUrl) {
       dataUrl = lastTarotCache.dataUrl;
     } else {
-      const out = await renderCultivationTarotCanvas(styleKey);
+      const out = await renderCultivationTarotCanvas(styleKey, snap2d);
       if (!out || reqId !== tarotPreviewReqId) return;
       dataUrl = out.canvas.toDataURL('image/png');
-      const todayStr = new Date().toISOString().slice(0, 10);
-      lastTarotCache = {
-        key: cacheKey,
-        dataUrl,
-        filename: `${currentSoulData.userName}_宋韻修行牌_${out.th.styleTitle}_${out.res.realm.seal}_${todayStr}.png`
-      };
+      if (out.isExactArtwork && out.filename) {
+        lastTarotCache = {
+          key: cacheKey,
+          dataUrl,
+          filename: out.filename
+        };
+      }
     }
     if (reqId !== tarotPreviewReqId) return;
     imgs.forEach(img => {
@@ -6562,6 +7085,9 @@ function enableLive3DGyro() {
         btn.style.color = '#1b5e38';
         btn.style.background = '#eefaf3';
         setTimeout(() => { btn.style.display = 'none'; }, 2400);
+      } else if (status === 'granted_no_sensor') {
+        btn.textContent = 'ℹ️ 此裝置未偵測到陀螺儀，請手動拖曳賞光';
+        setTimeout(() => { btn.style.display = 'none'; }, 2800);
       } else {
         btn.textContent = 'ℹ️ 未授權體感，仍可拖曳牌面賞光';
         setTimeout(() => { btn.style.display = 'none'; }, 2600);
@@ -6606,7 +7132,7 @@ function selectCultivationOpt(qIdx, optIdx) {
   });
   if (doneCnt === 4) {
     document.querySelectorAll('[data-cult-quiz="1"]').forEach(q => q.classList.add('quiz-completed'));
-    activePreviewLockedRealm = false;
+    resetTarotDisplayState();
     renderCultivationResult(true);
   } else {
     const nextUnanswered = currentCultPickedOptIdx.findIndex(x => x < 0);
@@ -6622,7 +7148,7 @@ function renderCultivationResult(shouldSave = true) {
   if (!hosts.length || !currentSoulData) return;
   const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
   const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateStr();
 
   const prevHist = loadCultivationHistory(currentSoulData.birthKey);
   const prevDiffRec = prevHist.filter(r => r.dateStr !== todayStr).slice(-1)[0] || null;
@@ -6722,7 +7248,7 @@ function renderCultivationResult(shouldSave = true) {
             <div class="cult-seal" style="background:${res.realm.sealColor};">${res.realm.seal.split('').join('<br>')}</div>
             <div style="flex:1;min-width:200px;">
               <div style="font-size:0.76rem;font-weight:800;color:#8c5c16;letter-spacing:0.06em;">${currentSoulData.userName} 專屬宋韻修行境階（${res.realm.code} · ${res.scarcity}）</div>
-              <div style="font-size:1.18rem;font-weight:900;color:#1d1710;margin-top:2px;">【${res.realm.title}】<span style="font-size:0.94rem;color:${res.realm.accentColor};margin-left:6px;">先天死穴已化解 ${res.pct}%</span></div>
+              <div style="font-size:1.18rem;font-weight:900;color:#1d1710;margin-top:2px;">【${res.realm.title}】<span style="font-size:0.94rem;color:${res.realm.accentColor};margin-left:6px;">本次修行指數 ${res.pct} / 100</span></div>
               <div class="cult-meter-bg"><div class="cult-meter-fill" style="width:${res.pct}%;"></div></div>
               <div style="font-size:0.83rem;color:#3d3326;line-height:1.55;">${res.realm.summary}</div>
               ${growthHtml}
@@ -6752,7 +7278,7 @@ function renderCultivationResult(shouldSave = true) {
 function buildSoulPdfSectionHtml(soul) {
   const answered = currentCultAnswers.every(x => x > 0) && currentCultHonestyChoice !== null;
   const res = answered ? computeCultivationResult(currentCultAnswers, currentCultHonestyChoice) : null;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateStr();
 
   const cultSummaryHtml = answered ? `
     <div style="margin-top:10px;padding:10px 13px;border-radius:10px;background:#f8f0dc;border:1.4px solid #c69f51;">
@@ -6847,6 +7373,20 @@ function traceMuseumArch(ctx, x, y, w, h, rTop, rBot) {
   ctx.closePath();
 }
 
+function traceSongGentleArch(ctx, x, y, w, h, ryTop, rBot) {
+  const rx = w / 2;
+  const ry = Math.min(ryTop, h * 0.25);
+  const rb = Math.min(rBot, rx);
+  ctx.beginPath();
+  ctx.moveTo(x, y + ry);
+  ctx.ellipse(x + rx, y + ry, rx, ry, 0, Math.PI, 0, false);
+  ctx.lineTo(x + w, y + h - rb);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rb, y + h);
+  ctx.lineTo(x + rb, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rb);
+  ctx.closePath();
+}
+
 function drawScannableQrOnCanvas(ctx, x, y, size, fg, bg) {
   const N = SONGYUN_QR_25.length; // 25
   const quiet = 2;
@@ -6869,10 +7409,16 @@ function drawScannableQrOnCanvas(ctx, x, y, size, fg, bg) {
   }
 }
 
-async function renderCultivationTarotCanvas(styleOverride = null) {
+async function renderCultivationTarotCanvas(styleOverride = null, snapOverride = null) {
   if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return null;
-  const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
-  const th = SILK_TAROT_THEMES[styleOverride || activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory'] || SILK_TAROT_THEMES.ivory;
+  const snap = snapOverride || resolveActiveCardSnapshot(styleOverride);
+  if (!snap) return null;
+  const res = {
+    pct: snap.pct,
+    realm: snap.realm,
+    scarcity: snap.scarcity
+  };
+  const th = SILK_TAROT_THEMES[styleOverride || snap.styleKey || activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory'] || SILK_TAROT_THEMES.ivory;
 
   const W = 1080, H = 1920; // Exact 9:16 IG Story Full HD
   const canvas = document.createElement('canvas');
@@ -6922,7 +7468,7 @@ async function renderCultivationTarotCanvas(styleOverride = null) {
 
   // Scarcity Pill (Top-Right)
   ctx.font = '800 23px "Microsoft JhengHei", sans-serif';
-  const pillText = res.scarcity;
+  const pillText = snap.mode === 'vault' ? `${snap.year} ${snap.solarTerm}・${snap.scarcity}` : snap.scarcity;
   const pillW = Math.max(255, ctx.measureText(pillText).width + 46);
   const pillH = 48, pillX = innerR - pillW, pillY = 90;
   const pGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
@@ -6935,95 +7481,140 @@ async function renderCultivationTarotCanvas(styleOverride = null) {
   ctx.fillStyle = th.pillTxt;
   ctx.fillText(pillText, pillX + pillW / 2, pillY + pillH / 2 + 1);
 
-  // 4. Semicircular Museum Arch Window with User's Own 40-Painting Song Ink Art!
-  const archX = innerL, archY = 168, archW = innerR - innerL, archH = 1018;
-  const archTopR = archW / 2;
+  // 4. Song Gentle-Crown Museum Arch Window — 100% synchronized aspect ratio (0.714 vs 3D 0.712) & zero text/seal/dark fog over art
+  const archX = 145, archY = 156, archW = W - 290, archH = 1106;
+  const archRy = 72;
   ctx.save();
-  traceMuseumArch(ctx, archX, archY, archW, archH, archTopR, 24);
+  traceSongGentleArch(ctx, archX, archY, archW, archH, archRy, 22);
   ctx.clip();
 
-  let imgLoaded = false;
-  try {
-    const evoSrc = currentSoulData.stemKey ? `assets/3d/evo/${currentSoulData.stemKey}_${currentSoulData.genderKey || 'm'}_lv${res.realm.idx + 1}.webp` : '';
-    const loadImg = (src) => new Promise((resolve, reject) => {
-      const im = new Image();
-      im.crossOrigin = 'anonymous';
-      im.onload = () => resolve(im);
-      im.onerror = reject;
-      im.src = src;
-    });
-    const img = evoSrc
-      ? await loadImg(evoSrc).catch(() => loadImg(currentSoulData.inkSrc || res.realm.bgImg))
-      : await loadImg(currentSoulData.inkSrc || res.realm.bgImg);
-    // Wide 16:9 Song ink paintings have hero + peaks in the LEFT 64% (right 36% is calligraphy margin)
-    const cropW = img.width > img.height * 1.3 ? img.width * 0.64 : img.width;
-    const scale = Math.max(archW / cropW, archH / img.height);
-    const drawW = img.width * scale;
-    const drawH = img.height * scale;
-    // Align left-center so hero & mountains fill the arch with ZERO blank right calligraphy edge
-    const drawX = archX - Math.max(0, (cropW * scale - archW) * 0.36);
-    const drawY = archY + (archH - drawH) * 0.42;
-    ctx.drawImage(img, drawX, drawY, drawW, drawH);
-    imgLoaded = true;
-  } catch (e) {
-    const fb = ctx.createLinearGradient(archX, archY, archX, archY + archH);
-    fb.addColorStop(0, '#c8d6cc'); fb.addColorStop(1, '#2a3d39');
-    ctx.fillStyle = fb;
-    ctx.fillRect(archX, archY, archW, archH);
+  const resolver = await ensureSongArtworkResolver().catch(() => window.SongArtworkResolver || null);
+  let artRes = { img: null, sourceTier: 'missing', isExactArtwork: false, meta: null };
+  const stemKey = currentSoulData.stemKey || '';
+  const genderKey = currentSoulData.genderKey || '';
+  const neutralFallbackUrl = currentSoulData.inkSrc || '';
+
+  if (stemKey && genderKey) {
+    if (resolver && typeof resolver.loadSongArtwork === 'function') {
+      try {
+        artRes = await resolver.loadSongArtwork({
+          stemKey,
+          genderKey,
+          realmIdx: res.realm.idx,
+          neutralFallbackUrl,
+          crossOrigin: true
+        });
+      } catch (_) {}
+    } else {
+      const loadImg = (src) => new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = src;
+      });
+      const artId = `${stemKey}_${genderKey}_lv${res.realm.idx + 1}`;
+      const tries = [
+        ['evo-v2', `assets/3d/evo-v2/${artId}.webp`, true],
+        ['evo-v1', `assets/3d/evo/${artId}.webp`, true],
+        ['neutral-fallback', neutralFallbackUrl, false]
+      ];
+      for (const [tier, u, exact] of tries) {
+        if (!u) continue;
+        try {
+          const im = await loadImg(u);
+          artRes = { img: im, sourceTier: tier, isExactArtwork: exact, meta: { id: artId, framing: null } };
+          break;
+        } catch (_) {}
+      }
+    }
   }
 
-  // Seamless bottom ink vignette inside arch (ZERO tacky white frosted box!)
-  const vig = ctx.createLinearGradient(0, archY + archH * 0.54, 0, archY + archH);
-  vig.addColorStop(0, th.vigStops[0]);
-  vig.addColorStop(0.68, th.vigStops[1]);
-  vig.addColorStop(1, th.vigStops[2]);
-  ctx.fillStyle = vig;
-  ctx.fillRect(archX, archY, archW, archH);
-
-  // Arch bottom title + carved vermilion seal
-  ctx.textAlign = 'left';
-  ctx.shadowColor = 'rgba(10, 10, 8, 0.78)';
-  ctx.shadowBlur = 16;
-  ctx.fillStyle = th.ovSub;
-  ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
-  ctx.fillText(`${res.realm.code.toUpperCase()} 修行境階 ｜ 先天死穴已化 ${res.pct}%`, archX + 36, archY + archH - 120);
-
-  ctx.fillStyle = th.ovTitle;
-  ctx.font = '900 68px "Noto Serif TC", "DFKai-SB", "PMingLiU", serif';
-  ctx.fillText(res.realm.title, archX + 34, archY + archH - 54);
-  ctx.shadowBlur = 0;
-
-  // Tilted Vermilion Stone Seal (bottom-right of arch)
-  const sealSz = 114;
-  const sealCX = archX + archW - 92, sealCY = archY + archH - 86;
-  ctx.save();
-  ctx.translate(sealCX, sealCY);
-  ctx.rotate(-0.055);
-  traceRoundedRect(ctx, -sealSz / 2, -sealSz / 2, sealSz, sealSz, 16);
-  ctx.fillStyle = '#9f2321';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(251, 244, 228, 0.72)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.fillStyle = '#fbf4e4';
-  ctx.textAlign = 'center';
-  ctx.font = '900 38px "Noto Serif TC", "DFKai-SB", serif';
-  const seal4 = res.realm.title.split('・')[1] || res.realm.seal;
-  ctx.fillText(seal4.slice(0, 2), 0, -20);
-  ctx.fillText(seal4.slice(2, 4) || res.realm.seal, 0, 24);
-  ctx.restore();
-
+  if (artRes.img && (artRes.img.naturalWidth || artRes.img.width)) {
+    if (resolver && typeof resolver.drawArtworkInBox === 'function') {
+      resolver.drawArtworkInBox(
+        ctx,
+        artRes.img,
+        { x: archX, y: archY, w: archW, h: archH },
+        artRes.meta ? artRes.meta.framing : null,
+        { paperColor: th.bgStops[0] }
+      );
+    } else {
+      const iw = artRes.img.naturalWidth || artRes.img.width;
+      const ih = artRes.img.naturalHeight || artRes.img.height;
+      const scale = Math.min(archW / iw, archH / ih);
+      const dw = iw * scale, dh = ih * scale;
+      ctx.fillStyle = th.bgStops[0];
+      ctx.fillRect(archX, archY, archW, archH);
+      ctx.drawImage(artRes.img, archX + (archW - dw) / 2, archY + (archH - dh) / 2, dw, dh);
+    }
+  } else {
+    const fb = ctx.createLinearGradient(archX, archY, archX, archY + archH);
+    fb.addColorStop(0, th.bgStops[0]);
+    fb.addColorStop(1, th.bgStops[2]);
+    ctx.fillStyle = fb;
+    ctx.fillRect(archX, archY, archW, archH);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = th.kicker;
+    ctx.font = '800 34px "Noto Serif TC", "PMingLiU", serif';
+    ctx.fillText('畫卷原畫暫未載入', W / 2, archY + archH / 2 - 22);
+    ctx.font = '600 24px "Microsoft JhengHei", sans-serif';
+    ctx.fillText('請檢查網絡連線後重試', W / 2, archY + archH / 2 + 28);
+  }
   ctx.restore(); // end arch clip
 
-  // Arch border stroke
-  traceMuseumArch(ctx, archX, archY, archW, archH, archTopR, 24);
+  // Arch border stroke (clean gold hairline framing the painting)
+  traceSongGentleArch(ctx, archX, archY, archW, archH, archRy, 22);
   ctx.strokeStyle = th.archBorder;
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // 5. Crisp Auto-Fitted Soul Hook Quote below arch (NEVER mid-word truncated!)
+  // 4B. Clean Title & Carved Vermilion Seal Band directly BELOW the arch (y=1276..1378 — ZERO overlap on painting!)
+  const titleBandX = innerL + 6;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = th.kicker;
+  ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
+  const pngScoreLine = snap.mode === 'vault'
+    ? `${snap.realm.code.toUpperCase()} 歷史藏牌（${snap.year} ${snap.solarTerm}）｜ 先天死穴已化 ${snap.pct}%`
+    : `${snap.realm.code.toUpperCase()} 修行境階 ｜ 先天死穴已化 ${snap.pct}%`;
+  ctx.fillText(pngScoreLine, titleBandX, 1294, innerR - titleBandX - 130);
+
+  ctx.fillStyle = th.quote;
+  ctx.font = '900 56px "Noto Serif TC", "DFKai-SB", "PMingLiU", serif';
+  ctx.fillText(snap.realm.title, titleBandX, 1346);
+
+  // Tilted Vermilion Stone Seal (right side of title band)
+  const sealSz = 92;
+  const sealCX = innerR - 60, sealCY = 1322;
+  ctx.save();
+  ctx.translate(sealCX, sealCY);
+  ctx.rotate(-0.055);
+  traceRoundedRect(ctx, -sealSz / 2, -sealSz / 2, sealSz, sealSz, 14);
+  ctx.fillStyle = '#9f2321';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(251, 244, 228, 0.72)';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.fillStyle = '#fbf4e4';
+  ctx.textAlign = 'center';
+  ctx.font = '900 31px "Noto Serif TC", "DFKai-SB", serif';
+  const seal4 = res.realm.title.split('・')[1] || res.realm.seal;
+  ctx.fillText(seal4.slice(0, 2), 0, -16);
+  ctx.fillText(seal4.slice(2, 4) || res.realm.seal, 0, 18);
+  ctx.restore();
+
+  // Subtle gold divider between title band and hook quote
+  ctx.beginPath();
+  ctx.moveTo(innerL + 8, 1388);
+  ctx.lineTo(innerR - 8, 1388);
+  ctx.strokeStyle = th.bInner;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // 5. Crisp Auto-Fitted Soul Hook Quote below title band (NEVER mid-word truncated!)
   const fullQuote = (currentSoulData.hookQuote || '').trim();
-  const maxQuoteW = archW - 20;
+  const maxQuoteW = (innerR - innerL) - 20;
   const wrapBalancedLines = (txt, fontSize) => {
     ctx.font = `700 ${fontSize}px "Noto Serif TC", "PMingLiU", serif`;
     const semi = txt.split('；');
@@ -7041,20 +7632,20 @@ async function renderCultivationTarotCanvas(styleOverride = null) {
     if (cur) lines.push(cur);
     return lines;
   };
-  let qFontSize = 31;
+  let qFontSize = 28;
   let qLines = wrapBalancedLines(fullQuote, qFontSize);
-  if (qLines.length > 2) { qFontSize = 27; qLines = wrapBalancedLines(fullQuote, qFontSize); }
-  if (qLines.length > 3) { qFontSize = 24; qLines = wrapBalancedLines(fullQuote, qFontSize); }
+  if (qLines.length > 2) { qFontSize = 24; qLines = wrapBalancedLines(fullQuote, qFontSize); }
+  if (qLines.length > 3) { qFontSize = 21; qLines = wrapBalancedLines(fullQuote, qFontSize); }
 
   ctx.textAlign = 'center';
   ctx.fillStyle = th.quote;
   ctx.font = `700 ${qFontSize}px "Noto Serif TC", "PMingLiU", serif`;
-  const qLineH = Math.round(qFontSize * 1.48);
-  const qStartY = 1280 - ((qLines.length - 1) * qLineH) / 2;
+  const qLineH = Math.round(qFontSize * 1.42);
+  const qStartY = 1438 - ((qLines.length - 1) * qLineH) / 2;
   qLines.forEach((ln, idx) => ctx.fillText(ln, W / 2, qStartY + idx * qLineH));
 
   // 6. Three Sleek Attribute Bars Box
-  const boxX = innerL, boxY = 1364, boxW = innerR - innerL, boxH = 266;
+  const boxX = innerL, boxY = 1492, boxW = innerR - innerL, boxH = 222;
   traceRoundedRect(ctx, boxX, boxY, boxW, boxH, 22);
   ctx.fillStyle = th.barsBg;
   ctx.fill();
@@ -7062,63 +7653,100 @@ async function renderCultivationTarotCanvas(styleOverride = null) {
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
+  const gatePcts = Array.isArray(snap.gatePct) && snap.gatePct.length === 3 ? snap.gatePct : [0, 0, 0];
   const barDefs = [
-    { lbl: '自尊邊界', pct: currentCultAnswers[0] === 3 ? 92 : currentCultAnswers[0] === 2 ? 62 : 28 },
-    { lbl: '實戰定力', pct: currentCultAnswers[1] === 3 ? 92 : currentCultAnswers[1] === 2 ? 62 : 28 },
-    { lbl: '逆風穩態', pct: currentCultAnswers[2] === 3 ? 92 : currentCultAnswers[2] === 2 ? 62 : 28 }
+    { lbl: '自尊邊界', pct: gatePcts[0] },
+    { lbl: '實戰定力', pct: gatePcts[1] },
+    { lbl: '逆風穩態', pct: gatePcts[2] }
   ];
   barDefs.forEach((b, i) => {
-    const ry = boxY + 58 + i * 74;
+    const ry = boxY + 50 + i * 61;
     ctx.textAlign = 'left';
     ctx.fillStyle = th.lbl;
-    ctx.font = '800 26px "Microsoft JhengHei", sans-serif';
+    ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
     ctx.fillText(b.lbl, boxX + 34, ry);
 
-    const trX = boxX + 188, trW = boxW - 318, trH = 15;
-    traceRoundedRect(ctx, trX, ry - trH / 2, trW, trH, 8);
+    const trX = boxX + 188, trW = boxW - 318, trH = 14;
+    traceRoundedRect(ctx, trX, ry - trH / 2, trW, trH, 7);
     ctx.fillStyle = th.track;
     ctx.fill();
 
     const fg = ctx.createLinearGradient(trX, 0, trX + trW, 0);
     fg.addColorStop(0, th.fill1);
     fg.addColorStop(1, th.fill2);
-    traceRoundedRect(ctx, trX, ry - trH / 2, Math.max(24, trW * (b.pct / 100)), trH, 8);
+    traceRoundedRect(ctx, trX, ry - trH / 2, Math.max(24, trW * (b.pct / 100)), trH, 7);
     ctx.fillStyle = fg;
     ctx.fill();
 
     ctx.textAlign = 'right';
     ctx.fillStyle = th.val;
-    ctx.font = '900 28px "Microsoft JhengHei", sans-serif';
+    ctx.font = '900 26px "Microsoft JhengHei", sans-serif';
     ctx.fillText(`${b.pct}%`, boxX + boxW - 34, ry);
   });
 
-  // 7. Bottom Serial + Real Scannable QR Code for songyundestiny.com
-  const serial = `NO. SY-LV${res.realm.idx + 1}-${String(res.pct).padStart(3, '0')}`;
-  const footY = 1742;
+  // 7. Bottom Serial (100% unified with 3D card year + serial!) + Crisp 375px-legible footer + Scannable QR Code
+  const serialText = `NO. ${snap.serial}`;
+  const qrSize = 112;
+  const maxFootW = (innerR - qrSize) - innerL - 22;
+  const footY = 1764;
   ctx.textAlign = 'left';
-  ctx.fillStyle = th.footMain;
-  ctx.font = '700 24px "Microsoft JhengHei", sans-serif';
-  ctx.fillText(`${serial} ｜ 掃碼測你的宋韻修行境階`, innerL, footY);
+  ctx.fillStyle = th.quote;
+  ctx.font = '800 29px "Consolas", "Microsoft JhengHei", monospace';
+  ctx.fillText(`${serialText} ｜ 掃碼測你的宋韻修行境階`, innerL, footY, maxFootW);
 
   ctx.fillStyle = th.kicker;
-  ctx.font = '800 25px "Microsoft JhengHei", sans-serif';
+  ctx.font = '800 29px "Microsoft JhengHei", sans-serif';
   const privMark = [currentSoulData.ziweiStar, currentSoulData.guestChar ? `「${currentSoulData.guestChar}」專屬` : ''].filter(Boolean).join(' · ');
-  ctx.fillText(`songyundestiny.com${privMark ? ' · ' + privMark : ''}`, innerL, footY + 42);
+  ctx.fillText(`songyundestiny.com${privMark ? ' · ' + privMark : ''}`, innerL, footY + 46, maxFootW);
 
-  const qrSize = 118;
-  drawScannableQrOnCanvas(ctx, innerR - qrSize, footY - 38, qrSize, th.qrFg, th.qrBg);
+  drawScannableQrOnCanvas(ctx, innerR - qrSize, 1732, qrSize, th.qrFg, th.qrBg);
 
-  return { canvas, res, th };
+  const exportFilename = snap.filename || `${currentSoulData.userName}_宋韻修行牌_${snap.year}${snap.solarTerm}_${th.styleTitle}_${snap.realm.seal}_${snap.dateStr}.png`;
+  return {
+    canvas,
+    res,
+    th,
+    filename: exportFilename,
+    meta: {
+      mode: snap.mode,
+      vaultSlotKey: snap.vaultSlotKey,
+      serial: snap.serial,
+      year: snap.year,
+      solarTerm: snap.solarTerm,
+      realmIdx: snap.realmIdx,
+      realmTitle: snap.realm.title,
+      pct: snap.pct,
+      scoreLine: pngScoreLine,
+      gatePct: gatePcts,
+      filename: exportFilename
+    },
+    artVersion: (resolver && resolver.ARTWORK_VERSION) || 'evo-v2',
+    artTier: artRes.sourceTier,
+    isExactArtwork: !!artRes.isExactArtwork,
+    artId: (artRes.meta && artRes.meta.id) || (stemKey && genderKey ? `${stemKey}_${genderKey}_lv${snap.realmIdx + 1}` : '')
+  };
 }
 
 async function downloadCultivationCardPng() {
   if (!currentSoulData || !currentCultAnswers.every(x => x > 0)) return;
-  if (activePreviewLockedRealm) {
+  const styleKey = activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
+  const snap = resolveActiveCardSnapshot(styleKey);
+  if (!snap) return;
+
+  if (snap.mode === 'preview') {
     resetPreviewRealmOn3D();
     return;
   }
-  const styleKey = activeSilkTarotStyle || currentSoulData.defaultSilkStyle || 'ivory';
-  const cacheKey = `${currentSoulData.birthKey}|${currentCultAnswers.join(',') }|${currentCultHonestyChoice}|${styleKey}`;
+  if (!snap.canExportPng) {
+    const warnMsg = snap.exportBlockReason || '⚠️ 此歷史藏卡資料不足，請先返回今次結果再儲存 PNG。';
+    document.querySelectorAll('[data-vault-msg="1"]').forEach(el => { el.textContent = warnMsg; });
+    document.querySelectorAll('[data-tarot-dl-btn="1"]').forEach(btn => {
+      btn.textContent = '⚠️ 歷史資料不足（請返回今次結果再儲存）';
+    });
+    return;
+  }
+
+  const cacheKey = buildTarotCacheKey(null, styleKey, snap);
   if (lastTarotCache.key === cacheKey && lastTarotCache.dataUrl) {
     const link = document.createElement('a');
     link.download = lastTarotCache.filename;
@@ -7126,12 +7754,22 @@ async function downloadCultivationCardPng() {
     link.click();
     return;
   }
-  const out = await renderCultivationTarotCanvas(styleKey);
+  const out = await renderCultivationTarotCanvas(styleKey, snap);
   if (!out) return;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  if (!out.isExactArtwork) {
+    document.querySelectorAll('[data-tarot-dl-btn="1"]').forEach(btn => {
+      const orig = btn.textContent;
+      btn.textContent = '⚠️ 原畫未能完整載入，請重試下載';
+      setTimeout(() => { if (!activePreviewLockedRealm) btn.textContent = orig; }, 2600);
+    });
+    return;
+  }
+  const dataUrl = out.canvas.toDataURL('image/png');
+  const filename = out.filename;
+  lastTarotCache = { key: cacheKey, dataUrl, filename };
   const link = document.createElement('a');
-  link.download = `${currentSoulData.userName}_宋韻修行牌_${out.th.styleTitle}_${out.res.realm.seal}_${todayStr}.png`;
-  link.href = out.canvas.toDataURL('image/png');
+  link.download = filename;
+  link.href = dataUrl;
   link.click();
 }
 
@@ -7261,6 +7899,7 @@ const BZ_PATTERN_DB = {
   '食神格': { quote:'《子平真詮》：「食神吐秀，福壽溫和，生財有道。」', text:'你靠創意、品味、教學表達、內容輸出或高質素專業服務自然吸引客源，唔使靠硬銷都令人信服。死穴係太重視舒服同節奏，唔夠狼性去搶大餅。' },
   '傷官格': { quote:'《子平真詮》：「傷官秀氣發越，唯無印制則傲物招非。」', text:'你才華鋒芒極露、點子犀利、極憎蠢規矩，適合個人品牌、創意總監、自由專業或技術專家。死穴係講嘢太直太串，喺死板機構打工好易得罪上司食悶虧。' },
   '建祿格': { quote:'《子平真詮》：「建祿自立，白手興家，喜財官食傷為用。」', text:'你係標準「靠自己雙手打江山」嘅獨立實幹派，自尊心強唔鐘意求人，一旦搵對發力方向（財官舞台）爆發力極強！死穴係固執主見太強、唔易聽人勸。' },
+  '雜氣比肩格': { quote:'《子平真詮》：「辰戌丑未四季雜氣，土厚藏珍，須觀透干與通關引化。」', text:'你生於四季土月且比肩得根，底氣紮實、耐壓能守，做實事踏實可靠不浮誇！死穴係過於慢熱固執、習慣自己硬頂，須配財官疏土或食傷洩秀方能打開更大格局。' },
   '陽刃格': { quote:'《子平真詮》：「陽刃幫身，有官殺制合則顯威權，無制則剛暴生災。」', text:'你氣魄同執行力極度剛猛、遇強越強，適合高壓衝刺、管理整頓或競爭極激烈嘅戰場！死穴係太硬碰硬、易衝動破財，必須用紀律規矩（官殺）約束自己。' },
   '月劫格': { quote:'《子平真詮》：「陰干月劫，無陽刃之暴，仍須官財食傷引化方成大用。」', text:'你表面比陽刃溫和靈活，骨子裡同樣主見強、唔服輸、有極強獨立意識與同儕競爭力！死穴係易因人情包袱、合夥分利或一時好勝而破耗，必須搵到清晰財官舞台發揮。' },
   '陽刃 / 月刃格': { quote:'《子平真詮》：「陽刃幫身，有官殺制合則顯威權，無制則剛暴生災。」', text:'你氣魄同執行力極度剛猛、遇強越強，適合高壓衝刺、管理整頓或競爭極激烈嘅戰場！死穴係太硬碰硬、易衝動破財，必須用紀律規矩（官殺）約束自己。' }
@@ -7566,7 +8205,8 @@ function buildDaYunReviews(bz, zw, p) {
     return withGong(palName);
   }
 
-  return bz.dayun.map(d => {
+  const dyList = (bz.dayun.length > 8 && p.flowYear >= bz.dayun[8].year) ? bz.dayun.slice(2, 10) : bz.dayun.slice(0, 8);
+  return dyList.map(d => {
     const stage = getAgeStage(d.age);
     const ssG = getShiShen(bz.dg, d.g);
     const zMain = CANG_GAN[d.z][0][0];
@@ -7696,22 +8336,37 @@ function switchTab(id, el) {
 
 function getInputPayload() {
   const calType = document.getElementById('inCalType').value;
-  let y = parseInt(document.getElementById('inYear').value);
-  let m = parseInt(document.getElementById('inMonth').value);
-  let d = parseInt(document.getElementById('inDay').value);
-  const isLeap = document.getElementById('inLeap').checked;
+  const origY = parseInt(document.getElementById('inYear').value, 10);
+  const origM = parseInt(document.getElementById('inMonth').value, 10);
+  const origD = parseInt(document.getElementById('inDay').value, 10);
+  const isLeap = !!document.getElementById('inLeap').checked;
+  let y = origY, m = origM, d = origD;
   if (calType === 'lunar') {
-    const s = lunarToSolar(y, m, d, isLeap);
+    const s = lunarToSolar(origY, origM, origD, isLeap);
+    if (!s) {
+      return { _invalidError: `農曆 ${origY} 年並沒有${isLeap ? '閏' : ''}${origM} 月 ${origD} 日，請核對農曆年份／閏月／日數後再試！` };
+    }
     y = s.year; m = s.month; d = s.day;
+  } else {
+    if (!validateSolarDate(origY, origM, origD)) {
+      return { _invalidError: `無效陽曆日期：${origY} 年 ${origM} 月並沒有 ${origD} 日，請檢查出生年月日（1901–2099）後再試！` };
+    }
   }
   const timeMode = (document.getElementById('inTimeMode')||{}).value || 'exact';
   const shichen = (document.getElementById('inShichen')||{}).value || '12:00';
-  const timeVal = timeMode === 'shichen' ? shichen : document.getElementById('inTime').value;
+  const timeVal = timeMode === 'shichen' ? shichen : (document.getElementById('inTime').value || '12:00');
   const [hr, mn] = timeVal.split(':').map(Number);
-  const lon = parseFloat(document.getElementById('inLon').value) || 114.17;
-  const useTrueSolar = timeMode === 'shichen' ? false : document.getElementById('inTrueSolar').checked;
+  if (!Number.isFinite(hr) || !Number.isFinite(mn) || hr < 0 || hr > 23 || mn < 0 || mn > 59) {
+    return { _invalidError: '請輸入有效嘅出生時間（00:00 – 23:59）。' };
+  }
+  const rawLon = parseFloat(document.getElementById('inLon').value);
+  const lon = Number.isFinite(rawLon) ? Math.max(-180, Math.min(180, rawLon)) : 114.17;
+  const tz = ((document.getElementById('inTz')||{}).value || '').trim() || 'Asia/Hong_Kong';
+  const cityKey = (document.getElementById('inCityPreset')||{}).value || 'hk';
+  const cityLabel = CITY_TZ_PRESETS[cityKey]?.label || `自訂（${lon.toFixed(2)}° / ${tz}）`;
+  const useTrueSolar = timeMode === 'shichen' ? false : !!document.getElementById('inTrueSolar').checked;
   const gender = document.getElementById('inGender').value;
-  const flowYear = parseInt(document.getElementById('inFlowYear').value) || 2027;
+  const flowYear = parseInt(document.getElementById('inFlowYear').value, 10) || 2027;
   const nameEl = document.getElementById('inName');
   let rawName = (nameEl?.value || '').trim();
   const dateLabel = `${y}-${m}-${d}`;
@@ -7727,12 +8382,30 @@ function getInputPayload() {
     qFocus: (document.getElementById('qFocus')||{}).value || 'all',
     qRecent: (document.getElementById('qRecent')||{}).value || ''
   };
-  return { name, calType, y, m, d, hr, mn, lon, useTrueSolar, timeMode, shichen, gender, flowYear, intake };
+  const payload = {
+    name, calType, y, m, d, hr, mn, lon, tz, cityKey, cityLabel, useTrueSolar, timeMode, shichen, gender, flowYear, intake,
+    rawCal: { calType, y: origY, m: origM, d: origD, isLeap }
+  };
+  payload.profileId = `${name}|${buildChartIdentityKey(payload)}`;
+  return payload;
+}
+
+function showInputValidationError(msg) {
+  alert('⚠️ ' + msg);
 }
 
 function runAnalysis(customPayload = null) {
   const p = customPayload || getInputPayload();
-  const bz = calcBaZi(p.y, p.m, p.d, p.hr, p.mn, p.lon, p.useTrueSolar, p.gender);
+  if (!p || p._invalidError) {
+    showInputValidationError(p?._invalidError || '出生資料格式有誤，請檢查後重試。');
+    return false;
+  }
+  tarotPreviewReqId++;
+  destroyAllLive3DTarotMounts();
+  activeTarot3DBackSide = false;
+  resetTarotDisplayState();
+  lastTarotCache = { key: '', dataUrl: '', filename: '' };
+  const bz = calcBaZi(p.y, p.m, p.d, p.hr, p.mn, p.lon, p.useTrueSolar, p.gender, p.tz || '');
   const zw = calcZiWei(bz, p.flowYear);
   const thesis = buildMasterThesis(bz, zw, p);
   currentResult = { p, bz, zw, thesis };
@@ -7742,6 +8415,7 @@ function runAnalysis(customPayload = null) {
   renderBeginnerTab(p, bz, zw, thesis);
   if (typeof renderZeDayNamingTab === 'function') renderZeDayNamingTab(p, bz, zw);
   refreshAiPreview();
+  return true;
 }
 
 function renderBaZiTab(p, bz, zw, thesis) {
@@ -7881,7 +8555,7 @@ function renderBaZiTab(p, bz, zw, thesis) {
     <div id="baziWxGuideHost">${buildWxMasterGuideHtml(p, bz, bz.primaryWx)}</div>
 
     <div class="section dayun-section">
-      <h3>⏳ 一生 8 步十年大運逐一詳批（${bz.forward ? '順排' : '逆排'}・約 ${bz.startAgeExact} 歲起運<span class="no-print">・撳上面方格可跳轉</span>）</h3>
+      <h3>⏳ 一生十年大運逐一詳批（${bz.forward ? '順排' : '逆排'}・約 ${bz.startAgeExact} 歲起運，${bz.startDateObj ? `${bz.startDateObj.year}年${bz.startDateObj.month}月交運` : `${bz.startYear}年交運`}<span class="no-print">・撳上面方格可跳轉</span>）</h3>
       <div class="dayun-strip" style="margin-bottom:16px;">${dyStripHtml}</div>
       <div class="alert-list">${dyDetailHtml}</div>
     </div>
@@ -8122,7 +8796,7 @@ function renderFlowTab(p, bz, zw) {
     `;
     return;
   }
-  const curDY = bz.dayun.find(d => fy >= d.year && fy <= d.year + 9) || bz.dayun[0];
+  const curDY = getActiveDaYun(bz, fy);
   const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz], bz.favWx, bz.avoidWx);
   const fgSS = getShiShen(bz.dg, fg);
   const fgFav = bz.favWx.includes(GAN_WX[fg]), fzFav = bz.favWx.includes(ZHI_WX[fz]);
@@ -8295,16 +8969,37 @@ function loadDB() {
   try { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); } catch { return []; }
 }
 function writeDB(arr) {
-  localStorage.setItem(DB_KEY, JSON.stringify(arr));
-  renderDB();
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(arr));
+    renderDB();
+    return true;
+  } catch (err) {
+    console.warn('localStorage write skipped:', err);
+    try { renderDB(); } catch (_) {}
+    return false;
+  }
 }
+let lastStorageNoticeShown = false;
 function saveProfile() {
   const p = getInputPayload();
+  if (!p || p._invalidError) {
+    showInputValidationError(p?._invalidError || '出生資料格式有誤，請檢查後重試。');
+    return false;
+  }
+  // Always run analysis FIRST so storage quota/privacy restrictions NEVER block chart generation!
+  const ok = runAnalysis(p);
+  if (!ok) return false;
   const db = loadDB();
-  const idx = db.findIndex(x => x.name === p.name);
+  const pid = p.profileId || `${p.name}|${buildChartIdentityKey(p)}`;
+  const idx = db.findIndex(x => (x.profileId || `${x.name}|${buildChartIdentityKey(x)}`) === pid);
   if (idx >= 0) db[idx] = p; else db.push(p);
-  writeDB(db);
-  runAnalysis(p);
+  const saved = writeDB(db);
+  if (!saved && !lastStorageNoticeShown) {
+    lastStorageNoticeShown = true;
+    const msgEl = document.getElementById('ritualExportMsg') || document.getElementById('inkExportMsg');
+    if (msgEl) msgEl.textContent = 'ℹ️ 本機瀏覽器儲存空間受限：本次命盤仍可完整瀏覽，但未能自動儲存歷史紀錄。';
+  }
+  return true;
 }
 function deleteProfile(idx, e) {
   e.stopPropagation();
@@ -8314,7 +9009,7 @@ function deleteProfile(idx, e) {
 }
 function clearDB() {
   if (!confirm('確定要清空本機所有已儲存命盤記錄？')) return;
-  localStorage.removeItem(DB_KEY);
+  try { localStorage.removeItem(DB_KEY); } catch (_) {}
   renderDB();
 }
 function loadProfileToForm(idx) {
@@ -8334,7 +9029,9 @@ function loadProfileToForm(idx) {
     if (p.shichen && document.getElementById('inShichen')) document.getElementById('inShichen').value = p.shichen;
     toggleTimeMode();
   }
-  document.getElementById('inLon').value = p.lon;
+  document.getElementById('inLon').value = Number.isFinite(Number(p.lon)) ? p.lon : 114.17;
+  if (document.getElementById('inTz')) document.getElementById('inTz').value = p.tz || 'Asia/Hong_Kong';
+  if (document.getElementById('inCityPreset')) document.getElementById('inCityPreset').value = p.cityKey || 'custom';
   document.getElementById('inTrueSolar').checked = p.useTrueSolar;
   document.getElementById('inFlowYear').value = p.flowYear || 2027;
   const ik = p.intake || {};
@@ -8435,7 +9132,7 @@ function evalYearState(bz, year) {
   const goodRels = rels.filter(r => r.t === 'good');
   let pts = 60 + (gFav ? 12 : gAvd ? -10 : 0) + (zFav ? 16 : zAvd ? -12 : 0) - badRels.length * 10 + goodRels.length * 6;
   pts = Math.max(20, Math.min(95, pts));
-  const curDY = bz.dayun.find(d => year >= d.year && year < d.year + 10) || bz.dayun[0];
+  const curDY = getActiveDaYun(bz, year);
   const dyFav = bz.favWx.includes(GAN_WX[curDY.g]) || bz.favWx.includes(ZHI_WX[curDY.z]);
   const dyAvd = bz.avoidWx.includes(GAN_WX[curDY.g]) && bz.avoidWx.includes(ZHI_WX[curDY.z]);
   const dyStatus = dyAvd ? '偏逆水（磨練抗壓期）' : dyFav ? '偏順水（助力起飛期）' : '平穩過渡期';
@@ -10747,7 +11444,7 @@ function buildCompatTongGuanHtml(pA, bzA, pB, bzB, relType, totalScore, dayStemC
 // ============================================================================
 function scoreOnePersonMonth(bz, zw, flowYear, m, mg, mz) {
   const fz = zw.fyZhi;
-  const curDY = bz.dayun.find(d => flowYear >= d.year && flowYear <= d.year + 9) || bz.dayun[0];
+  const curDY = getActiveDaYun(bz, flowYear);
   const zwZ = (zw.doujun + m - 1) % 12;
   const zwP = zw.palaces[zwZ];
   const mSH = SIHUA[GAN[zwP.gan]];
@@ -11076,7 +11773,7 @@ const CROSSROADS_META = [
 
 function evaluateCrossroads(scenarioKey, p, bz, zw, months, top3M, low3M) {
   const fy = p.flowYear, fg = zw.fyGan, fz = zw.fyZhi;
-  const curDY = bz.dayun.find(d => fy >= d.year && fy <= d.year + 9) || bz.dayun[0];
+  const curDY = getActiveDaYun(bz, fy);
   const dyFav = bz.favWx.includes(GAN_WX[curDY.g]) || bz.favWx.includes(ZHI_WX[curDY.z]);
   const dyAvd = bz.avoidWx.includes(GAN_WX[curDY.g]) && bz.avoidWx.includes(ZHI_WX[curDY.z]);
   const yrFav = bz.favWx.includes(GAN_WX[fg]) || bz.favWx.includes(ZHI_WX[fz]);
@@ -11222,12 +11919,12 @@ function loadAction90State() {
   try { return JSON.parse(localStorage.getItem(ACTION90_KEY) || '{}'); } catch { return {}; }
 }
 function getAction90ProfileSig(p) {
-  return `${p.name}_${p.y}_${p.m}_${p.d}_${p.gender}_${p.flowYear}`;
+  return `${buildChartIdentityKey(p)}_${p.flowYear}`;
 }
 function toggleAction90Check(cardId) {
   const st = loadAction90State();
   st[cardId] = !st[cardId];
-  localStorage.setItem(ACTION90_KEY, JSON.stringify(st));
+  try { localStorage.setItem(ACTION90_KEY, JSON.stringify(st)); } catch (_) {}
   if (!lastEasyReportData) return;
   const { p, bz, zw, months } = lastEasyReportData;
   const html = build90DayCardsHtml(p, bz, zw, months);
@@ -11632,7 +12329,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
 
   // 3. 指定流年 12 個月紅綠燈柱狀圖（與 Tab 3 同源算法）
   const fy = p.flowYear, fg = zw.fyGan, fz = zw.fyZhi;
-  const curDY = bz.dayun.find(d => fy >= d.year && fy <= d.year + 9) || bz.dayun[0];
+  const curDY = getActiveDaYun(bz, fy);
   const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285,315];
   const mStartG = (fg % 5) * 2 + 2;
   const mNames = ['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一','十二'];
@@ -12023,6 +12720,8 @@ function syncProToRitualForm() {
   setRitualTimeMode(document.getElementById('inTimeMode')?.value || 'exact');
   mapVal('inTime', 'rTime');
   mapVal('inShichen', 'rShichen');
+  mapVal('inCityPreset', 'rCityPreset');
+  mapVal('inTz', 'rTz');
   mapVal('inLon', 'rLon');
   if (document.getElementById('rTrueSolar') && document.getElementById('inTrueSolar')) {
     document.getElementById('rTrueSolar').checked = document.getElementById('inTrueSolar').checked;
@@ -12057,6 +12756,8 @@ function syncRitualToProForm() {
   mapVal('rTime', 'inTime');
   mapVal('rShichen', 'inShichen');
   toggleTimeMode();
+  mapVal('rCityPreset', 'inCityPreset');
+  mapVal('rTz', 'inTz');
   mapVal('rLon', 'inLon');
   if (document.getElementById('inTrueSolar') && document.getElementById('rTrueSolar')) {
     document.getElementById('inTrueSolar').checked = document.getElementById('rTrueSolar').checked;
@@ -12144,7 +12845,7 @@ function renderRitualOverview() {
   const inkHtml = buildInkGalleryHtml(p, bz, zw, thesis, 'inkGalleryImgRitual');
   const crHtml = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
   const a90Html = build90DayCardsHtml(p, bz, zw, months);
-  if (!currentSoulData || currentSoulData.birthKey !== `${p.y}-${p.m}-${p.d}-${p.hr}-${p.gender}`) {
+  if (!currentSoulData || currentSoulData.birthKey !== buildChartIdentityKey(p)) {
     currentSoulData = buildSoulPortraitAndCultivation(p, bz, zw);
     currentQuizSession = buildRandomizedQuizSession(currentSoulData);
     currentCultAnswers = [0, 0, 0];
@@ -12221,11 +12922,8 @@ function renderRitualOverview() {
 function submitRitualForm() {
   syncRitualToProForm();
   const autoSave = document.getElementById('rAutoSave')?.checked;
-  if (autoSave) {
-    saveProfile();
-  } else {
-    runAnalysis();
-  }
+  const ok = autoSave ? saveProfile() : runAnalysis();
+  if (!ok) return;
   runInkBloomTransition(() => {
     renderRitualOverview();
     goRitualStep(3);
@@ -12241,7 +12939,7 @@ function quickLoadRitualProfile(idx) {
 
 function enterProMode(tabId = 't-easy', rememberPro = false) {
   document.body.classList.remove('ritual-active');
-  if (rememberPro) localStorage.setItem(RITUAL_MODE_KEY, 'pro');
+  if (rememberPro) { try { localStorage.setItem(RITUAL_MODE_KEY, 'pro'); } catch (_) {} }
   switchTab(tabId || 't-easy');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (activeTarot3DMounts.size) {
@@ -12250,7 +12948,7 @@ function enterProMode(tabId = 't-easy', rememberPro = false) {
 }
 
 function openRitualMode() {
-  localStorage.setItem(RITUAL_MODE_KEY, 'ritual');
+  try { localStorage.setItem(RITUAL_MODE_KEY, 'ritual'); } catch (_) {}
   syncProToRitualForm();
   renderRitualSavedStrip();
   document.body.classList.add('ritual-active');
@@ -13192,7 +13890,8 @@ function runZeDayScan() {
   const ptHost = document.getElementById('publicPricingTabHost');
   if (ptHost && typeof buildPricingTabHtml === 'function') ptHost.innerHTML = buildPricingTabHtml();
   renderRitualSavedStrip();
-  const pref = localStorage.getItem(RITUAL_MODE_KEY);
+  let pref = null;
+  try { pref = localStorage.getItem(RITUAL_MODE_KEY); } catch (_) {}
   if (pref !== 'pro') {
     document.body.classList.add('ritual-active');
     syncProToRitualForm();

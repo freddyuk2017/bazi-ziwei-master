@@ -33,7 +33,9 @@
     ren:{wx:'喜土・築堤成河',color:'大地棕・暖黃',dir:'西南・東北',noble:'屬龍・屬狗'},
     gui:{wx:'喜金・發源清流',color:'純白・香檳金',dir:'正西・西北',noble:'屬猴・屬雞'}
   };
-  const dir=new URL('evo/',document.currentScript?.src||document.baseURI);
+  const scriptDir=new URL('./',document.currentScript?.src||document.baseURI);
+  const dir=new URL('evo-v2/',scriptDir);
+  const dirLegacy=new URL('evo/',scriptDir);
   const ranks=['一境','二境','三境','四境'];
   const verses=[
     ['心有稜角未曾藏，見山仍是山；','知己所短，方能踏出第一步。'],
@@ -180,44 +182,35 @@
     dot(c,-26,0,2.8,color);dot(c,26,0,2.8,color);
     c.restore();
   }
-  // Song dynasty arch spandrel clouds (拱門頂部暗金祥雲紋) drawn cleanly outside the arch aperture
+  // Song dynasty gentle palace arch spandrels (宋代寬肩圓拱頂部暗金祥雲紋) drawn cleanly outside the arch aperture
   function archSpandrels(c,p,l){
     if(!l)return;
     const isJade=p===palettes.jade;
     const col=l===3?(isJade?'#f5da8e':'#a8741c'):l===2?(isJade?'#e2bc6b':'#9c6b1c'):p.line;
-    const alpha=[0,.26,.54,.76][l];
+    const alpha=[0,.28,.56,.78][l];
     c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';
     for(const dir of [1,-1]){
-      c.save();c.translate(540,185);c.scale(dir,1);
-      // Graceful layered Song auspicious cloud scrolls hugging the left/right arch spandrels
-      c.lineWidth=l===3?3.4:2.6;
-      c.stroke(new Path2D('M-458 28 C-424 14,-386 20,-368 42 C-352 62,-324 58,-312 38 C-298 16,-262 18,-248 40 C-238 56,-254 74,-274 68 C-288 64,-284 48,-270 50'));
-      c.stroke(new Path2D('M-452 92 C-426 76,-394 84,-384 106 C-376 124,-396 138,-412 126 C-422 118,-412 104,-398 108'));
-      c.lineWidth=l===3?2.5:1.9;
-      c.stroke(new Path2D('M-458 156 C-434 146,-414 162,-420 184 C-426 202,-448 202,-452 186'));
-      c.stroke(new Path2D('M-346 16 C-328 2,-298 4,-286 20'));
+      c.save();c.translate(540,166);c.scale(dir,1);
+      c.lineWidth=l===3?2.8:2.1;
+      c.stroke(new Path2D('M-458 18 C-436 8,-408 12,-396 28 C-386 42,-402 52,-414 44'));
+      c.stroke(new Path2D('M-458 92 C-444 82,-430 94,-434 114 C-438 132,-454 134,-458 120'));
       if(l>=2){
-        // Delicate Ruyi head curl + pearl/gold star motes inside spandrel
-        c.stroke(new Path2D('M-446 56 Q-408 42,-376 68 Q-356 84,-340 72'));
-        c.stroke(new Path2D('M-460 222 C-444 214,-432 228,-438 244'));
-        dot(c,-304,18,l===3?4:3,col);
-        dot(c,-426,48,l===3?3.6:2.6,col);
-        dot(c,-366,94,l===3?3.2:2.4,col);
+        c.stroke(new Path2D('M-456 260 Q-436 286,-452 318 M-456 760 Q-436 786,-452 818'));
+        dot(c,-444,190,l===3?3.4:2.5,col);
+        dot(c,-444,540,l===3?3.6:2.6,col);
+        dot(c,-444,920,l===3?3.4:2.5,col);
       }
       if(l===3){
-        // Extra imperial filigree mist curls + luminous star dots
-        c.stroke(new Path2D('M-228 22 C-204 10,-176 14,-166 28 C-158 38,-172 48,-182 40'));
-        c.stroke(new Path2D('M-456 276 Q-440 264,-444 294'));
-        dot(c,-196,18,3.2,'#fff5cc');
-        dot(c,-412,158,3,'#fff5cc');
+        dot(c,-414,22,3.2,'#fff5cc');
+        dot(c,-444,370,3,'#fff5cc');
+        dot(c,-444,710,3,'#fff5cc');
       }
       c.restore();
     }
-    // Outer beaded halo hugging the curved arch crown on Lv.3 & Lv.4
     if(l>=2){
-      c.beginPath();c.arc(540,666,484,PI*1.04,PI*1.96);
-      c.setLineDash(l===3?[4,9]:[2,11]);c.lineWidth=l===3?3.2:2.2;c.stroke();c.setLineDash([]);
-      ruyiClasp(c,540,180,0,l===3?.72:.55,col,l===3?'#fff6cc':col);
+      c.beginPath();c.ellipse(540,242,430,86,0,PI*1.03,PI*1.97);
+      c.setLineDash(l===3?[4,9]:[2,11]);c.lineWidth=l===3?3:2.1;c.stroke();c.setLineDash([]);
+      ruyiClasp(c,540,152,0,l===3?.68:.52,col,l===3?'#fff6cc':col);
     }
     c.restore();
   }
@@ -330,56 +323,62 @@
     return Array.from(s)[0].toUpperCase();
   }
   function footer(c,o,p,back=false){
-    const id=o.serial||'SY-'+o.year+'-LV'+(o.realmIdx+1)+'-'+String(o.pct).padStart(3,'0');
+    const isPreview=o.displayMode==='preview'||!!o.isPreview;
+    const id=isPreview
+      ? ('PREVIEW · LV'+(o.realmIdx+1)+' · 非正式藏號')
+      : ('NO. '+(o.serial||'SY-'+o.year+'-LV'+(o.realmIdx+1)+'-'+String(o.pct??0).padStart(3,'0')));
     const starTxt=o.ziweiStar?o.ziweiStar+' · ':'';
-    label(c,'NO. '+id+(back?'  ·  '+starTxt+stems[o.stem]:''),114,1776,34,p.ink,'Consolas,monospace','left',back?876:716);
-    label(c,back?'玄機合參・宋韻命格館':'songyundestiny.com  ·  '+starTxt+stems[o.stem],114,1826,35,p.muted,'Georgia,'+song,'left',696);
-    if(back){label(c,'雙面古絹立體藏品',966,1826,32,p.muted,song,'right');return}
+    const subCol=p===palettes.jade?'#eadbb7':'#523e1f';
+    bold(c,id+(back&&!isPreview?' · '+starTxt+stems[o.stem]:''),106,1762,38,isPreview?(p===palettes.jade?'#f5cb6e':'#9e2a1e'):p.ink,'left',back?864:710,'Consolas,'+song);
+    bold(c,back?'玄機合參・宋韻命格館':'songyundestiny.com · '+starTxt+stems[o.stem],106,1822,36,subCol,'left',back?520:706,'Georgia,'+song);
+    if(back){bold(c,isPreview?'預覽模式・非正式藏品':'雙面古絹立體藏品',972,1822,33,subCol,'right',340,song);return}
     rect(c,830,1718,132,132,7,'#fff7e1');rect(c,830,1718,132,132,7,p.line,2);
     c.fillStyle='#201910';qr.forEach((row,y)=>[...row].forEach((b,x)=>{if(b==='1')c.fillRect(846+4*x,1734+4*y,4,4)}));
   }
-  // Privacy-safe personal mark: single name char + ZiWei main star (zero full name / zero full BaZi leak)
+  // Privacy-safe personal mark placed cleanly in the title band beside the vermilion realm seal (ZERO artwork overlap!)
   function personalColophon(c,o,p){
     const ch=o.guestChar||guestSingleChar(o.userName);
     const star=String(o.ziweiStar||'').trim();
     if(!ch&&!star)return;
     const isJade=p===palettes.jade;
-    // Place an elegant antique Song vertical plaque on the top-right inside arch margin (clean sky area)
-    const x=916,yTop=496;
+    const x=846,cy=1408;
     c.save();
-    // Subtle translucent parchment backing so calligraphy stays legible on any sky tone
-    rect(c,x-32,yTop-24,64,star?276:152,14,isJade?'#102325b8':'#f8f0dcbf');
-    rect(c,x-32,yTop-24,64,star?276:152,14,p.line+'99',1.6);
+    rect(c,x-36,cy-52,72,104,12,isJade?'#0e2427cc':'#fbf3e0d8');
+    rect(c,x-36,cy-52,72,104,12,p.line+'99',1.6);
     const colInk=isJade?'#f6e5bc':'#3c2814';
-    let cy=yTop+8;
-    if(star){
-      const starChars=Array.from(star).slice(0,4);
-      starChars.forEach(v=>{label(c,v,x,cy,30,colInk,kai);cy+=34;});
-      cy+=6;
-    }
-    if(ch){
-      // Mini vermilion single-character personal seal (私印)
-      const sw=44,sh=44;
-      rect(c,x-sw/2,cy-6,sw,sh,7,'#a82d1e');
-      rect(c,x-sw/2+3,cy-3,sw-6,sh-6,5,'#f7dfbe',1.5);
-      bold(c,ch,x,cy+17,29,'#fff5e2','center',36,kai);
+    if(star&&ch){
+      bold(c,star.slice(0,2),x,cy-31,24,colInk,'center',62,kai);
+      bold(c,star.slice(2,4)||stems[o.stem],x,cy-7,24,colInk,'center',62,kai);
+      rect(c,x-18,cy+8,36,36,6,'#a82d1e');
+      rect(c,x-15,cy+11,30,30,4,'#f7dfbe',1.3);
+      bold(c,ch,x,cy+27,24,'#fff5e2','center',28,kai);
+    }else if(star){
+      bold(c,star.slice(0,2),x,cy-18,25,colInk,'center',62,kai);
+      bold(c,star.slice(2,4)||'本命',x,cy+18,25,colInk,'center',62,kai);
+    }else if(ch){
+      rect(c,x-22,cy-22,44,44,7,'#a82d1e');
+      rect(c,x-19,cy-19,38,38,5,'#f7dfbe',1.5);
+      bold(c,ch,x,cy+1,29,'#fff5e2','center',36,kai);
     }
     c.restore();
   }
-  // Tasteful diagonal Song ink watermark when previewing an unlocked higher realm (anti-screenshot-fake)
-  function previewWatermark(c,o){
-    if(!o.isPreview)return;
+  // Tasteful diagonal Song ink watermark on BOTH front & back during preview mode (anti-screenshot-fake)
+  function previewWatermark(c,o,back=false){
+    const isPreview=o.displayMode==='preview'||!!o.isPreview;
+    if(!isPreview)return;
+    const isLocked=o.isLockedPreview!==undefined?!!o.isLockedPreview:!o.isRevisitPreview;
     c.save();
-    c.translate(W/2,H*0.44);
+    c.translate(W/2,back?H*0.50:H*0.44);
     c.rotate(-0.34);
-    rect(c,-420,-78,840,156,22,'rgba(24,18,12,0.58)');
-    rect(c,-408,-66,816,132,16,'rgba(242,208,132,0.72)',3);
-    bold(c,'僅 供 預 覽 ・ 待 修 解 鎖',0,-12,56,'#fff4d2','center',760,kai);
-    label(c,o.previewHint||'修行達標即自動解鎖此境閃卡並移除水印',0,40,28,'#edd498',song,'center',760);
+    rect(c,-420,-80,840,160,22,isLocked?'rgba(24,18,12,0.62)':'rgba(32,26,18,0.52)');
+    rect(c,-408,-68,816,136,16,'rgba(242,208,132,0.78)',3);
+    bold(c,isLocked?'僅 供 預 覽 ・ 待 修 解 鎖':'境 階 重 溫 ・ 預 覽 樣 本',0,-14,54,'#fff4d2','center',760,kai);
+    label(c,o.previewHint||'修行達標即自動解鎖此境閃卡並移除水印',0,40,29,'#f2d89b',song,'center',760);
     c.restore();
   }
   function heading(c,o,p,back=false){
-    const l=o.realmIdx,s=back?o.year+' '+(o.solarTerm||'冬至')+'・'+ranks[l]:tiers[l][4];
+    const l=o.realmIdx,isPreview=o.displayMode==='preview'||!!o.isPreview;
+    const s=back?(isPreview?'預覽樣本・'+ranks[l]:o.year+' '+(o.solarTerm||'冬至')+'・'+ranks[l]):tiers[l][4];
     const w=back?348:[250,270,348,316][l],x=968-w;
     bold(c,back?'修行印譜・背面詳錄':'玄機合參・宋韻修行牌',114,111,38,p.ink,'left',494);
     c.save();
@@ -393,68 +392,96 @@
     rect(c,x,y,w,h,22,p===palettes.jade?'#07191c70':'#fff9e86b');
     rect(c,x,y,w,h,22,p.line+'88',2);
   }
+  // Gentle Song Palace Arch (x:122..958 w=836, y:166..1340 h=1174, crown ry=76) — preserves Phoenix/Dragon/Moon & grounded feet!
   function arch(c){
-    c.beginPath();c.moveTo(70,666);c.arc(540,666,470,PI,2*PI);
-    c.lineTo(1010,1309);c.quadraticCurveTo(1010,1344,975,1344);
-    c.lineTo(105,1344);c.quadraticCurveTo(70,1344,70,1309);c.closePath();
+    c.beginPath();
+    c.moveTo(122,242);
+    c.ellipse(540,242,418,76,0,PI,2*PI);
+    c.lineTo(958,1316);
+    c.quadraticCurveTo(958,1340,934,1340);
+    c.lineTo(146,1340);
+    c.quadraticCurveTo(122,1340,122,1316);
+    c.closePath();
   }
   function front(c,o,p){
     const l=o.realmIdx;
+    const isPreview=o.displayMode==='preview'||!!o.isPreview;
+    const isLocked=o.isLockedPreview!==undefined?!!o.isLockedPreview:(isPreview&&!o.isRevisitPreview);
+    const realPct=Number.isFinite(o.actualPct)?o.actualPct:o.pct;
+    const unlockNeed=o.unlockNeed||(l===1?'40%':l===2?'64%':l===3?'88%':'起始境階');
     silk(c,p);weave(c,l);border(c,p,l);archSpandrels(c,p,l);heading(c,o,p);
-    // The transparent aperture reveals the separate, origin-safe painting plane.
-    arch(c);c.save();c.clip();c.clearRect(65,188,950,1164);
-    // Leave the two low, left-hand warrior silhouettes outside the dark caption wash.
-    const inset=o.captionInset===true;
-    c.fillStyle=inset
-      ?grad(c,430,1010,538,1304,['#11121000','#14131055','#161613b0','#171510e0'])
-      :grad(c,0,945,0,1345,['#11121000','#14131025','#16161398','#171510ec']);
-    c.fillRect(66,188,950,1164);c.restore();
-    arch(c);c.strokeStyle=l===3?'#dda431':p.line;c.lineWidth=[2,3,3,5][l];c.stroke();
-    c.save();c.shadowColor='#090706';c.shadowBlur=8;
-    bold(c,'Lv.'+(l+1)+' / 4  ・  先天死穴已化 '+o.pct+'%',inset?417:115,1173,inset?36:40,'#ffe6a9','left',inset?454:730,'Georgia,'+song);
-    bold(c,ranks[l]+'・'+tiers[l][3],inset?414:113,1260,inset?64:76,'#fffae5','left',inset?457:737);
-    c.restore();seal(c,tiers[l][5],928,1234,82,148,true,false,p);
+    // Open unobstructed transparent aperture for the Song-Ink-80 painting plane (ZERO dark smudge / ZERO text over art!)
+    arch(c);c.save();c.clip();c.clearRect(118,162,844,1184);c.restore();
+    arch(c);c.strokeStyle=l===3?'#dda431':p.line;c.lineWidth=[2.5,3,3.5,5][l];c.stroke();
+    // Clean Song title & vermilion seal band right below the arch (y=1356..1460)
+    let scoreLine;
+    if(isPreview){
+      scoreLine=isLocked
+        ? ('Lv.'+(l+1)+' / 4 ・ 預覽目標｜當前 '+realPct+'%（達 '+unlockNeed+' 解鎖）')
+        : ('Lv.'+(l+1)+' / 4 ・ 境階重溫｜當前真實 '+realPct+'%');
+    }else if(o.displayMode==='vault'){
+      scoreLine='Lv.'+(l+1)+' / 4 ・ '+o.year+(o.solarTerm||'')+' 藏品｜'+(Number.isFinite(o.pct)?('先天死穴已化 '+o.pct+'%'):'歷史紀錄');
+    }else{
+      scoreLine='Lv.'+(l+1)+' / 4  ・  先天死穴已化 '+o.pct+'%';
+    }
+    const scoreCol=p===palettes.jade?'#f0d48e':'#7a5012';
+    bold(c,scoreLine,104,1376,33,scoreCol,'left',688,'Georgia,'+song);
+    bold(c,ranks[l]+'・'+tiers[l][3],104,1428,58,p.ink,'left',690,kai);
     personalColophon(c,o,p);
+    seal(c,tiers[l][5],934,1408,68,108,true,false,p);
     const active=p===palettes.jade?'#ffda87':'#884e0a';
     ranks.forEach((name,i)=>{
-      const x=96+267*i,y=1439;
+      const x=96+267*i,y=1492;
       if(i<3)line(c,x+126,y,x+236,y,i<l?p.gold:p.line+'8a',i<l?4:2);
       if(i===l){
         c.save();c.shadowColor='#f5ba42';c.shadowBlur=19;
-        dot(c,x,y,22,'#edb33d69');dot(c,x,y,20,'#edc261',3);c.restore();
+        dot(c,x,y,20,'#edb33d69');dot(c,x,y,18,'#edc261',3);c.restore();
       }
-      dot(c,x,y,12,i<=l?'#d69c2b':p.muted+'8c',i<=l?0:2.5);
-      bold(c,name,x+29,y+2,i===l?40:37,i<=l?active:p.muted+'c4');
+      dot(c,x,y,11,i<=l?'#d69c2b':p.muted+'8c',i<=l?0:2.5);
+      bold(c,name,x+28,y+2,i===l?38:35,i<=l?active:p.muted+'c4');
     });
-    panel(c,70,1521,940,180,p);
+    panel(c,70,1532,940,164,p);
     const lines=Array.isArray(o.quote)&&o.quote.length===2?o.quote:verses[l];
-    lines.forEach((s,i)=>bold(c,(i?'':'「')+s+(i?'」':''),540,1579+65*i,40,p.ink,'center',869));
+    lines.forEach((s,i)=>bold(c,(i?'':'「')+s+(i?'」':''),540,1586+58*i,38,p.ink,'center',869));
     footer(c,o,p);
-    previewWatermark(c,o);
+    previewWatermark(c,o,false);
   }
   function reverse(c,o,p){
     const l=o.realmIdx,bright=p===palettes.jade?'#f0bd56':'#b57815';
+    const isPreview=o.displayMode==='preview'||!!o.isPreview;
+    const isLocked=o.isLockedPreview!==undefined?!!o.isLockedPreview:(isPreview&&!o.isRevisitPreview);
+    const realPct=Number.isFinite(o.actualPct)?o.actualPct:o.pct;
+    const unlockNeed=o.unlockNeed||(l===1?'40%':l===2?'64%':l===3?'88%':'起始境階');
     silk(c,p);weave(c,l);border(c,p,l);heading(c,o,p,true);
     const block=(y,h,title,detail)=>{
       panel(c,70,y,940,h,p);
-      bold(c,title,105,y+64,40,p.ink,'left',574);
-      label(c,detail,974,y+65,35,p.muted,song,'right',352);
+      bold(c,title,105,y+64,40,p.ink,'left',530);
+      bold(c,detail,974,y+65,33,p===palettes.jade?'#e7d5ac':'#6a522c','right',396,song);
     };
-    block(192,435,'一、三關修行刻度','先天死穴已化 '+o.pct+'%');
+    const gateDetail=isPreview
+      ? (isLocked?('預覽｜當前 '+realPct+'%（達 '+unlockNeed+' 解鎖）'):('境階重溫｜當前真實 '+realPct+'%'))
+      : (Number.isFinite(o.pct)?('先天死穴已化 '+o.pct+'%'):'歷史資料未存');
+    block(192,435,'一、三關修行刻度',gateDetail);
+    const hasGateData=Array.isArray(o.gatePct)&&o.gatePct.length===3;
     ['命格','事業','心境'].forEach((name,i)=>{
-      const y=331+i*101,locked=o.isPublicFree&&i>0;
-      const value=Math.round(clamp(o.gatePct?.[i]??100*(o.scores?.[i]??0)/(o.gateMax||3),0,100));
+      const y=331+i*101;
+      const locked=isPreview||(o.isPublicFree&&i>0);
+      const missing=!locked&&o.displayMode==='vault'&&!hasGateData;
+      const value=hasGateData?Math.round(clamp(o.gatePct[i],0,100)):Math.round(clamp(100*(o.scores?.[i]??0)/(o.gateMax||3),0,100));
       bold(c,name,108,y,39,p.ink);
-      bold(c,locked?'未啟':value+'%',970,y,40,locked?p.gold:p.ink,'right');
+      const rightTxt=isPreview?'預覽':(locked?'未啟':(missing?'未存':value+'%'));
+      bold(c,rightTxt,970,y,40,(locked||missing)?p.gold:p.ink,'right');
       rect(c,110,y+32,860,18,9,p.line+'45');
-      if(locked){for(let x=120;x<965;x+=14)line(c,x,y+48,x+9,y+33,p.line+'aa',2)}
+      if(locked||missing){for(let x=120;x<965;x+=14)line(c,x,y+48,x+9,y+33,p.line+'aa',2)}
       else if(value)rect(c,110,y+32,860*value/100,18,9,grad(c,110,y,970,y,['#b58120','#e4b44b','#f7da8c']));
     });
     const lk={...(defaultLucky[o.stem]||defaultLucky.xin),...(o.lucky||{})};
     const prevRows=(o.history||[]).filter(r=>r?.dateStr).sort((a,b)=>a.dateStr.localeCompare(b.dateStr));
     const lastPrev=prevRows.length>1?prevRows[prevRows.length-2]:null;
-    const delta=typeof o.prevDelta==='number'?o.prevDelta:(lastPrev?o.pct-lastPrev.pct:null);
-    const luckyBadge=delta!==null?(delta>0?'較上次 +'+delta+'%':delta<0?'較上次 '+delta+'%':'與上次持平'):(stems[o.stem]+'本命秘碼');
+    const delta=isPreview?null:(typeof o.prevDelta==='number'?o.prevDelta:(o.displayMode==='current'&&lastPrev&&Number.isFinite(o.pct)?o.pct-lastPrev.pct:null));
+    const luckyBadge=isPreview
+      ? '預覽模式・非正式紀錄'
+      : (o.displayMode==='vault'?(o.year+' '+(o.solarTerm||'')+' 歷史藏品'):(delta!==null?(delta>0?'較上次 +'+delta+'%':delta<0?'較上次 '+delta+'%':'與上次持平'):(stems[o.stem]+'本命秘碼')));
     block(688,425,'二、本命開運密碼',luckyBadge);
     const luckyItems=[
       {tag:'五行',title:'喜用五行',val:lk.wx||'喜水・調候'},
@@ -487,43 +514,88 @@
     });
     label(c,'輕點翻回畫面　・　開運密碼，六印留痕',540,1682,36,p.muted);
     footer(c,o,p,true);
+    previewWatermark(c,o,true);
   }
   const cache=new Map();
+  function loadImgDirect(src){
+    if(!cache.has(src)){
+      const im=new Image();im.src=src;
+      const p=(typeof im.decode==='function'
+        ? im.decode().then(()=>im)
+        : new Promise((res,rej)=>{im.onload=()=>res(im);im.onerror=rej;})
+      ).catch(e=>{cache.delete(src);throw e;});
+      cache.set(src,p);
+      if(cache.size>12)cache.delete(cache.keys().next().value);
+    }
+    return cache.get(src);
+  }
   async function picture(o){
     let src=o.artwork??o.artworkSrc??o.frontCanvas??o.renderCultivationTarotCanvas;
     if(typeof src==='function')src=await src(o.styleKey,o);
     if(Array.isArray(src))src=src[o.realmIdx];
-    if(!src)src=new URL(o.stem+'_'+o.gender+'_lv'+(o.realmIdx+1)+'.webp',dir).href;
-    if(typeof src!=='string')return src;
-    if(!cache.has(src)){
-      const im=new Image();im.src=src;
-      cache.set(src,im.decode().then(()=>im).catch(e=>{cache.delete(src);throw e}));
-      if(cache.size>5)cache.delete(cache.keys().next().value);
+    const artId=o.stem+'_'+o.gender+'_lv'+(o.realmIdx+1);
+    const resolver=global.SongArtworkResolver;
+    const framing=o.framing||(resolver?resolver.getFraming(artId):null);
+    if(!src){
+      if(resolver&&typeof resolver.loadSongArtwork==='function'){
+        const res=await resolver.loadSongArtwork({
+          stemKey:o.stem,genderKey:o.gender,realmIdx:o.realmIdx,
+          neutralFallbackUrl:o.neutralFallbackUrl||'',baseDir:scriptDir.href
+        });
+        return {img:res.img,framing:res.meta?.framing||framing,sourceTier:res.sourceTier,id:artId,url:res.url};
+      }
+      const fname=artId+'.webp';
+      for(const [tier,u] of [['evo-v2',new URL(fname,dir).href],['evo-v1',new URL(fname,dirLegacy).href],['neutral-fallback',o.neutralFallbackUrl||'']]){
+        if(!u)continue;
+        try{ const im=await loadImgDirect(u); return {img:im,framing,sourceTier:tier,id:artId,url:u}; }catch(_){}
+      }
+      return {img:null,framing,sourceTier:'missing',id:artId,url:''};
     }
-    return cache.get(src);
+    if(typeof src!=='string')return {img:src,framing,sourceTier:'custom',id:artId,url:''};
+    try{
+      const im=await loadImgDirect(src);
+      return {img:im,framing,sourceTier:'explicit',id:artId,url:src};
+    }catch(_){
+      return {img:null,framing,sourceTier:'missing',id:artId,url:src};
+    }
   }
   const fill='position:absolute;inset:0;width:100%;height:100%;';
   // Local WebP can be displayed but cannot always be sampled by WebGL. Keep it
   // in an independent plane at the exact camera depth of the PBR aperture.
-  function picturePlane(parent,art){
+  function picturePlane(parent,artPack,palette){
+    const art=artPack&&'img' in artPack?artPack.img:artPack;
+    const framing=artPack&&artPack.framing?artPack.framing:null;
     const layer=make('div',parent,fill+'pointer-events:none;transform-style:flat;');
     const plane=make('div',layer,fill+'backface-visibility:hidden;will-change:transform');
-    const crop=make('div',plane,'position:absolute;left:5%;top:9%;width:90%;height:62%;overflow:hidden');
+    const crop=make('div',plane,'position:absolute;left:10.6%;top:8.2%;width:78.8%;height:62.2%;overflow:hidden');
     const img=make('canvas',crop,'position:absolute;width:104%;height:104%;top:-2%;left:-2%;will-change:transform');
-    img.width=1008;img.height=1238;
-    const aw=art.naturalWidth||art.width,ah=art.naturalHeight||art.height;
-    const scale=Math.max(img.width/aw,img.height/ah);
-    img.getContext('2d').drawImage(art,(img.width-aw*scale)/2,(img.height-ah*scale)*.65,aw*scale,ah*scale);
-    const cloud='radial-gradient(ellipse 32% 7% at 30% 55%,#fffcf166,transparent),radial-gradient(ellipse 28% 6% at 72% 50%,#fbf7ef52,transparent),radial-gradient(ellipse 17% 3% at 52% 60%,#fff9e842,transparent)';
-    const mist=make('div',crop,fill+'width:200%;background:'+cloud+';background-size:50% 100%;opacity:.68;will-change:transform');
+    img.width=884;img.height=1244;
+    const ctx=img.getContext('2d');
+    const paperColor=(palette&&palette.top)||'#f2e8d2';
+    if(art&&(art.naturalWidth||art.width)){
+      const resolver=global.SongArtworkResolver;
+      if(resolver&&typeof resolver.drawArtworkInBox==='function'){
+        resolver.drawArtworkInBox(ctx,art,{x:0,y:0,w:img.width,h:img.height},framing,{paperColor});
+      }else{
+        const aw=art.naturalWidth||art.width,ah=art.naturalHeight||art.height;
+        const scale=Math.max(img.width/aw,img.height/ah);
+        ctx.drawImage(art,(img.width-aw*scale)/2,(img.height-ah*scale)*.5,aw*scale,ah*scale);
+      }
+    }else{
+      ctx.fillStyle=paperColor;ctx.fillRect(0,0,img.width,img.height);
+      label(ctx,'畫卷資源暫未載入',img.width/2,img.height/2-20,36,(palette&&palette.muted)||'#6c5437');
+      label(ctx,'請檢查網絡或稍後重試',img.width/2,img.height/2+32,26,(palette&&palette.muted)||'#6c5437');
+    }
+    const cloud='radial-gradient(ellipse 32% 7% at 30% 55%,#fffcf155,transparent),radial-gradient(ellipse 28% 6% at 72% 50%,#fbf7ef44,transparent),radial-gradient(ellipse 17% 3% at 52% 60%,#fff9e838,transparent)';
+    const mist=make('div',crop,fill+'width:200%;background:'+cloud+';background-size:50% 100%;opacity:.42;will-change:transform');
     return {layer,render(x,y,angle,perspective,z,motion){
       plane.style.transform='perspective('+perspective+'px) rotateX('+(-x)+'rad) rotateY('+(y+angle)+'rad) translateZ('+z+'px)';
       img.style.transform='translate3d('+motion.dx+'px,'+motion.dy+'px,0)';
       mist.style.transform='translate3d('+(-50*motion.fog)+'%,0,0)';
     }};
   }
-  function cssView(host,faces,lv,art){
-    const paint=picturePlane(host,art);
+  function cssView(host,faces,lv,art,palette){
+    const paint=picturePlane(host,art,palette);
     const card=make('div',host,fill+'transform-style:preserve-3d;will-change:transform');
     const lights=faces.map((face,i)=>{
       const side=make('div',card,fill+'backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:3.3% / 1.86%;transform:rotateY('+180*i+'deg) translateZ(.65px);box-shadow:0 0 0 1px #b69961;');
@@ -643,7 +715,7 @@
         }else{
           outgoingLight += intensity*foil*(.11+.35*ink+.74*rim);
         }
-        float film = intensity*(1.-pigment)*.60;
+        float film = intensity*(1.-pigment)*.32;
         float alpha = pigment+film;
         outgoingLight=(outgoingLight*pigment+foil*film)/max(alpha,.0001);
         diffuseColor.a=alpha;
@@ -658,9 +730,9 @@
     });
     let width=0,distance=1100,depth=1;
     return {
-      set(faces,lv,art) {
+      set(faces,lv,art,palette) {
         if(paint)paint.layer.remove();
-        paint=picturePlane(host,art);
+        paint=picturePlane(host,art,palette);
         host.insertBefore(paint.layer,el);
         const [roughness,metalness,clearcoat]=tiers[lv];
         tier.value=lv;
@@ -764,19 +836,31 @@
   }
   async function enableGyro(){
     if(!hasGyroAPI()){ gyro.permission='unsupported'; return 'unsupported'; }
+    if(gyro.permission==='denied') return 'denied';
     if(typeof global.DeviceOrientationEvent.requestPermission==='function'){
-      try {
-        const res=await global.DeviceOrientationEvent.requestPermission();
-        gyro.permission=res==='granted'?'granted':'denied';
-        if(gyro.permission==='granted'){ recenterGyro(); startGyroListener(); }
-        return gyro.permission;
-      } catch (_) {
-        gyro.permission='denied';
-        return 'denied';
+      if(gyro.permission!=='granted'){
+        try {
+          const res=await global.DeviceOrientationEvent.requestPermission();
+          gyro.permission=res==='granted'?'granted':'denied';
+          if(gyro.permission!=='granted') return 'denied';
+        } catch (_) {
+          gyro.permission='denied';
+          return 'denied';
+        }
       }
+      recenterGyro(); startGyroListener();
+    } else {
+      gyro.permission='granted'; recenterGyro(); startGyroListener();
     }
-    gyro.permission='granted'; recenterGyro(); startGyroListener();
-    return 'granted';
+    if(gyro.active) return 'granted';
+    // Wait briefly (up to 700ms) for a genuine orientation reading so UI only confirms active sensors
+    return await new Promise(resolve=>{
+      let done=false;
+      const finish=val=>{ if(done) return; done=true; gyro.subs.delete(onHit); clearTimeout(timer); resolve(val); };
+      const onHit=()=>{ if(gyro.active) finish('granted'); };
+      gyro.subs.add(onHit);
+      const timer=setTimeout(()=>finish(gyro.active?'granted':'granted_no_sensor'),700);
+    });
   }
   function mount(container,initial={}) {
     mounted.get(container)?.destroy();
@@ -800,12 +884,13 @@
       failed=true;
       if(dead||!faces) return;
       view?.dispose(); gpu=false;
-      view=cssView(stage,faces,options.realmIdx,art); host.dataset.renderer='css';
+      view=cssView(stage,faces,options.realmIdx,art,palettes[options.styleKey]); host.dataset.renderer='css';
       view.render(x,y,angle,phase,motion); wake();
     }
     function choose() {
       if(!faces||dead) return;
       const lv=options.realmIdx;
+      const pal=palettes[options.styleKey]||palettes.ivory;
       dust(motes,lv,reduced.matches);
       halo.style.boxShadow='0 20px 36px #0007'+['',',0 0 10px #c9973833',',0 0 24px #e6ac464f',',0 0 15px #fffce17d,-6px -7px 32px #bcebd847,7px 6px 35px #e0c5ee50'][lv];
       if(!gpu || reduced.matches || options.forceCSS) {
@@ -820,24 +905,35 @@
             if(!gpu) failed=true;
           }
         }
-        if(gpu)view.set(faces,lv,art);
+        if(gpu)view.set(faces,lv,art,pal);
       } catch (_) {fallback();return;}
-      if(!gpu){view=cssView(stage,faces,lv,art);view.render(x,y,angle,phase,motion)}
+      if(!gpu){view=cssView(stage,faces,lv,art,pal);view.render(x,y,angle,phase,motion)}
       host.dataset.renderer=gpu?'webgl':'css';
       wake();
     }
     async function update(patch={}) {
       if(dead) return;
       const token=++version;
+      // Clear stale explicit artwork overrides whenever stem/gender/realmIdx changes without a new explicit artwork
+      if(('stem' in patch || 'gender' in patch || 'realmIdx' in patch) && !('artwork' in patch) && !('artworkSrc' in patch) && !('frontCanvas' in patch)){
+        delete requested.artwork; delete requested.artworkSrc; delete requested.frontCanvas;
+      }
       requested={...requested,...patch};
       if('silk' in patch && !('styleKey' in patch))requested.styleKey=patch.silk;
       if('stem' in patch && !('styleKey' in patch) && !('silk' in patch))delete requested.styleKey;
       const next={...requested};
-      next.stem=Object.hasOwn(stems,next.stem)?next.stem:'xin';
-      next.gender=next.gender==='f'?'f':'m';
+      if(!Object.hasOwn(stems,next.stem)){
+        throw new Error('SongTarot3D: Invalid or missing stem: '+String(next.stem));
+      }
+      if(next.gender!=='m'&&next.gender!=='f'){
+        throw new Error('SongTarot3D: Invalid or missing gender: '+String(next.gender));
+      }
       next.realmIdx=Math.round(clamp(next.realmIdx,0,3));
       next.styleKey=Object.hasOwn(palettes,next.styleKey)?next.styleKey:defaultSilk(next.stem);
-      next.pct=Math.round(clamp(next.pct??tiers[next.realmIdx][6],0,100));
+      next.displayMode=next.displayMode||(next.isPreview?'preview':'current');
+      if(next.displayMode==='vault'&&next.pct===null){next.pct=null;}
+      else{next.pct=Math.round(clamp(next.pct??tiers[next.realmIdx][6],0,100));}
+      if(Number.isFinite(next.actualPct)){next.actualPct=Math.round(clamp(next.actualPct,0,100));}
       next.year=next.year||new Date().getFullYear();
       const source=await picture(next);
       if(dead||token!==version)return;
@@ -845,17 +941,28 @@
       front(a,next,palette);reverse(b,next,palette);
       options=next;art=source;faces=[a.canvas,b.canvas];choose();
       host.dataset.art=next.stem+'_'+next.gender+'_lv'+(next.realmIdx+1);
+      host.dataset.artVersion=source?.sourceTier||'unknown';
       host.dataset.silk=next.styleKey;
+      host.dataset.displayMode=next.displayMode;
+      host.dataset.serial=next.displayMode==='preview'||next.isPreview?('PREVIEW-LV'+(next.realmIdx+1)):(next.serial||'');
+      host.dataset.pct=Number.isFinite(next.pct)?String(next.pct):'';
+      host.dataset.year=String(next.year||'');
+      host.dataset.previewWatermark=(next.displayMode==='preview'||next.isPreview)?'both':'none';
       if('back' in patch && !!patch.back!==back) flip();
       describe();
+      if(global.SongArtworkResolver?.preloadAdjacentRealms && source?.sourceTier==='evo-v2'){
+        global.SongArtworkResolver.preloadAdjacentRealms({stemKey:next.stem,genderKey:next.gender,realmIdx:next.realmIdx,baseDir:scriptDir.href});
+      }
     }
     function describe() {
       host.dataset.side=back?'back':'front';
       host.setAttribute('aria-label',(back?'開運密碼與六印，翻回正面':'修行牌，翻轉背面'));
     }
-    function flip(){
-      if(dead) return;
-      back=!back; from=angle; start=performance.now(); describe(); wake();
+    function flip(forceBack){
+      if(dead) return back;
+      const target=typeof forceBack==='boolean'?forceBack:!back;
+      if(target===back) return back;
+      back=target; from=angle; start=performance.now(); describe(); wake();
       options.onFlip?.(back);
       return back;
     }
