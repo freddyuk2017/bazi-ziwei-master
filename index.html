@@ -17,6 +17,7 @@
 <meta name="twitter:image" content="https://songyundestiny.com/og-cover.png">
 <link rel="canonical" href="https://songyundestiny.com/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23a82622'/><text x='32' y='44' font-size='32' text-anchor='middle' fill='%23fff8ec' font-family='serif' font-weight='bold'>玄</text></svg>">
+<link rel="stylesheet" href="assets/love/song-scrolls.css">
 <style>
   :root {
     --bg: #f6f4ef;
@@ -3603,32 +3604,47 @@
       <span id="rInd3" class="r-step-pill">③ 一分鐘破局總覽</span>
     </div>
 
-    <!-- STEP 1: Mood / Scenario Cards -->
+    <!-- STEP 1: Mood / Scenario Cards (今日前來，所問何事？可跳過) -->
     <section id="ritualStep1" class="ritual-panel active">
       <div class="ritual-hero-head">
-        <h2>你而家最想搵個清楚答案嘅係邊件事？</h2>
-        <p>唔使睇幾千字古文術語——揀一個最貼合你目前處境嘅方向，30 秒幫你畫出專屬宋代青綠人物水墨命格畫、紅綠燈快篩同未來 90 日行動清單。</p>
+        <h2>今日前來，所問何事？</h2>
+        <p>揀一卷你而家最想睇清楚嘅人生課題（亦可直接跳過保持均衡總覽），30 秒展開專屬宋代青綠水墨畫、白話六卷解答與 3D 本命修行牌。</p>
       </div>
       <div class="ritual-mood-grid">
-        <button type="button" class="ritual-mood-card" onclick="pickRitualFocus('career', this)">
-          <span class="rm-icon">💼</span>
-          <span class="rm-title">事業樽頸・想知轉工定捱多陣</span>
-          <span class="rm-desc">拆解你係咪行緊適合升遷／跳槽／創業嘅大運，定係應該留力學技等時機。</span>
+        <button type="button" class="ritual-mood-card" data-focus-pick="love" onclick="pickRitualFocus('love', this)">
+          <span class="rm-icon">🌙</span>
+          <span class="rm-title">姻緣感情・心動與長久相處</span>
+          <span class="rm-desc">拆解心動對象同適合長久伴侶嘅分別、避開反覆消耗，並對照未來節氣月節奏。</span>
         </button>
-        <button type="button" class="ritual-mood-card" onclick="pickRitualFocus('love', this)">
-          <span class="rm-icon">❤️</span>
-          <span class="rm-title">感情卡關・想睇清正緣與地雷</span>
-          <span class="rm-desc">合參八字夫妻宮同紫微四化，講真話睇對方係隊友定內耗來源，同埋邊幾個月最旺桃花。</span>
+        <button type="button" class="ritual-mood-card" data-focus-pick="career" onclick="pickRitualFocus('career', this)">
+          <span class="rm-icon">⛰️</span>
+          <span class="rm-title">事業前程・工作環境與轉職定位</span>
+          <span class="rm-desc">睇清咩工作環境最容易發揮你、合作分工防坑位，同今年進退節奏。</span>
         </button>
-        <button type="button" class="ritual-mood-card" onclick="pickRitualFocus('wealth', this)">
-          <span class="rm-icon">💰</span>
-          <span class="rm-title">財運起落・想知守財同進攻時機</span>
-          <span class="rm-desc">睇清你有冇空劫漏財體質、今年邊 3 個月最啱出手，邊 3 個月一定要鎖死現金。</span>
+        <button type="button" class="ritual-mood-card" data-focus-pick="wealth" onclick="pickRitualFocus('wealth', this)">
+          <span class="rm-icon">⛵</span>
+          <span class="rm-title">財運機遇・進財節奏與守財界線</span>
+          <span class="rm-desc">找出最易留唔住錢嘅消費與人情漏洞，建立穩陣現金流與風險界線。</span>
         </button>
-        <button type="button" class="ritual-mood-card" onclick="pickRitualFocus('all', this)">
+        <button type="button" class="ritual-mood-card" data-focus-pick="family" onclick="pickRitualFocus('family', this)">
+          <span class="rm-icon">🏮</span>
+          <span class="rm-title">家庭親緣・分工與長輩伴侶界線</span>
+          <span class="rm-desc">拆解點解總係你做收拾局面嗰個，建立可持續嘅家庭分工與相處界線。</span>
+        </button>
+        <button type="button" class="ritual-mood-card" data-focus-pick="personality" onclick="pickRitualFocus('personality', this)">
+          <span class="rm-icon">🌲</span>
+          <span class="rm-title">天生性格・外在形象與受壓反差</span>
+          <span class="rm-desc">對照人哋眼中嘅你同受壓底層反應，搵出壓力觸發點與日常充電開關。</span>
+        </button>
+        <button type="button" class="ritual-mood-card" data-focus-pick="annual" onclick="pickRitualFocus('annual', this)">
+          <span class="rm-icon">🍂</span>
+          <span class="rm-title">流年運程・未來一年先做與暫緩</span>
+          <span class="rm-desc">一覽六大範疇走勢與十二節氣月紅綠燈，睇清今年咩值得先做、咩可以等。</span>
+        </button>
+        <button type="button" class="ritual-mood-card" data-focus-pick="all" onclick="pickRitualFocus('all', this)">
           <span class="rm-icon">🧭</span>
-          <span class="rm-title">整體迷惘・想睇清今年同未來 10 年</span>
-          <span class="rm-desc">全方位透視先天五行充電開關、一生 80 年高低曲線，同未來 90 日最應做嘅 3 件事。</span>
+          <span class="rm-title">先跳過・保持中性均衡總覽 →</span>
+          <span class="rm-desc">唔預先指定單一課題，直接輸入生辰排盤，再喺六卷入面自由揀選閱讀。</span>
         </button>
         <button type="button" class="ritual-mood-card compat-featured" onclick="openDirectCompatEntry()">
           <span class="rm-icon">💞</span>
@@ -3981,11 +3997,13 @@
             <div class="field" style="margin-bottom:0">
               <label>4. 當下最想搞清楚嘅重點</label>
               <select id="qFocus">
-                <option value="all">全方位均衡分析</option>
+                <option value="all">全方位均衡分析（六卷均衡）</option>
+                <option value="love">姻緣感情與伴侶相處</option>
                 <option value="career">事業轉型、升遷或創業定位</option>
-                <option value="wealth">財富累積、守財與投資止蝕</option>
-                <option value="love">感情婚姻與伴侶相處</option>
-                <option value="family">家庭長輩、情緒內耗與壓力</option>
+                <option value="wealth">財富累積、守財與風險界線</option>
+                <option value="family">家庭親緣、長輩分工與界線</option>
+                <option value="personality">天生性格、受壓反應與盲點</option>
+                <option value="annual">流年運程與全年優先次序</option>
                 <option value="health">健康作息與重整人生節奏</option>
               </select>
             </div>
@@ -4043,7 +4061,7 @@
       <div id="t-bazi" class="tab-content">
         <div class="section">
           <h3>📜 八字大運詳批與藥神全書（完整典藏命書專享 🔒）</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">先喺左邊輸入生辰免費排盤，即可睇到你嘅四柱八字、格局定性同第一藥神；升級 16 頁完整專業典藏命書 PDF 即可解鎖古籍《窮通寶鑑》調候全批、藥神異性／貴人實戰全書、姻緣婚期與子女專論及一生 8 步十年大運逐一詳批。</p>
+          <p style="color:var(--muted);font-size:0.88rem;">先喺左邊輸入生辰免費排盤，即可睇到你嘅四柱八字、格局定性同第一藥神；預約全彩 A4 個人典藏命書 PDF（篇幅按所選重點及內容調整）即可收錄古籍《窮通寶鑑》調候全批、藥神實戰全書、姻緣八問與婚期子女專論及一生 8 步十年大運逐一詳批。</p>
         </div>
       </div>
       <div id="t-ziwei" class="tab-content"></div>
@@ -4217,6 +4235,8 @@
   </div>
 </div>
 
+<script src="assets/love/song-love-core.js"></script>
+<script src="assets/love/song-scrolls-ui.js"></script>
 <script>
 // ============================================================================
 // 0. PUBLIC EDITION SHOP & ORDERING CONFIG (站主只需改呢 10 行即可接駁 IG / FB!)
@@ -4231,7 +4251,7 @@ const PUBLIC_SHOP_CONFIG = {
   payMethods: 'PayMe ／ 轉數快 FPS ／ AlipayHK',
   deliveryHours: '核實付款後 24 小時內經 IG DM／FB Inbox／電郵發送全彩高清 A4 PDF',
   prices: {
-    personal: { key:'personal', name:'📜 個人 16 頁專業典藏命書 PDF', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
+    personal: { key:'personal', name:'📜 個人典藏命書 PDF（按所選重點深化）', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
     compat:   { key:'compat',   name:'💞 雙人全方位合盤典藏命書 PDF', price:'HK$188', orig:'原價 HK$288', badge:'💍 情侶／已婚必睇' },
     family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' },
     zeday:    { key:'zeday',    name:'🗓️ 正統通勝擇日／起名方向精批', price:'HK$88',  orig:'原價 HK$138', badge:'✨ 實戰工具' }
@@ -4241,10 +4261,13 @@ const PUBLIC_SHOP_CONFIG = {
 function buildPricingTabHtml() {
   const pr = PUBLIC_SHOP_CONFIG.prices;
   return `
-    <h3>💎 完整典藏命書價目與預約下單（100% 匿名保密・24 小時內發送高清 PDF）</h3>
+    <h3>💎 完整典藏命書價目與預約下單（100% 匿名保密・核實付款後 24 小時內交付）</h3>
     <div class="quote-box" style="margin-bottom:14px;">
-      <b>🆓 網站免費體驗已包含：</b>專屬宋代青綠水墨人物畫（含 PNG／9:16 IG 分享海報／手機開運鎖屏）、<b>4 頁免費精簡圖解 PDF</b>、15 秒修煉量表與打卡圖、未來 90 日行動卡、以及雙人合盤國畫與六維分數速覽。<br>
-      <b>🔒 付費完整典藏 PDF 升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 港台三合飛星紫微斗數深度合參生成，<b>有一說一、絕唔擦鞋</b>，全彩 A4 精裝排版，方便永久收藏！
+      <b>🆓 網站免費體驗已包含：</b>專屬宋代青綠水墨人物畫（含 PNG／9:16 IG 分享海報／手機開運鎖屏）、<b>六卷人生每卷首問免費完整解答</b>、<b>4 頁免費精簡圖解 PDF</b>、20 秒修煉量表與 3D 閃卡、以及雙人合盤國畫與六維分數速覽。<br>
+      <b>🔒 付費完整典藏 PDF 升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 港台三合飛星紫微斗數深度合參生成，<b>全彩 A4 個人典藏命書 PDF，篇幅按所選重點及內容調整</b>，一次付費永久收藏（純數碼命書，不含真人諮詢）。
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-sub" style="padding:7px 13px;font-size:0.82rem;" onclick="SongScrollsUI.openSampleBookPreviewModal()">📄 免費試閱一頁（虛構個案真實版面）</button>
+      </div>
     </div>
 
     <div class="pricing-grid">
@@ -4256,15 +4279,14 @@ function buildPricingTabHtml() {
           </div>
           <div class="price-tag">${pr.personal.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.personal.orig}</span></div>
           <ul class="price-bullets">
-            <li>✅ <b>全彩 16 頁 A4 典藏 PDF</b>（封面宋畫＋圖表＋專業全批）</li>
-            <li>✅ <b>八字三層用神＋藥神五行實戰全書</b>（異性範圍、天乙貴人、行業方位數字）</li>
-            <li>✅ <b>一生 8 步十年大運逐一詳批</b>（按人生階段直斷好壞，絕無 9 歲講事業）</li>
-            <li>✅ <b>紫微斗數 12 宮全盤＋空劫煞星痛點掃描</b></li>
-            <li>✅ <b>💍 姻緣婚期窗口 ＋ 👶 添丁生仔年份與頭胎／二胎男女傾向</b></li>
-            <li>✅ <b>指定流年六大範疇直斷 × 12 個月趨吉避凶詳表</b></li>
+            <li>✅ <b>全彩 A4 個人典藏命書 PDF，篇幅按所選重點及內容調整</b>（封面宋畫＋圖表＋專業全批）</li>
+            <li>✅ <b>指定人生重點卷深度展開</b>（可選姻緣／事業／財運／家庭／性格／流年或六卷均衡，其餘五卷同書保留）</li>
+            <li>✅ <b>完整姻緣八問 × 未來五年大勢 × 十二節氣月 × 九十日行動計劃</b></li>
+            <li>✅ <b>八字三層用神＋藥神五行實戰全書＋一生 8 步十年大運逐一詳批</b></li>
+            <li>✅ <b>紫微斗數 12 宮全盤＋空劫煞星掃描＋婚期子女與指定流年十二節氣月詳表</b></li>
           </ul>
         </div>
-        <button type="button" class="btn btn-gold" onclick="openOrderModal('personal')">📩 立即預約個人 16 頁命書（${pr.personal.price}）</button>
+        <button type="button" class="btn btn-gold" onclick="openOrderModal('personal')">📩 立即預約個人完整典藏命書（${pr.personal.price}）</button>
       </div>
 
       <div class="price-card featured">
@@ -4293,7 +4315,7 @@ function buildPricingTabHtml() {
           </div>
           <div class="price-tag">${pr.family.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.family.orig}</span></div>
           <ul class="price-bullets">
-            <li>✅ <b>兩人各一份 16 頁個人專業命書 PDF</b>（合共 32 頁）</li>
+            <li>✅ <b>兩人各一份個人完整典藏命書 PDF</b>（全彩 A4 動態篇幅，可各自指定不同重點卷）</li>
             <li>✅ <b>一份雙人全方位合盤典藏 PDF</b>（含通關藥方＋12 個月紅綠燈）</li>
             <li>✅ <b>免費附送 1 項：</b>雙方雙重避沖擇日（嫁娶／搬屋／還神）或 BB 合參父母起名方向指南！</li>
           </ul>
@@ -4349,6 +4371,12 @@ function buildPublicLockCardHtml({ title, subtitle, pkgKey = 'personal', items =
 
 function buildOrderDmMessage(pkgKey) {
   const pkg = PUBLIC_SHOP_CONFIG.prices[pkgKey] || PUBLIC_SHOP_CONFIG.prices.personal;
+  const focusKey = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (currentResult?.p?.intake?.qFocus || 'all');
+  const focusLabel = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getOrderFocusLabel(focusKey) : (INTAKE_LABELS?.qFocus?.[focusKey] || '全方位均衡分析');
+  const asOfYmd = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getAsOfYmd(currentResult?.p) : '';
+  const includeLoveChk = document.getElementById('orderIncludeLoveChk');
+  const allowLoveSummary = includeLoveChk ? !!includeLoveChk.checked : !!(typeof SongScrollsUI !== 'undefined' && SongScrollsUI.uiState.includeLoveInOrderDm);
+
   const lines = [
     `你好！我想預約【${pkg.name}】（${pkg.price}）🙏`,
     ``
@@ -4358,23 +4386,50 @@ function buildOrderDmMessage(pkgKey) {
     lines.push(`【雙人合盤資料】`);
     lines.push(`• 甲方：${pA.name}（${pA.gender==='M'?'男':'女'}）｜ 陽曆 ${pA.y}-${String(pA.m).padStart(2,'0')}-${String(pA.d).padStart(2,'0')} ${String(pA.hr).padStart(2,'0')}:${String(pA.mn).padStart(2,'0')}`);
     lines.push(`• 乙方：${pB.name}（${pB.gender==='M'?'男':'女'}）｜ 陽曆 ${pB.y}-${String(pB.m).padStart(2,'0')}-${String(pB.d).padStart(2,'0')} ${String(pB.hr).padStart(2,'0')}:${String(pB.mn).padStart(2,'0')}`);
-    lines.push(`• 關係場景：${relLabel} ｜ 流年：${flowYear}`);
+    lines.push(`• 關係場景：${relLabel} ｜ 指定流年：${flowYear}`);
+    if (pkgKey === 'family') lines.push(`• 我想重點睇：${focusLabel}`);
+    if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
   } else if (currentResult && currentResult.p) {
     const p = currentResult.p;
     lines.push(`【個人生辰資料】`);
     lines.push(`• 稱呼：${p.name}（${p.gender==='M'?'男':'女'}）`);
     lines.push(`• 陽曆生日：${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')} ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')}${p.timeMode==='shichen'?'（時辰）':''}`);
+    if (p.tz && p.tz !== 'Asia/Hong_Kong') lines.push(`• 出生地時區／經度：${p.tz}（${p.lon}°）`);
     lines.push(`• 想睇流年：${p.flowYear} 年`);
-    if (p.intake?.qFocus && p.intake.qFocus !== 'all') lines.push(`• 最想了解方向：${INTAKE_LABELS?.qFocus?.[p.intake.qFocus] || p.intake.qFocus}`);
+    if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
+    lines.push(`• 我想重點睇：${focusLabel}`);
+    const stInfo = typeof SongLoveEngine !== 'undefined' ? SongLoveEngine.normalizeLoveStatus(p.intake) : null;
+    if (allowLoveSummary && stInfo && stInfo.isUserStated) {
+      const subParts = [stInfo.sub1Txt, stInfo.sub2Txt].filter(Boolean);
+      lines.push(`• 感情現況：${stInfo.label}${subParts.length ? '（' + subParts.join('；') + '）' : ''}`);
+    }
   } else {
     lines.push(`【生辰資料】`);
     lines.push(`• 稱呼／性別：`);
     lines.push(`• 出生年月日同時辰（請註明陽曆／農曆）：`);
-    lines.push(`• 最想重點睇嘅方向：`);
+    lines.push(`• 我想重點睇：${focusLabel}`);
+    if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
   }
   lines.push(``);
   lines.push(`請問點樣用 PayMe / FPS / AlipayHK 過數？謝謝！`);
   return lines.join('\n');
+}
+
+function toggleOrderFocusEditor() {
+  const row = document.getElementById('orderFocusEditRow');
+  if (row) row.style.display = row.style.display === 'none' ? 'block' : 'none';
+}
+
+function changeConfirmedOrderFocusFromModal(newFocus) {
+  if (typeof SongScrollsUI !== 'undefined') {
+    SongScrollsUI.setConfirmedOrderFocus(newFocus);
+  }
+  const lbl = document.getElementById('orderFocusCurrentLabel');
+  if (lbl && typeof SongScrollsUI !== 'undefined') {
+    lbl.textContent = SongScrollsUI.getOrderFocusLabel(newFocus);
+  }
+  const pkgSel = document.getElementById('orderModalPkgSel');
+  refreshOrderModalMsg(pkgSel ? pkgSel.value : 'personal');
 }
 
 function openOrderModal(pkgKey = 'personal') {
@@ -4384,10 +4439,19 @@ function openOrderModal(pkgKey = 'personal') {
   const root = document.getElementById('orderModalRoot');
   const body = document.getElementById('orderModalBody');
   if (!root || !body) return;
-  const pkg = PUBLIC_SHOP_CONFIG.prices[pkgKey] || PUBLIC_SHOP_CONFIG.prices.personal;
-  const dmText = buildOrderDmMessage(pkgKey);
+  const focusKey = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (currentResult?.p?.intake?.qFocus || 'all');
+  const focusLabel = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getOrderFocusLabel(focusKey) : '全方位均衡分析';
+  const stInfo = (currentResult?.p && typeof SongLoveEngine !== 'undefined') ? SongLoveEngine.normalizeLoveStatus(currentResult.p.intake) : null;
+  const hasLoveState = !!(stInfo && stInfo.isUserStated);
+  const lovePreviewTxt = hasLoveState
+    ? `${stInfo.label}${stInfo.sub1Txt ? '（' + stInfo.sub1Txt + (stInfo.sub2Txt ? '；' + stInfo.sub2Txt : '') + '）' : ''}`
+    : '';
+
   const pkgOpts = Object.values(PUBLIC_SHOP_CONFIG.prices).map(it =>
     `<option value="${it.key}" ${it.key===pkgKey?'selected':''}>${it.name}（${it.price}）</option>`
+  ).join('');
+  const focusOpts = Object.entries(typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.ORDER_FOCUS_LABELS : { all:'全方位均衡分析' }).map(([k, v]) =>
+    `<option value="${k}" ${k===focusKey?'selected':''}>${escapeHtmlSafe(v)}</option>`
   ).join('');
   const igBtn = PUBLIC_SHOP_CONFIG.igDmUrl
     ? `<a class="btn btn-gold" style="text-decoration:none;width:auto;padding:9px 15px;font-size:0.84rem;" href="${PUBLIC_SHOP_CONFIG.igDmUrl}" target="_blank" rel="noopener">📩 打開 IG DM 下單</a>`
@@ -4398,17 +4462,33 @@ function openOrderModal(pkgKey = 'personal') {
 
   body.innerHTML = `
     <div style="font-size:0.76rem;font-weight:700;color:#9a6e14;letter-spacing:1px;">🏛️ ${PUBLIC_SHOP_CONFIG.brandName}・典藏命書預約</div>
-    <h3 style="margin:4px 0 6px;font-family:'Noto Serif TC','Songti TC',serif;font-size:1.18rem;color:#221b11;">預約領取完整全彩高清 PDF</h3>
+    <h3 style="margin:4px 0 6px;font-family:'Noto Serif TC','Songti TC',serif;font-size:1.18rem;color:#221b11;">預約全彩 A4 個人典藏命書 PDF</h3>
     <div class="small-note" style="margin-bottom:10px;">
-      💳 支援 <b>${PUBLIC_SHOP_CONFIG.payMethods}</b>　｜　⏱️ ${PUBLIC_SHOP_CONFIG.deliveryHours}
+      💳 支援 <b>${PUBLIC_SHOP_CONFIG.payMethods}</b>　｜　⏱️ ${PUBLIC_SHOP_CONFIG.deliveryHours}（純數碼命書，不含真人諮詢；篇幅按所選重點及內容調整）
     </div>
+    <div class="order-focus-bar" data-order-focus-bar="1">
+      <div>我想重點睇：<strong id="orderFocusCurrentLabel">${escapeHtmlSafe(focusLabel)}</strong></div>
+      <button type="button" class="order-focus-change-btn" data-order-focus-change="1" onclick="toggleOrderFocusEditor()">［更改］</button>
+    </div>
+    <div id="orderFocusEditRow" class="field" style="display:none;margin-bottom:10px;">
+      <label>更改命書深化重點（不會改變你目前瀏覽畫面，只影響預約命書重點）</label>
+      <select id="orderFocusSel" onchange="changeConfirmedOrderFocusFromModal(this.value)">${focusOpts}</select>
+    </div>
+    ${hasLoveState ? `
+      <div class="order-love-optin">
+        <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;font-weight:600;">
+          <input type="checkbox" id="orderIncludeLoveChk" ${SongScrollsUI.uiState.includeLoveInOrderDm ? 'checked' : ''} onchange="SongScrollsUI.uiState.includeLoveInOrderDm=this.checked; refreshOrderModalMsg(document.getElementById('orderModalPkgSel')?.value || 'personal');" style="margin-top:3px;">
+          <span>附帶我揀選嘅感情現況摘要（可取消勾選或於下方自由刪改）：<b>${escapeHtmlSafe(lovePreviewTxt)}</b></span>
+        </label>
+      </div>
+    ` : ''}
     <div class="field" style="margin-bottom:10px;">
       <label>選擇套餐方案</label>
       <select id="orderModalPkgSel" onchange="refreshOrderModalMsg(this.value)">${pkgOpts}</select>
     </div>
     <div class="field" style="margin-bottom:8px;">
-      <label>已自動幫你填好下單訊息（複製貼去 IG DM 或 Facebook Inbox 即可！）</label>
-      <textarea id="orderModalMsgTxt" class="order-msg-box">${dmText}</textarea>
+      <label>已為你預填下單訊息（完全可自由編輯，不會自動發送；複製貼去 IG DM 或 Facebook Inbox 即可）</label>
+      <textarea id="orderModalMsgTxt" class="order-msg-box"></textarea>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
       <button type="button" class="btn btn-gold" style="width:auto;padding:9px 16px;font-size:0.85rem;" onclick="copyOrderDmText()">📋 一鍵複製下單資料</button>
@@ -4416,10 +4496,12 @@ function openOrderModal(pkgKey = 'personal') {
       ${fbBtn}
     </div>
     <div id="orderCopyStatus" class="small-note" style="color:var(--green);font-weight:700;min-height:18px;"></div>
-    ${(!igBtn && !fbBtn) ? `<div class="small-note" style="background:#f7f2e4;padding:8px 10px;border-radius:8px;margin-top:4px;">💡 複製上面訊息後，直接貼去你搵到我哋嘅 <b>官方 IG DM 或 Facebook 專頁 Inbox</b>，我哋會發送 PayMe／FPS 收款碼並於 24 小時內交付專屬全彩 PDF！</div>` : ''}
+    ${(!igBtn && !fbBtn) ? `<div class="small-note" style="background:#f7f2e4;padding:8px 10px;border-radius:8px;margin-top:4px;">💡 複製上面訊息後，直接貼去你搵到我哋嘅 <b>官方 IG DM 或 Facebook 專頁 Inbox</b>，我哋會發送 PayMe／FPS 收款碼並於核實付款後 24 小時內交付專屬全彩 PDF！</div>` : ''}
     <div class="small-note" style="margin-top:6px;color:#554832;">📩 官方 IG：<b>@${PUBLIC_SHOP_CONFIG.igHandle}</b>　｜　📧 電郵下單／收件：<b>${PUBLIC_SHOP_CONFIG.email}</b></div>
     <div class="small-note" style="margin-top:6px;color:#6c5c3d;">🔒 私隱保證與免責：全程線上無須露面，所有生辰資料交付 PDF 後絕不公開留底。本服務屬傳統文化研究參考（非投資或醫療建議），一對一數碼定制 PDF 交付後恕不退換。</div>
   `;
+  const ta = document.getElementById('orderModalMsgTxt');
+  if (ta) ta.value = buildOrderDmMessage(pkgKey);
   root.classList.add('open');
 }
 
@@ -5440,8 +5522,27 @@ function calcZiWei(bz, flowYear) {
 const INTAKE_LABELS = {
   qBg: { selfmade:'白手興家、凡事靠自己打拼', stable:'小康安穩、家教規矩較重', resource:'家族有底子或要承擔家族責任', early_indep:'早年環境多變動、很早獨立' },
   qRole: { worker:'普通打工仔（一般受薪／文職／前線）', pro:'專業打工／企業管理層', biz:'創業／做生意／合夥經營', free:'自由職業／系統交易／獨立投資', home:'照顧家庭為主／斜槓過渡期', start:'求學進修／事業剛起步' },
-  qLove: { single:'單身（想知正緣與避坑）', dating:'穩定拍拖／同居磨合中', married:'已婚（顧家／育兒／長期相處）', stuck:'感情卡關／剛經歷情傷或分合', career_first:'唔急拍拖，現階段專注事業／自己' },
-  qFocus: { all:'全方位均衡分析', career:'事業轉型、升遷或創業定位', wealth:'財富累積、守財與投資止蝕', love:'感情婚姻與伴侶相處', family:'家庭長輩、情緒內耗與壓力', health:'健康作息與重整人生節奏' },
+  qLove: {
+    single:'單身尋緣',
+    ambiguous:'曖昧了解中',
+    dating:'穩定拍拖／磨合',
+    considering_marriage:'考慮結婚／長遠承諾',
+    married:'已婚相處與家庭經營',
+    reconciling:'分手／復合拉扯或關係卡關',
+    stuck:'感情卡關／分合思考',
+    self_focus:'暫時專注自己／事業優先',
+    career_first:'暫時專注自己／事業優先'
+  },
+  qFocus: {
+    all:'全方位均衡分析',
+    love:'姻緣感情與伴侶相處',
+    career:'事業轉型、升遷或創業定位',
+    wealth:'財富累積、守財與風險界線',
+    family:'家庭親緣、長輩分工與界線',
+    personality:'天生性格、受壓反應與盲點',
+    annual:'流年運程與全年優先次序',
+    health:'健康作息與重整人生節奏'
+  },
   qRecent: { good:'近 2 年（2025乙巳／2026丙午火木年）明顯變順有突破', bad:'近 2 年（2025乙巳／2026丙午火木年）壓力大、內耗或破財阻滯', mixed:'近 2 年好壞參半、忙但有實質收穫' }
 };
 
@@ -9048,7 +9149,7 @@ function renderCultivationResult(shouldSave = true) {
         </div>
         ${lockedGate ? `
           <div style="color:#7c6334;background:#faf4e4;border:1px dashed #d6bc84;border-radius:7px;padding:7px 10px;font-size:0.8rem;">
-            🔒 <strong>已偵測到此關嘅專屬突破方案</strong>——升級 17 頁完整典藏命書 PDF，即時解鎖「兩副面孔完整拆解 × 壓力底牌 × ${currentSoulData.flowYear} 針對性修煉破局心法」！
+            🔒 <strong>已偵測到此關嘅專屬突破方案</strong>——預約個人完整典藏命書 PDF（全彩 A4 動態篇幅・24 小時內交付），收錄「兩副面孔完整拆解 × 壓力底牌 × ${currentSoulData.flowYear} 針對性修煉破局心法」！
           </div>
         ` : `<div style="color:#2d261e;">💡 ${adviceTxt}</div>`}
       </div>
@@ -9110,7 +9211,7 @@ function renderCultivationResult(shouldSave = true) {
 
           ${isPublicFree ? `
             <div style="margin-top:12px;">
-              <button type="button" class="btn btn-gold" style="width:100%;padding:10px 15px;font-size:0.85rem;" onclick="openOrderModal('personal')">🔓 解鎖完整三層深度刻劃＋第 2–3 關突破方案（17 頁命書 PDF）→</button>
+              <button type="button" class="btn btn-gold" style="width:100%;padding:10px 15px;font-size:0.85rem;" onclick="openOrderModal('personal')">📩 預約完整三層深度刻劃＋第 2–3 關突破方案（個人典藏命書 PDF）→</button>
             </div>
           ` : ''}
         </div>
@@ -9790,6 +9891,17 @@ function getEffectiveStars(zw, palName) {
   return { p, stars, isBorrowed, starZ };
 }
 
+function ensureLoveEngineHost() {
+  if (typeof SongLoveEngine !== 'undefined' && SongLoveEngine && typeof SongLoveEngine.bindHost === 'function') {
+    SongLoveEngine.bindHost({
+      findSolarTerm, jdToDate, toJD, getShiShen, detectBranchRelations,
+      getActiveDaYun, calcZiWei, getEffectiveStars, getZwPalace,
+      getStarBrightness, getSanFangSiZheng, getUtcOffsetMinForZone,
+      CANG_GAN, SIHUA, ZW_STAR_DB, SPOUSE_SS_DB, SHA_TRAIT, YEAR_SS_DB
+    });
+  }
+}
+
 function buildBaZiDiagnosis(bz, zw, p, thesis) {
   const issues = [];
   const intake = p.intake || {};
@@ -9826,7 +9938,11 @@ function buildBaZiDiagnosis(bz, zw, p, thesis) {
   const qiShaText = qi.p.sha.length ? `<br><b>【夫妻煞星具體地雷（${qi.p.sha.join('・')}）】</b>${qi.p.sha.map(s=>SHA_TRAIT[s]?.love).filter(Boolean).join('；')}。` : '';
   const qiJi = qi.p.sihua.filter(s => s.type === '忌');
   const loveRisk = bz.avoidWx.includes(GAN_WX[dzMain]) || qi.p.sha.length >= 1 || qiJi.length >= 1;
-  const loveStageHint = intake.qLove ? `<br>🎯 <b>貼合你現狀（${INTAKE_LABELS.qLove[intake.qLove]}）</b>：記住你嘅第一藥神係【${thesis.firstMed}】，揀人同相處越偏向呢種特質越舒服。` : '';
+  ensureLoveEngineHost();
+  const loveModelDiag = (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) ? SongLoveEngine.analyzeLove(p, bz, zw, { thesis }) : null;
+  const loveStageHint = loveModelDiag
+    ? `<br>🎯 <b>${loveModelDiag.status.isUserStated ? '按你自述現況（' + loveModelDiag.status.label + '）' : '實戰觀察方向'}</b>：${loveModelDiag.diagnosis.stageAction}<br>📅 <b>${p.flowYear}流年銜接</b>：${loveModelDiag.diagnosis.annualNote}`
+    : (intake.qLove ? `<br>🎯 <b>貼合你現狀（${INTAKE_LABELS.qLove[intake.qLove]}）</b>：記住你嘅第一藥神係【${thesis.firstMed}】，揀人同相處越偏向呢種特質越舒服。` : '');
   issues.push({
     cls: loveRisk ? 'danger' : 'good',
     title: `❤️ 感情與婚姻密碼（夫妻宮${dzSS} × 紫微${getZwMainText(zw,'夫妻')}${qi.p.sha.length?'＋'+qi.p.sha.join('・'):''}）`,
@@ -10233,6 +10349,9 @@ function getInputPayload() {
     qBg: (document.getElementById('qBg')||{}).value || '',
     qRole: (document.getElementById('qRole')||{}).value || '',
     qLove: (document.getElementById('qLove')||{}).value || '',
+    loveStatus: (typeof ritualState !== 'undefined' && ritualState.loveStatus) ? ritualState.loveStatus : '',
+    loveSub1: (typeof ritualState !== 'undefined' && ritualState.loveSub1) ? ritualState.loveSub1 : '',
+    loveSub2: (typeof ritualState !== 'undefined' && ritualState.loveSub2) ? ritualState.loveSub2 : '',
     qFocus: (document.getElementById('qFocus')||{}).value || 'all',
     qRecent: (document.getElementById('qRecent')||{}).value || ''
   };
@@ -10263,6 +10382,9 @@ function runAnalysis(customPayload = null) {
   const zw = calcZiWei(bz, p.flowYear);
   const thesis = buildMasterThesis(bz, zw, p);
   currentResult = { p, bz, zw, thesis };
+  if (typeof SongScrollsUI !== 'undefined' && typeof SongScrollsUI.initForAnalysis === 'function') {
+    SongScrollsUI.initForAnalysis(p);
+  }
   renderBaZiTab(p, bz, zw, thesis);
   renderZiWeiTab(p, bz, zw);
   renderFlowTab(p, bz, zw);
@@ -10314,15 +10436,15 @@ function renderBaZiTab(p, bz, zw, thesis) {
           真正忌神 <span style="color:var(--red);font-weight:700">${bz.avoidWx.map(i=>WX_NAME[i]).join('・')}</span>
         </div>
         ${buildPublicLockCardHtml({
-          title: '解鎖完整 16 頁專業典藏命書 PDF（古籍調候 × 藥神全書 × 8 步十年大運）',
-          subtitle: '公開體驗版已幫你免費排好精準四柱與三層用神；想睇晒貫通全文嘅深層詳批與一生 80 年大運吉凶，可預約領取全彩 16 頁典藏 PDF！',
+          title: '預約完整個人典藏命書 PDF（古籍調候 × 藥神全書 × 8 步十年大運）',
+          subtitle: '公開體驗版已幫你免費排好精準四柱與三層用神；想睇晒貫通全文嘅深層詳批與一生 80 年大運吉凶，可預約領取全彩 A4 個人典藏命書 PDF（篇幅按所選重點及內容調整）！',
           pkgKey: 'personal',
           teaserNote: `已鎖定你嘅主軸格調【${thesis.styleTitle}】與第一急用藥神【${WX_NAME[bz.primaryWx]}】，完整命書包含針對你個人嘅 8 步十年大運逐一實話評語！`,
           items: [
             '📖 <b>《窮通寶鑑》原典調候＋五大範疇直斷</b>（事業定位、感情地雷、家庭長輩、守財習慣、先天體質）',
-            '🧭 <b>藥神【' + WX_NAME[bz.primaryWx] + '】五行實戰落地全書</b>（異性外貌生辰範圍、個人天乙貴人生肖、旺財行業與河圖方位）',
+            '🧭 <b>藥神【' + WX_NAME[bz.primaryWx] + '】五行實戰落地全書</b>（傳統五行氣質參考、個人天乙貴人生肖、旺財行業與河圖方位）',
             '⏳ <b>一生 8 步十年大運逐一詳批</b>（按童年／青春／打拼／中年／晚年分齡直斷，絕無罐頭套話）',
-            '📑 <b>附送全彩 16 頁 A4 高清典藏 PDF</b>（連紫微 12 宮全盤＋婚期子女專論＋全年 12 流月詳表）'
+            '📑 <b>全彩 A4 個人典藏命書 PDF（篇幅按所選重點調整）</b>（連紫微 12 宮全盤＋姻緣八問＋全年 12 節氣月詳表）'
           ]
         })}
       </div>
@@ -10424,16 +10546,16 @@ function renderZiWeiTab(p, bz, zw) {
         <h3>🌟 紫微斗數本命主星圖鑑（${zw.juName}・命宮 ${mingPal.gz}・虛歲 ${zw.vAge} 歲）</h3>
         ${buildStarEmblemBarHtml(zw, false)}
         ${buildPublicLockCardHtml({
-          title: '解鎖紫微斗數 12 宮全盤 × 姻緣婚期與添丁子女專論',
-          subtitle: '公開體驗版已展示你嘅本命故宮主星團扇圖鑑；完整 12 宮命盤圖、三層飛星四化、空劫疊忌直斷及婚期生仔專論收錄於 16 頁完整專業命書 PDF 內。',
+          title: '預約紫微斗數 12 宮全盤 × 姻緣八問與婚期子女專論',
+          subtitle: '公開體驗版已展示你嘅本命故宮主星團扇圖鑑；完整 12 宮命盤圖、三層飛星四化、空劫疊忌直斷及姻緣八問與婚期專論收錄於全彩 A4 個人典藏命書 PDF（篇幅按所選重點及內容調整）。',
           pkgKey: 'personal',
-          teaserNote: `你的紫微命宮落【${mingPal.gz}】（${zw.juName}），現大限【${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}】，完整版已備齊 12 宮全盤、婚期添丁窗口與煞星防禦對策！`,
+          teaserNote: `你的紫微命宮落【${mingPal.gz}】（${zw.juName}），現大限【${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}】，完整版已備齊 12 宮全盤、姻緣八問、婚期窗口與煞星防禦對策！`,
           items: [
             '🏛️ <b>傳統 4×4 紫微 12 宮全盤圖</b>（含生年四化、大限四化、流年四化完整標註）',
             '🔪 <b>三合飛星六大痛點直斷</b>（命遷線廟旺三方、官祿、夫妻、交友田宅、財帛空劫露庫、疾厄體質）',
-            '💍 <b>姻緣婚期 × 添丁子女專論</b>（幾時結婚、幾時生仔、頭胎／二胎男女傾向古籍合參）',
+            '💍 <b>姻緣八問 × 婚期與子女專論</b>（結合五年大勢、十二節氣月同九十日具體做法）',
             '🔥 <b>疊忌重災宮位即時掃描</b>（點出今年雙化忌最易爆雷嘅範疇與止損招數）',
-            '📑 <b>連同八字大運＋12 流月一次收錄於 16 頁全彩典藏 PDF</b>'
+            '📑 <b>全彩 A4 個人典藏命書 PDF（核實付款後 24 小時內交付）</b>'
           ]
         })}
       </div>
@@ -10514,6 +10636,8 @@ function renderZiWeiTab(p, bz, zw) {
 
 function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
   const fz = zw.fyZhi, fg = zw.fyGan;
+  if (!curDY) curDY = getActiveDaYun(bz, p.flowYear);
+  if (!yrRels) yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz], bz.favWx, bz.avoidWx);
   const fgSS = getShiShen(bz.dg, fg);
   const fgFav = bz.favWx.includes(GAN_WX[fg]);
   const flP = idx => zw.palaces[(fz - idx + 12) % 12]; // 0命 1兄 2夫 3子 4財 5疾 6遷 7友 8官 9田 10福 11父
@@ -10556,21 +10680,16 @@ function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
     domains.push({ icon:'💰', name:'財富與開支', cls, tag, body: pts.join(' ') });
   }
 
-  // 3. ❤️ 愛情與婚姻
+  // 3. ❤️ 愛情與婚姻（統一接入 SongLoveEngine 單一感情規則源，杜絕標題與內文自相矛盾）
   {
-    const jiQ = hasJi(flFuQi), lkQ = hasLuKe(flFuQi), shaQ = flFuQi.sha;
-    const hasHong = flFuQi.misc.includes('紅鸞') || flFuQi.misc.includes('天喜') || flMing.misc.includes('紅鸞') || flMing.misc.includes('天喜');
-    const dRel = detectBranchRelations([bz.dz], [fz], bz.favWx, bz.avoidWx);
-    const isCaiGuan = (p.gender === 'M' && (fgSS === '正財' || fgSS === '偏財')) || (p.gender === 'F' && (fgSS === '正官' || fgSS === '七殺'));
-    let cls = '', tag = '⚪ 平淡如常', pts = [];
-    if ((lkQ.length || hasHong || isCaiGuan) && !jiQ.length && !dRel.some(r=>r.t==='bad')) { cls = 'good'; tag = '🟢 桃花／感情轉旺'; }
-    else if (jiQ.length || dRel.some(r=>r.t==='bad') || shaQ.length >= 2) { cls = 'danger'; tag = '🔴 易生磨擦考驗'; }
-    else if (dRel.length || isCaiGuan || lkQ.length) { cls = 'warn'; tag = '🟡 有機會但多拉扯'; }
-    if (isCaiGuan || hasHong) pts.push(`今年引動${p.gender==='M'?'妻星（財星）':'夫星（官殺）'}${hasHong?'兼見紅鸞／天喜':''}，單身者認識新對象機會明顯增加，已婚／有伴侶者互動變多。`);
-    if (jiQ.length) pts.push(`流年夫妻宮（${flFuQi.gz}）見【${jiQ.map(s=>s.star+s.label).join('、')}】，相處極易因為「講嘢太直、猜忌、或者唔肯先低頭冷戰」而傷感情；單身切忌急於跳入唔明朗關係。`);
-    if (dRel.length) pts.push(`八字夫妻宮（日支${ZHI[bz.dz]}）逢【${dRel.map(r=>r.txt.split('（')[0]).join('、')}】，感情狀態容易有明顯轉變、反覆思量或溝通磨擦。`);
-    if (!pts.length) pts.push(`今年感情線冇特別大吉或大忌引動：有伴侶嘅會平平穩穩過日子；單身者重心多半放喺工作同自己身上，唔會突然天降戲劇性桃花。`);
-    domains.push({ icon:'❤️', name:'愛情與婚姻', cls, tag, body: pts.join(' ') });
+    ensureLoveEngineHost();
+    const lm = (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) ? SongLoveEngine.analyzeLove(p, bz, zw) : null;
+    if (lm && lm.flowYearSummary) {
+      const fs = lm.flowYearSummary;
+      domains.push({ icon:'❤️', name:'愛情與婚姻', cls: fs.cls, tag: fs.tag, body: fs.body });
+    } else {
+      domains.push({ icon:'❤️', name:'愛情與婚姻', cls: '', tag: '⚪ 未見明顯轉折', body: '今年感情線未見單一強吉或強忌引動，以日常實際相處與溝通為準。' });
+    }
   }
 
   // 4. 🏠 家庭・田宅與長輩
@@ -10635,15 +10754,15 @@ function renderFlowTab(p, bz, zw) {
           `).join('')}
         </div>
         ${buildPublicLockCardHtml({
-          title: `解鎖 ${fy}（${GAN[fg]}${ZHI[fz]}）年六大範疇直斷 × 12 個流月逐月避坑表`,
-          subtitle: '免費命格總覽已幫你標示今年最旺 3 個月與忍手 3 個月；想拎足全年工作、財富、愛情、家庭、人際、健康逐月具體部署與雙忌預警，請預約 17 頁完整專業命書 PDF！',
+          title: `預約 ${fy}（${GAN[fg]}${ZHI[fz]}）年六大範疇直斷 × 12 節氣月逐月避坑表`,
+          subtitle: '免費命格總覽已幫你標示今年最旺 3 個月與忍手 3 個月；想拎足全年工作、財富、愛情、家庭、人際、健康逐月具體部署與雙忌預警，可預約全彩 A4 個人典藏命書 PDF（篇幅按所選重點及內容調整）！',
           pkgKey: 'personal',
           teaserNote: `${fy} 年（${GAN[fg]}${ZHI[fz]}年）流年命宮落【${zw.palaces[fz].gz}】，完整命書逐月標示精確西曆節氣日期、紫微月祿月忌落宮及必避事項！`,
           items: [
             '🎯 <b>全年六大範疇全方位直斷</b>（工作事業、財富開支、愛情婚姻、家庭長輩、交友人際、身體健康）',
-            '🗓️ <b>農 1 月至農 12 月精準西曆節氣全表</b>（逐月綜合吉凶評級＋只列本月真正觸動嘅範疇）',
+            '🗓️ <b>全年 12 節氣月精準西曆日期全表</b>（逐月綜合評級＋感情專項同源指引）',
             '⚠️ <b>月四化「疊忌引爆點」預警</b>（提早知道邊幾個月最忌簽約、轉工、借錢或拗撬）',
-            '📑 <b>附於 16 頁全彩 A4 典藏 PDF</b>（排版清晰，全年隨時翻查）'
+            '📑 <b>全彩 A4 個人典藏命書 PDF（核實付款後 24 小時內交付）</b>'
           ]
         })}
       </div>
@@ -10656,6 +10775,12 @@ function renderFlowTab(p, bz, zw) {
   const fgFav = bz.favWx.includes(GAN_WX[fg]), fzFav = bz.favWx.includes(ZHI_WX[fz]);
   const fgAvoid = bz.avoidWx.includes(GAN_WX[fg]), fzAvoid = bz.avoidWx.includes(ZHI_WX[fz]);
   const sixDomains = buildAnnualSixDomains(p, bz, zw, curDY, yrRels);
+  ensureLoveEngineHost();
+  const flowLoveModel = (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) ? SongLoveEngine.analyzeLove(p, bz, zw) : null;
+  const flowLoveFocusSet = new Set([
+    ...(flowLoveModel?.flowYearFocus?.pushWindows || []).map(x => x.m),
+    ...(flowLoveModel?.flowYearFocus?.cautionWindows || []).map(x => x.m)
+  ]);
 
   // Solar term exact calendar ranges for the 12 months of flowYear
   const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285,315];
@@ -10724,14 +10849,10 @@ function renderFlowTab(p, bz, zw) {
         dTips.push('<b>💰 財富</b>：財氣轉順，利正偏財進帳或收成入袋。');
       }
     }
-    // ❤️ 愛情
-    const dDayRel = detectBranchRelations([bz.dz], [mz], bz.favWx, bz.avoidWx);
-    if (hitPal('夫妻') || dDayRel.length || zwP.misc.includes('紅鸞') || zwP.misc.includes('天喜')) {
-      if ((mJiPal && mJiPal.name === '夫妻') || (zwP.name === '夫妻' && palJiCnt) || dDayRel.some(r => r.t !== 'good')) {
-        dTips.push('<b>❤️ 愛情</b>：感情易因小事冷戰、翻舊帳或諗太多；單身防曖昧內耗，有伴侶記得講嘢留餘地。');
-      } else {
-        dTips.push('<b>❤️ 愛情</b>：人緣與感情升溫，適合拍拖約會、修補關係或認識新朋友。');
-      }
+    // ❤️ 愛情（嚴格讀取 SongLoveEngine 流月專項結果，禁止另起判斷）
+    const mLove = flowLoveModel?.flowYearMonths?.[m - 1] || null;
+    if (mLove && (mLove.triggered || flowLoveFocusSet.has(m))) {
+      dTips.push(mLove.monthlyTipHtml);
     }
     // 🏠 家庭／長輩
     const dYrRel = detectBranchRelations([bz.yz], [mz], bz.favWx, bz.avoidWx);
@@ -10894,6 +11015,13 @@ function loadProfileToForm(idx) {
   if (document.getElementById('qLove')) document.getElementById('qLove').value = ik.qLove || '';
   if (document.getElementById('qFocus')) document.getElementById('qFocus').value = ik.qFocus || 'all';
   if (document.getElementById('qRecent')) document.getElementById('qRecent').value = ik.qRecent || '';
+  if (typeof ritualState !== 'undefined') {
+    ritualState.focus = ik.qFocus || 'all';
+    ritualState.qLove = ik.qLove || '';
+    ritualState.loveStatus = ik.loveStatus || '';
+    ritualState.loveSub1 = ik.loveSub1 || '';
+    ritualState.loveSub2 = ik.loveSub2 || '';
+  }
   runAnalysis(p);
 }
 function renderDB() {
@@ -12173,7 +12301,7 @@ function buildDestinyDownloadsHtml(context, p, bz) {
   const feedbackId = context === 'ritual' ? 'ritualExportMsg' : 'ezCopyMsg';
   const fifthAction = isPub
     ? `<button type="button" class="destiny-dl-item is-paid" onclick="openOrderModal('personal')">
-         <span>預約完整典藏命書 PDF（約 17 頁）</span>
+         <span>預約個人完整典藏命書 PDF（按重點深化）</span>
          <span class="destiny-dl-item-meta">HK$128 升級</span>
        </button>`
     : `<button type="button" class="destiny-dl-item" onclick="downloadPdfReport('full')">
@@ -14077,14 +14205,13 @@ function evaluateCrossroads(scenarioKey, p, bz, zw, months, top3M, low3M) {
       : `避開 ${low3M.map(x=>x.lbl).join('、')} 情緒衝動加倉，大額簽約買賣優先安排於 ${top3M[0].lbl}（${top3M[0].dt}起）。`);
     nextMove = score >= 70 ? `按紀律分 3 批於 ${top3M[0].lbl} 佈局低槓桿核心資產，鎖定止蝕線。` : `立即凍結高風險加倉念頭，將活錢轉入定期／高息防守部位，熬過 ${low3M[0].lbl} 再審視。`;
   } else if (scenarioKey === 'love') {
-    const qJi = flFuQi.sihua.filter(s => s.type === '忌').concat(qi.p.sihua.filter(s => s.type === '忌'));
-    const dayChong = yrBadRels.some(r => r.txt.includes(ZHI[bz.dz]));
-    if (qJi.length || dayChong) { score -= 18; ev.push(`夫妻宮／流年夫妻見【${qJi.map(s=>s.star+s.label).join('、') || '日支受沖'}】，感情易有情緒誤解、舊帳重提或距離拉遠，大決定切忌喺吵架當刻衝動講分手／閃婚。`); }
-    else if (yrFav && !qi.p.sha.length) { score += 14; ev.push(`夫妻宮無重煞且 ${fy} 年氣場順暢，單身易遇同頻對象，有伴侶適合傾長遠規劃。`); }
-    else { ev.push(`感情節奏偏慢熱實際，適合靠日常行動觀察人品，忌靠幻想腦補對方心意。`); }
-    ev.push(`你第一藥神係【${medName}】，長期相處最夾能帶俾你「${['成長上進','陽光主動','踏實安全感','清晰界線','冷靜體諒'][bz.primaryWx]}」特質嘅伴侶。`);
-    ev.push(`今年感情氣氛最好嘅窗口係 ${top3M[0].lbl}（${top3M[0].dt}起）；最易為小事起衝突要降溫嘅係 ${low3M[0].lbl}（${low3M[0].dt}起）。`);
-    nextMove = score >= 70 ? `把握 ${top3M[0].lbl} 主動約會、深度溝通或推進關係里程碑。` : `先觀察 90 日唔好急住下終局決定，吵架時強制冷靜 24 小時先覆訊息。`;
+    ensureLoveEngineHost();
+    if (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) {
+      return SongLoveEngine.analyzeLove(p, bz, zw).crossroads;
+    }
+    score = 62;
+    ev.push(`你第一藥神係【${medName}】，長久相處重言行一致與情緒穩定。`);
+    nextMove = '按日常實際相處與溝通表現逐步評估。';
   } else {
     score = (dyAvd || yrAvd || yrBadRels.length >= 2) ? 84 : 68;
     ev.push(`你今年最核心嘅「人生充電開關」係【${medName}】：透過對應環境、運動作息同學習，效率比盲目硬捱高一倍。`);
@@ -14210,37 +14337,47 @@ function build90DayCardsHtml(p, bz, zw, months) {
     '每週留出 2 小時獨處覆盤＋早睡保精神，用冷靜數據做決定'
   ][bz.primaryWx];
 
+  const isLove90 = (p.intake?.qFocus === 'love') && typeof SongLoveEngine !== 'undefined';
+  const love90Model = isLove90 ? (ensureLoveEngineHost(), SongLoveEngine.analyzeLove(p, bz, zw, { asOf: typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getAsOfYmd(p) : undefined })) : null;
+  const love90Segs = love90Model ? love90Model.timelines.ninetyDays : null;
+
   let doneCount = 0;
   const cards = picked.map((mObj, idx) => {
     const cardId = `${sig}_m${mObj.m}`;
     const checked = !!st[cardId];
     if (checked) doneCount++;
-    const statusBadge = mObj.sc >= 0.8 ? '🟢 進攻順月' : mObj.sc <= -1.2 ? '🔴 防守忍手月' : '🟡 平穩打底月';
+    const seg = love90Segs ? love90Segs[idx] : null;
+    const statusBadge = seg ? `❤️ ${seg.tone}` : (mObj.sc >= 0.8 ? '🟢 進攻順月' : mObj.sc <= -1.2 ? '🔴 防守忍手月' : '🟡 平穩打底月');
+    const stageHeading = seg ? `${seg.label}（${seg.dateRange}）` : `第 ${idx + 1} 階段・${fy} ${mObj.lbl}（${mObj.dt}起）`;
     const palName = zw.palaces[(zw.doujun + mObj.m - 1) % 12]?.name || '流月宮';
-    const doAction = mObj.sc >= 0.8
-      ? (isWorker ? `流月觸動【${palName}】兼氣場轉順：主動向主管爭取曝光項目或約見更好平台面試，並執行「${medDo}」。` : `流月觸動【${palName}】正值順風窗：大膽推出關鍵提案、傾合作或爭取主導權，同步配合「${medDo}」。`)
-      : mObj.sc <= -1.2
-        ? (isWorker ? `流月【${palName}】波動較大：準時做好本職留現金流，放工靜心補技同體檢，切忌硬撼上司。` : `流月【${palName}】壓力偏高：把重點放喺收尾、清點現金與覆盤漏洞，順勢「${medDo}」。`)
-        : `流月【${palName}】穩中有進：按節奏推進 1 個核心目標，每週落實「${medDo}」。`;
-    const dontAction = mObj.sc <= -1.2
-      ? '絕不衝動裸辭、絕不加槓桿大額下注、絕唔好喺夜深疲倦時同身邊人吵架攤牌。'
-      : mObj.sc >= 0.8
-        ? '忌心雄大洗或同時開太多支線分心，集中火力打穿 1 個最高回報目標就夠。'
-        : '忌三心兩意半途而廢，亦唔好俾別人嘅焦慮帶偏自己節奏。';
+    const doAction = seg
+      ? `${seg.focus}：${seg.action}`
+      : (mObj.sc >= 0.8
+        ? (isWorker ? `流月觸動【${palName}】兼氣場轉順：主動向主管爭取曝光項目或約見更好平台面試，並執行「${medDo}」。` : `流月觸動【${palName}】正值順風窗：大膽推出關鍵提案、傾合作或爭取主導權，同步配合「${medDo}」。`)
+        : mObj.sc <= -1.2
+          ? (isWorker ? `流月【${palName}】波動較大：準時做好本職留現金流，放工靜心補技同體檢，切忌硬撼上司。` : `流月【${palName}】壓力偏高：把重點放喺收尾、清點現金與覆盤漏洞，順勢「${medDo}」。`)
+          : `流月【${palName}】穩中有進：按節奏推進 1 個核心目標，每週落實「${medDo}」。`);
+    const dontAction = seg
+      ? `觀察指標：${seg.indicator} ｜ 遇阻變陣：${seg.pivot}`
+      : (mObj.sc <= -1.2
+        ? '絕不衝動裸辭、絕不加槓桿大額下注、絕唔好喺夜深疲倦時同身邊人吵架攤牌。'
+        : mObj.sc >= 0.8
+          ? '忌心雄大洗或同時開太多支線分心，集中火力打穿 1 個最高回報目標就夠。'
+          : '忌三心兩意半途而廢，亦唔好俾別人嘅焦慮帶偏自己節奏。');
     if (idx > 0) {
       return `
         <div class="a90-card" style="background:linear-gradient(160deg,#fdfaf2 0%,#f5ebd6 100%);border-style:dashed;border-color:#c8a55a;">
           <div>
             <div class="a90-top">
-              <strong>第 ${idx + 1} 階段・${fy} ${mObj.lbl}（${mObj.dt}起）</strong>
+              <strong>${stageHeading}</strong>
               <span class="a90-badge" style="font-size:0.74rem;font-weight:700;white-space:nowrap;flex-shrink:0;">${statusBadge}</span>
             </div>
             <div style="margin-top:9px;padding:10px 11px;border-radius:9px;background:rgba(255,252,244,0.86);border:1px solid #dfd0ae;color:#6e4f16;font-size:0.79rem;line-height:1.58;">
-              <b>🔒 已偵測流月觸動【${palName}】關鍵部署與避坑紅線</b><br>
-              升級 17 頁完整典藏命書 PDF，即時解鎖後 60 日具體進攻動作、止損避坑細節及全年 12 流月逐月指引。
+              <b>🔒 ${seg ? `已備好 ${seg.label} 感情延續步驟與界線覆核點` : `已偵測流月觸動【${palName}】關鍵部署與避坑紅線`}</b><br>
+              收錄於全彩 A4 個人典藏命書 PDF（篇幅按所選重點調整・核實付款後 24 小時內交付），包含完整 90 日三段部署與未來 12 節氣月逐月指引。
             </div>
           </div>
-          <button type="button" class="btn btn-gold no-print" style="margin-top:10px;padding:7px 10px;font-size:0.77rem;" onclick="openOrderModal('personal')">🔓 解鎖第 ${idx + 1} 階段破局部署 →</button>
+          <button type="button" class="btn btn-gold no-print" style="margin-top:10px;padding:7px 10px;font-size:0.77rem;" onclick="openOrderModal('personal')">📩 預約完整典藏命書 PDF →</button>
         </div>
       `;
     }
@@ -14248,11 +14385,11 @@ function build90DayCardsHtml(p, bz, zw, months) {
       <div class="a90-card ${checked ? 'checked' : ''}">
         <div>
           <div class="a90-top">
-            <strong>第 ${idx + 1} 階段・${fy} ${mObj.lbl}（${mObj.dt}起）</strong>
+            <strong>${stageHeading}</strong>
             <span class="a90-badge" style="font-size:0.74rem;font-weight:700;white-space:nowrap;flex-shrink:0;">${statusBadge}</span>
           </div>
-          <div style="margin-top:8px;"><b>✅ 本月最該做：</b>${doAction}</div>
-          <div style="margin-top:6px;color:#6b2c1a;"><b>🚫 本月絕對忍手：</b>${dontAction}</div>
+          <div style="margin-top:8px;"><b>✅ ${seg ? '首 30 日重點行動' : '本月最該做'}：</b>${doAction}</div>
+          <div style="margin-top:6px;color:#6b2c1a;"><b>${seg ? '🔍 檢視與界線' : '🚫 本月絕對忍手'}：</b>${dontAction}</div>
         </div>
         <button type="button" class="a90-check-btn no-print" onclick="toggleAction90Check('${cardId}')">
           ${checked ? '✅ 已完成首月打卡（再撳可取消）' : '⬜ 標記首月破局行動已打卡'}
@@ -14697,6 +14834,15 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   const soulScrollHtml = renderSoulScrollCardHtml(soulData, true, 'soulEasyScrollBox', true);
   const proHeroHtml = buildDestinyScrollHeroHtml('pro', { p, bz, zw, thesis, meta: inkMeta, soul: soulData, DG_SHORT });
   const safeNamePro = escapeHtmlSafe(p.name || '命主');
+  const easyLoveModel = (typeof SongLoveEngine !== 'undefined')
+    ? (ensureLoveEngineHost(), SongLoveEngine.analyzeLove(p, bz, zw, { asOf: typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getAsOfYmd(p) : undefined, thesis }))
+    : null;
+  const easySixDomains = typeof buildAnnualSixDomains === 'function' ? buildAnnualSixDomains(p, bz, zw) : [];
+  const modeBarHtml = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.buildModeSwitchBarHtml() : '';
+  const sixScrollsHtml = (typeof SongScrollsUI !== 'undefined' && easyLoveModel)
+    ? SongScrollsUI.buildSixScrollsSectionHtml({ p, bz, zw, thesis, loveModel: easyLoveModel, top3M, low3M, sixDomains: easySixDomains, isPublic: true })
+    : '';
+  const isProHidden = typeof SongScrollsUI !== 'undefined' && SongScrollsUI.getReadingMode() !== 'pro';
 
   document.getElementById('t-easy').innerHTML = `
     <!-- 印刷專用完整 16:9 宋代水墨原畫（不影響螢幕「一卷見命」首屏，完整保留 PDF 第 1 頁排版） -->
@@ -14709,7 +14855,16 @@ function renderBeginnerTab(p, bz, zw, thesis) {
 
     ${proHeroHtml}
 
-    <div id="easyDetailsAnchor" class="ez-hero destiny-details-anchor">
+    <div id="easyDetailsAnchor" class="destiny-details-anchor">
+      ${modeBarHtml}
+      <div id="easySixScrollsHost">${sixScrollsHtml}</div>
+    </div>
+
+    <!-- 📜 3秒靈魂雙面反差鉤子 × 20秒宋韻修行境階量表 -->
+    ${soulScrollHtml}
+
+    <div data-reading-pane="pro" class="${isProHidden ? 'is-mode-hidden' : ''}">
+    <div class="ez-hero">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
           <span class="thesis-badge">命格詳解 · 八字 × 紫微總覽</span>
@@ -14738,9 +14893,6 @@ function renderBeginnerTab(p, bz, zw, thesis) {
         <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">最要避開的盲點</div><div style="font-weight:700;color:var(--red);margin-top:2px;">${LUCK_GUIDE.avoid}</div></div>
       </div>
     </div>
-
-    <!-- 📜 3秒靈魂雙面反差鉤子 × 15秒宋韻修行境階量表 -->
-    ${soulScrollHtml}
 
     <!-- 圖 1 + 圖 2：雷達圖 × 五行甜甜圈 -->
     <div class="ez-charts-2">
@@ -14821,13 +14973,15 @@ function renderBeginnerTab(p, bz, zw, thesis) {
         `).join('')}
       </div>
       <div class="small-note no-print" style="margin-top:12px;text-align:center;">
-        想解鎖 <b>16 頁全彩典藏命書 PDF</b>（八字 8 步大運、紫微 12 宮全盤、婚期生仔子女專論、全年 12 流月詳表與藥神異性／貴人全書）？
+        想預約 <b>全彩 A4 個人典藏命書 PDF（篇幅按所選重點及內容調整）</b>（完整姻緣八問、八字 8 步大運、紫微 12 宮全盤、全年 12 節氣月詳表）？
         <a href="javascript:void(0)" onclick="openOrderModal('personal')" style="color:var(--gold);font-weight:800;text-decoration:underline;margin-left:4px;">按此查看價目及預約下單 →</a>
       </div>
+    </div>
     </div>
   `;
   if (currentCultPickedOptIdx.some(x => x >= 0)) syncCultivationQuizDom();
   syncDestinyHeroCardState();
+  if (typeof SongScrollsUI !== 'undefined') SongScrollsUI.setReadingMode(SongScrollsUI.getReadingMode(), 'init');
 }
 
 async function copyEasySummary() {
@@ -14899,7 +15053,10 @@ function pickRitualFocus(focusKey, btnEl) {
   document.querySelectorAll('.ritual-mood-card').forEach(c => c.classList.remove('selected'));
   if (btnEl) btnEl.classList.add('selected');
   if (document.getElementById('qFocus')) document.getElementById('qFocus').value = focusKey;
-  activeCrossroadsKey = focusKey === 'wealth' ? 'invest' : focusKey === 'all' ? 'career' : focusKey;
+  if (typeof SongScrollsUI !== 'undefined') SongScrollsUI.setConfirmedOrderFocus(focusKey);
+  // Explicit Crossroads mapping (personality & annual never misrouted as qFocus='career')
+  const crossMap = { love: 'love', career: 'career', wealth: 'invest', family: 'reset', personality: 'reset', annual: 'career', all: 'career' };
+  activeCrossroadsKey = crossMap[focusKey] || 'career';
   syncProToRitualForm();
   goRitualStep(2);
 }
@@ -15073,6 +15230,38 @@ function skipInkBloom() {
   }
 }
 
+function buildSixScrollsHostHtmlForCurrent() {
+  if (!lastEasyReportData || typeof SongLoveEngine === 'undefined' || typeof SongScrollsUI === 'undefined') return '';
+  const { p, bz, zw, thesis, top3M, low3M } = lastEasyReportData;
+  ensureLoveEngineHost();
+  const lm = SongLoveEngine.analyzeLove(p, bz, zw, { asOf: SongScrollsUI.getAsOfYmd(p), thesis });
+  const sixDomains = typeof buildAnnualSixDomains === 'function' ? buildAnnualSixDomains(p, bz, zw) : [];
+  return SongScrollsUI.buildSixScrollsSectionHtml({
+    p, bz, zw, thesis, loveModel: lm, top3M, low3M, sixDomains,
+    isPublic: typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE
+  });
+}
+
+function refreshSixScrollsHostsOnly() {
+  const html = buildSixScrollsHostHtmlForCurrent();
+  const rHost = document.getElementById('ritualSixScrollsHost');
+  if (rHost) rHost.innerHTML = html;
+  const eHost = document.getElementById('easySixScrollsHost');
+  if (eHost) eHost.innerHTML = html;
+  if (typeof SongScrollsUI !== 'undefined') SongScrollsUI.setReadingMode(SongScrollsUI.getReadingMode(), 'init');
+}
+
+function refreshLoveDependentViewsOnly() {
+  if (!lastEasyReportData) return;
+  const { p, bz, zw, months, top3M, low3M } = lastEasyReportData;
+  refreshSixScrollsHostsOnly();
+  const crHtml = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
+  const a90Html = build90DayCardsHtml(p, bz, zw, months);
+  ['ritualCrossroadsHost', 'easyCrossroadsHost'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = crHtml; });
+  ['ritualAction90Host', 'easyAction90Host'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = a90Html; });
+  if (typeof renderFlowTab === 'function') renderFlowTab(p, bz, zw);
+}
+
 function renderRitualOverview() {
   const host = document.getElementById('ritualOverviewOut');
   if (!host || !lastEasyReportData) return;
@@ -15091,26 +15280,36 @@ function renderRitualOverview() {
   const ritualHeroHtml = buildDestinyScrollHeroHtml('ritual', { p, bz, zw, thesis, meta, soul: currentSoulData, DG_SHORT });
   const ritualSoulHtml = renderSoulScrollCardHtml(currentSoulData, true, 'soulRitualScrollBox', true);
   const safeNameRitual = escapeHtmlSafe(p.name || '命主');
+  const modeBarHtml = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.buildModeSwitchBarHtml() : '';
+  const sixScrollsHtml = buildSixScrollsHostHtmlForCurrent();
+  const isProHidden = typeof SongScrollsUI !== 'undefined' && SongScrollsUI.getReadingMode() !== 'pro';
 
   host.innerHTML = `
     ${ritualHeroHtml}
 
-    <div id="ritualDetailsAnchor" class="ez-hero destiny-details-anchor">
-      <span class="thesis-badge">命格細覽 · 八字 × 紫微合參</span>
-      <div style="font-size:1.18rem;font-weight:800;color:#292822;margin-top:4px;font-family:'Noto Serif TC','Songti TC',serif;">${safeNameRitual}：${escapeHtmlSafe(thesis.styleTitle)}</div>
-      <div class="ez-tags">${tags.map(t => `<span class="ez-tag">${escapeHtmlSafe(t)}</span>`).join('')}</div>
-      ${buildStarEmblemBarHtml(zw, true)}
-      <div style="font-size:0.93rem;line-height:1.72;color:#2a303f;margin-top:4px;">
-        <b>一語看懂自己：</b>${escapeHtmlSafe(oneLiner)}<br>
-        <span style="color:#4f4635;">${escapeHtmlSafe(thesis.coreImage)}</span>
-      </div>
-      <div style="font-size:0.88rem;line-height:1.68;color:#4a4336;margin-top:7px;">
-        ${escapeHtmlSafe(currentSoulData.freeTeaser)}
-      </div>
-      <div class="ez-luck-bar">
-        <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">第一開運色（藥神【${WX_NAME[bz.primaryWx]}】）</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.colName}</div></div>
-        <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">最佳充電方式</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.charge}</div></div>
-        <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">${fy} 最旺 vs 忍手月份</div><div style="font-weight:700;margin-top:2px;"><span style="color:var(--green)">旺：${top3M.map(x=>x.lbl).join('、')}</span><br><span style="color:var(--red)">守：${low3M.map(x=>x.lbl).join('、')}</span></div></div>
+    <div id="ritualDetailsAnchor" class="destiny-details-anchor">
+      ${modeBarHtml}
+      <div id="ritualSixScrollsHost">${sixScrollsHtml}</div>
+    </div>
+
+    <div data-reading-pane="pro" class="${isProHidden ? 'is-mode-hidden' : ''}">
+      <div class="ez-hero">
+        <span class="thesis-badge">命格細覽 · 八字 × 紫微合參</span>
+        <div style="font-size:1.18rem;font-weight:800;color:#292822;margin-top:4px;font-family:'Noto Serif TC','Songti TC',serif;">${safeNameRitual}：${escapeHtmlSafe(thesis.styleTitle)}</div>
+        <div class="ez-tags">${tags.map(t => `<span class="ez-tag">${escapeHtmlSafe(t)}</span>`).join('')}</div>
+        ${buildStarEmblemBarHtml(zw, true)}
+        <div style="font-size:0.93rem;line-height:1.72;color:#2a303f;margin-top:4px;">
+          <b>一語看懂自己：</b>${escapeHtmlSafe(oneLiner)}<br>
+          <span style="color:#4f4635;">${escapeHtmlSafe(thesis.coreImage)}</span>
+        </div>
+        <div style="font-size:0.88rem;line-height:1.68;color:#4a4336;margin-top:7px;">
+          ${escapeHtmlSafe(currentSoulData.freeTeaser)}
+        </div>
+        <div class="ez-luck-bar">
+          <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">第一開運色（藥神【${WX_NAME[bz.primaryWx]}】）</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.colName}</div></div>
+          <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">最佳充電方式</div><div style="font-weight:700;margin-top:2px;">${LUCK_GUIDE.charge}</div></div>
+          <div class="ez-luck-item"><div style="font-size:0.74rem;color:var(--muted)">${fy} 最旺 vs 忍手月份</div><div style="font-weight:700;margin-top:2px;"><span style="color:var(--green)">旺：${top3M.map(x=>x.lbl).join('、')}</span><br><span style="color:var(--red)">守：${low3M.map(x=>x.lbl).join('、')}</span></div></div>
+        </div>
       </div>
     </div>
 
@@ -15120,13 +15319,14 @@ function renderRitualOverview() {
 
     <div class="ritual-portal-bar no-print">
       <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false, 'easyDetailsAnchor')">展開完整圖表總覽＋免費 4 頁 PDF</button>
-      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">預約約 17 頁完整典藏命書 PDF（HK$128）</button>
+      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">預約個人完整典藏命書 PDF（HK$128）</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="openDirectCompatEntry()">免費試玩雙人合盤</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="goRitualStep(1)">幫親友再起一盤</button>
     </div>
   `;
   if (currentCultPickedOptIdx.some(x => x >= 0)) syncCultivationQuizDom();
   syncDestinyHeroCardState();
+  if (typeof SongScrollsUI !== 'undefined') SongScrollsUI.setReadingMode(SongScrollsUI.getReadingMode(), 'init');
 }
 
 function submitRitualForm() {
@@ -15207,7 +15407,7 @@ const WX_MASTER_GUIDE = [
     essence: '木氣代表<strong>生長力、規劃遠見、學習進化、仁厚同理心與突破僵局嘅生命力</strong>。命中喜木嘅人，最忌環境死氣沉沉、一成不變；一接觸有成長空間、肯教人、有文化書卷氣嘅人事物，成個人嘅狀態就會明顯開竅。',
     partnerLook: '依《麻衣神相》《神相全編》「木形人」特徵：<strong>身形偏修長挺拔、手指骨骼細長、臉型偏長瓜子或清瘦、眉清目秀、髮質柔密</strong>，聲線溫和清朗（五音屬「角」），衣著偏自然文青、亞麻／針織／大地森系質感，唔浮誇但好耐看。',
     partnerTrait: '性格重情義、講原則、有好奇心同上進心，鍾意成長、旅遊、睇書或討論未來規劃；相處上重視「一齊進步」同精神共鳴。<strong>缺點提醒（有一說一）</strong>：木旺者有時較固執有自己一套標準、好面子，唔鍾意俾人強硬控制。',
-    partnerRange: '📅 <b>高機率生辰範圍：</b>西曆 <b>2月4日 – 5月4日</b>（立春至立夏・寅卯辰春月出生，木氣當令）；或八字日主為甲／乙木且坐旺。<br>🐾 <b>核心生肖範圍：</b>屬<b>虎（寅）</b>、屬<b>兔（卯）</b>（亥卯未合木局者，屬豬／羊亦多帶木氣）。<br>🔤 <b>姓名線索：</b>中文名常帶 <code>木、艹、竹、林、森、禾、東、青</code> 部首。',
+    partnerRange: '📅 <b>傳統五行季節參考（非必然生辰或排除條件）：</b>傳統命理將立春至立夏（約 2/4–5/4 寅卯辰春令）或甲乙木氣類比為木象，屬文化輔助參考，選伴侶仍以實際人品、價值觀與相處尊重為準。<br>🔤 <b>傳統意象字根參考：</b><code>木、艹、竹、林、森、禾、東、青</code>（僅作文化趣談，絕不作硬性篩選）。',
     partnerWhere: '書店／讀書會、進修課程與工作坊、行山露營／園藝／咖啡手沖圈、教育／設計／出版／中醫健康養生社群，或往<b>正東／東南方位</b>（例如台灣、日本、東南亞交流或港島東／將軍澳等木氣較重地段）。',
     benefactor: '木系貴人多數係<strong>「導師型／伯樂型」</strong>——佢哋未必直接塞錢俾你，但極願意教你方法、分享人脈與長遠視野、喺你迷惘時幫你睇清未來 3–5 年條路。<strong>相處心法：</strong>多請教、展現你嘅求知欲與執行跟進，最忌懶散拖延或聽完唔做。',
     industry: '教育培訓、出版傳媒、設計建築、園林環保、中醫藥／營養保健、文化藝術、紙業傢俬、紡織服裝、木藝手作、以及互聯網內容／知識付費與長線品牌策劃。',
@@ -15220,7 +15420,7 @@ const WX_MASTER_GUIDE = [
     essence: '火氣代表<strong>行動熱度、曝光舞台、表達感染力、熱情果斷與驅散寒滯拖延嘅動力</strong>（特別對冬月寒命而言，火係《窮通寶鑑》頭號救命調候藥神！）。喜火嘅人越收埋自己、越留喺冷冰冰無回饋嘅環境越黑仔；一企上台、有掌聲同陽光正能量即刻轉運。',
     partnerLook: '依《麻衣神相》《神相全編》「火形人」特徵：<strong>眼神明亮有神、笑容具感染力、臉部輪廓上尖下潤或額頭飽滿、氣色紅潤、講嘢語速偏快有高低起伏</strong>（五音屬「徵」），衣著敢於用暖色、酒紅、焦糖、紫紅或時尚亮眼單品，行出嚟自帶存在感。',
     partnerTrait: '性格真誠爽快、唔記隔夜仇、樂觀主動、肯為伴侶出頭撐腰，能迅速融化你嘅慢熱與內耗。<strong>缺點提醒（有一說一）</strong>：火旺者急性子、耐性較短，發脾氣嚟得快去得快，切忌同佢冷戰或者陰陽怪氣。',
-    partnerRange: '📅 <b>高機率生辰範圍：</b>西曆 <b>5月5日 – 8月7日</b>（立夏至立秋・巳午未夏月出生，火氣當令）；或八字日主為丙／丁火。<br>🐾 <b>核心生肖範圍：</b>屬<b>蛇（巳）</b>、屬<b>馬（午）</b>（寅午戌合火局者，屬虎／狗亦常帶暖火）。<br>🔤 <b>姓名線索：</b>中文名常帶 <code>火、日、光、灬、心、馬、赤、明、陽</code> 部首。',
+    partnerRange: '📅 <b>傳統五行季節參考（非必然生辰或排除條件）：</b>傳統命理將立夏至立秋（約 5/5–8/7 巳午未夏令）類比為火象，僅作文化輔助參考，絕不應單憑生日或生肖排除合適對象。<br>🔤 <b>傳統意象字根參考：</b><code>火、日、光、灬、心、明、陽</code>（僅作文化趣談）。',
     partnerWhere: '舞台演出／分享會、市場推廣與社交聚會、戶外陽光運動（跑步／網球／單車）、餐飲美食／攝影／自媒體創作圈，或往<b>正南方／暖熱地區</b>旅行進修。',
     benefactor: '火系貴人多數係<strong>「破局推手／伯樂拉一把型」</strong>——佢哋做事快狠準、鍾意提攜肯主動表現自己嘅後輩，肯帶你見大場面、幫你增加能見度。<strong>相處心法：</strong>多主動匯報成果、態度陽光積極，千祈唔好成日放負或扭扭捏捏。',
     industry: 'AI 科技／能源電力、市場營銷與公關、演藝媒體／短片自媒體、餐飲烹飪、光學攝影、美容時尚、心理激勵／銷售業務、以及所有需要「高曝光與個人品牌」嘅崗位。',
@@ -15233,7 +15433,7 @@ const WX_MASTER_GUIDE = [
     essence: '土氣代表<strong>穩定根基、信用承諾、資產沉澱、包容承托力與化浮躁為踏實嘅定力</strong>。命中喜土嘅人，最忌飄浮投機、日日轉賽道；一旦建立固定節奏、實體資產、長線口碑與可靠靠山，運勢就會愈老愈穩、愈儲愈厚。',
     partnerLook: '依《麻衣神相》《神相全編》「土形人」特徵：<strong>身形厚實穩重、肩背較厚、面型方圓敦厚、鼻準豐隆有肉、眼神沉穩唔飄忽</strong>，聲線厚實低沉（五音屬「宮」），衣著偏好駝色、米白、咖啡、卡其等簡約耐穿剪裁，俾人極強「靠得住」安全感。',
     partnerTrait: '性格守信用、顧家務實、抗壓強、講到做到，唔會一時衝動亂發脾氣或亂花錢，係極佳嘅長線人生拍檔。<strong>缺點提醒（有一說一）</strong>：土旺者較慢熱、唔識玩浪漫驚喜、一旦認定一件事好難轉彎。',
-    partnerRange: '📅 <b>高機率生辰範圍：</b>四季交接嘅土旺月——<b>辰月（4月5日–5月4日）</b>、<b>未月（7月7日–8月7日）</b>、<b>戌月（10月8日–11月7日）</b>、<b>丑月（1月5日–2月3日）</b>；或日主戊／己土。<br>🐾 <b>核心生肖範圍：</b>屬<b>龍（辰）</b>、屬<b>羊（未）</b>、屬<b>狗（戌）</b>、屬<b>牛（丑）</b>。<br>🔤 <b>姓名線索：</b>中文名常帶 <code>土、山、石、田、玉、王、均、培、城</code> 部首。',
+    partnerRange: '📅 <b>傳統五行季節參考（非必然生辰或排除條件）：</b>傳統命理以四季交接辰未戌丑月類比土象，僅作傳統文化輔助參考，長遠合拍仍須從日常信用與溝通觀察。<br>🔤 <b>傳統意象字根參考：</b><code>土、山、石、田、玉、均、培、城</code>（僅作文化趣談）。',
     partnerWhere: '地產建築／物業投資圈、銀行信貸／企業管理層、陶藝登山／茶道靜修社群、社區義工或家庭長輩介紹嘅踏實圈子；方位以<b>西南／東北</b>或城市核心中軸地段為主。',
     benefactor: '土系貴人多數係<strong>「實幹靠山／資源託底型」</strong>——佢哋未必口才最花巧，但人脈紮實、信譽極高、喺關鍵時候願意幫你擔保、留位置或穩住大後方。<strong>相處心法：</strong>講信用、交代清楚細節、做嘢有頭有尾，最忌畫大餅講空話。',
     industry: '房地產與建築工程、物業管理、基建物流倉儲、農業食品、玉石陶瓷礦產、保險信託／長線資產配置、企業行政人事、中醫調理與傳統實業。',
@@ -15246,7 +15446,7 @@ const WX_MASTER_GUIDE = [
     essence: '金氣代表<strong>執行決斷力、清晰原則邊界、紀律風控、去蕪存菁嘅改革魄力與專業硬實力</strong>。命中急用金嘅人，通常思緒太多、太念舊、易被情感或混亂人際消耗；一遇見有規矩、講效率、有審美與專業門檻嘅「金氣人事物」，即刻斬斷內耗、氣場清朗！',
     partnerLook: '依《麻衣神相》《神相全編》「金形人」特徵：<strong>臉型方正勻稱或骨骼稜角分明、皮膚偏白淨潤澤、眉目清銳有神、身姿挺拔俐落唔拖沓</strong>，聲線清亮乾脆有金屬質感（五音屬「商」），衣著剪裁立體講質感，常見金屬腕錶、銀白／香檳金首飾、黑灰白極簡高階穿搭。',
     partnerTrait: '性格<strong>重承諾、守底線、講邏輯、唔拖泥帶水、有擔當肯拍板</strong>，會幫你過濾爛人爛事、做你最清醒嘅軍師；典型「嘴硬心軟、行動大過甜言蜜語」。<strong>缺點提醒（有一說一）</strong>：金旺異性自尊心高、講嘢較直接唔識兜圈、有時顯得冷靜過頭，你要睇佢「做咗啲咩」而唔好剩係等佢講肉麻說話。',
-    partnerRange: '📅 <b>高機率生辰範圍：</b>西曆 <b>8月8日 – 11月7日</b>（立秋至立冬・申酉戌秋月出生，金氣最旺！）；或八字日主為庚／辛金、原局申酉戌三會／巳酉丑三合金局。<br>🐾 <b>核心生肖範圍：</b>屬<b>猴（申）</b>、屬<b>雞（酉）</b>（其次為巳酉丑合金局之屬蛇／牛，或帶金庫之屬狗）。<br>🔤 <b>姓名線索：</b>中文名常帶 <code>釒、金、刂、玉、王、白、西、辛、錦、銘、銳、鈺、珊</code> 等字根。',
+    partnerRange: '📅 <b>傳統五行季節參考（非必然生辰或排除條件）：</b>傳統命理將立秋至立冬（約 8/8–11/7 申酉戌秋令）類比為金象，僅作傳統文化輔助參考，切忌按出生月份或生肖硬性排除對象。<br>🔤 <b>傳統意象字根參考：</b><code>釒、金、玉、白、西、錦、銘、銳</code>（僅作文化趣談）。',
     partnerWhere: '金融銀行／投資分析界、律師／會計／審計／工程師等專業公會圈、講求紀律嘅運動社群（健身重訓、擊劍、高爾夫、射箭、單車）、鐘錶珠寶／汽車／科技硬件展會，或往<b>正西／西北方位</b>（歐美海外圈、香港西區／機場大嶼山方向、大灣區西岸）工作交流！',
     benefactor: '金系貴人係典型<strong>「嚴師／鐵面伯樂／操盤手型」</strong>！<strong>點認出佢：</strong>初見未必笑口常開，反而可能一針見血指出你嘅漏洞、要求數據同紀律（《尚書》「從革」就係幫你削走多餘枝節！）。但只要你頂得住佢嘅直接、交出準時與專業，佢就係最肯幫你立制度、砍爛單、介紹高門檻資源嘅真貴人！',
     industry: '銀行金融與量化交易、法律合規與會計審計、外科醫療與牙科、精密工程／機械汽車／航空航天、AI 芯片硬件與網絡安全、鐘錶珠寶、金屬建材、紀律部隊與企業風控管理。',
@@ -15259,7 +15459,7 @@ const WX_MASTER_GUIDE = [
     essence: '水氣代表<strong>深度智慧、策略洞察、人脈流動性、情緒降溫與以柔克剛嘅談判藝術</strong>（特別對夏月炎燥命局，水係《窮通寶鑑》頭號清涼救命藥神！）。喜水嘅人最忌死板硬碰與急躁衝動；一旦保持冷靜思考、資訊流通同跨界移動，財路同機會自然如水匯聚。',
     partnerLook: '依《麻衣神相》《神相全編》「水形人」特徵：<strong>面型圓潤柔和、眼神靈動深邃、皮膚水潤、表情細膩多變、舉止流暢自然</strong>，聲線圓滑柔和帶磁性（五音屬「羽」），衣著偏深藍、藏青、水墨灰、玄黑或絲綢垂墜感剪裁，給人聰明、舒服、深藏不露嘅感覺。',
     partnerTrait: '性格聰明反應快、極識察言觀色同圓場、適應力強、唔會同你硬碰硬吵大鑊，識得用溫柔同智慧化解你嘅焦躁。<strong>缺點提醒（有一說一）</strong>：水旺者心思細密但有時愛收埋真心話、容易多慮猶豫，需要你俾足夠安全感同坦誠溝通。',
-    partnerRange: '📅 <b>高機率生辰範圍：</b>西曆 <b>11月8日 – 2月3日</b>（立冬至立春・亥子丑冬月出生，水氣最旺）；或八字日主為壬／癸水。<br>🐾 <b>核心生肖範圍：</b>屬<b>豬（亥）</b>、屬<b>鼠（子）</b>（申子辰合水局者，屬猴／龍亦多帶水氣）。<br>🔤 <b>姓名線索：</b>中文名常帶 <code>氵、水、雨、子、北、海、澤、涵、霖、清</code> 部首。',
+    partnerRange: '📅 <b>傳統五行季節參考（非必然生辰或排除條件）：</b>傳統命理將立冬至立春（約 11/8–2/3 亥子丑冬令）類比為水象，屬文化輔助參考，無須以生辰或生肖作硬性篩選。<br>🔤 <b>傳統意象字根參考：</b><code>氵、水、雨、海、澤、涵、霖、清</code>（僅作文化趣談）。',
     partnerWhere: '跨國貿易／旅遊航空／航運物流圈、數據分析／心理研究／策劃顧問行業、游泳／潛水／帆船／溫泉海邊活動、清吧品酒／音樂藝術圈，或往<b>正北方／沿海城市</b>發展交流。',
     benefactor: '水系貴人多數係<strong>「軍師／資訊橋樑型」</strong>——佢哋消息靈通、人脈跨界廣闊，往往輕輕一句點撥或介紹一個關鍵聯絡人，就幫你省走三年彎路。<strong>相處心法：</strong>多傾聽交流、互換有價值情報，切忌過河拆橋或太功利短視。',
     industry: '國際貿易與跨境電商、航運物流旅遊、大數據／軟件算法與資訊情報、金融流動資產／外匯、傳媒公關與商業顧問、飲品水產餐飲、水上運動、心理諮詢與玄學研究。',
