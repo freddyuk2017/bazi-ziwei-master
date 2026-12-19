@@ -10256,7 +10256,7 @@ function buildDaYunReviews(bz, zw, p) {
 // ============================================================================
 // 6. RENDERING UI (4 TABS + LOCAL DATABASE + COMPATIBILITY)
 // ============================================================================
-let currentResult = null;
+var currentResult = null;
 
 function toggleCalType() {
   const isL = document.getElementById('inCalType').value === 'lunar';
@@ -12136,7 +12136,7 @@ async function generateAiStory() {
 // 9. TAB 6: BEGINNER VISUAL REPORT (中國青綠水墨畫・4 張 SVG 圖表・PDF/PNG 匯出)
 // ============================================================================
 let lastEasySummaryText = '';
-let lastEasyReportData = null;
+var lastEasyReportData = null;
 let activeCrossroadsKey = 'career';
 
 const STEM_SLUGS = ['jia','yi','bing','ding','wu','ji','geng','xin','ren','gui'];
@@ -15002,7 +15002,7 @@ loadVipConfig();
 // 12. 3-STEP NEO-CHINESE RITUAL CONTROLLER & 2.5s INK-BLOOM CANVAS TRANSITION
 // ============================================================================
 const RITUAL_MODE_KEY = 'bazi_view_mode_v1';
-const ritualState = { focus: 'all', gender: 'M', timeMode: 'exact', qRole: '', qLove: '', qRecent: '' };
+var ritualState = { focus: 'all', gender: 'M', timeMode: 'exact', qRole: '', qLove: '', qRecent: '' };
 let bloomTimerId = null;
 let bloomRafId = null;
 let bloomFinishCb = null;
@@ -15253,12 +15253,13 @@ function refreshSixScrollsHostsOnly() {
 
 function refreshLoveDependentViewsOnly() {
   if (!lastEasyReportData) return;
-  const { p, bz, zw, months, top3M, low3M } = lastEasyReportData;
+  const { p, bz, zw, thesis, months, top3M, low3M } = lastEasyReportData;
   refreshSixScrollsHostsOnly();
   const crHtml = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
   const a90Html = build90DayCardsHtml(p, bz, zw, months);
   ['ritualCrossroadsHost', 'easyCrossroadsHost'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = crHtml; });
   ['ritualAction90Host', 'easyAction90Host'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = a90Html; });
+  if (typeof renderBaZiTab === 'function') renderBaZiTab(p, bz, zw, thesis);
   if (typeof renderFlowTab === 'function') renderFlowTab(p, bz, zw);
 }
 

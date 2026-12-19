@@ -68,7 +68,8 @@
     confirmedOrderFocus: 'all',
     activeScrollKey: '',
     includeLoveInOrderDm: true,
-    inlineLoveOpen: false
+    inlineLoveOpen: false,
+    currentProfile: null
   };
 
   function esc(s) {
@@ -96,6 +97,7 @@
   }
 
   function initForAnalysis(p) {
+    uiState.currentProfile = p || null;
     const f = (p && p.intake && p.intake.qFocus) ? String(p.intake.qFocus).trim() : 'all';
     uiState.confirmedOrderFocus = ORDER_FOCUS_LABELS[f] ? f : 'all';
     const mappedScroll = global.SongLoveEngine ? global.SongLoveEngine.mapFocusToScrollKey(uiState.confirmedOrderFocus) : '';
@@ -103,6 +105,13 @@
     uiState.activeScrollKey = mappedScroll || '';
     const stInfo = global.SongLoveEngine ? global.SongLoveEngine.normalizeLoveStatus(p?.intake) : { isUserStated: false };
     uiState.includeLoveInOrderDm = !!stInfo.isUserStated;
+  }
+
+  function resolveActiveProfile() {
+    return (global.currentResult && global.currentResult.p)
+      || (global.lastEasyReportData && global.lastEasyReportData.p)
+      || uiState.currentProfile
+      || null;
   }
 
   function getReadingMode() { return uiState.readingMode; }
@@ -114,8 +123,10 @@
     uiState.confirmedOrderFocus = clean;
     const sel = document.getElementById('qFocus');
     if (sel && Array.from(sel.options).some(o => o.value === clean)) sel.value = clean;
-    if (global.currentResult && global.currentResult.p && global.currentResult.p.intake) {
-      global.currentResult.p.intake.qFocus = clean;
+    const activeP = resolveActiveProfile();
+    if (activeP) {
+      activeP.intake = activeP.intake || {};
+      activeP.intake.qFocus = clean;
     }
     if (opts && opts.refreshVipBook && typeof global.refreshVipDynamicBookDom === 'function') {
       global.refreshVipDynamicBookDom();
@@ -165,8 +176,8 @@
 
   // Inline 7-Status & 2-Follow-up Handlers (NEVER alter birth chart, quiz score, or 3D card!)
   function updateInlineLoveIntake(nextStatus, nextSub1, nextSub2) {
-    if (!global.currentResult || !global.currentResult.p) return;
-    const p = global.currentResult.p;
+    const p = resolveActiveProfile();
+    if (!p) return;
     p.intake = p.intake || {};
     const prevStatus = p.intake.loveStatus || '';
     const isStatusChanged = nextStatus !== undefined && nextStatus !== prevStatus;
@@ -190,6 +201,16 @@
     p.intake.loveSub2 = norm.sub2;
     p.intake.qLove = norm.legacyKey;
     uiState.includeLoveInOrderDm = !!norm.isUserStated;
+
+    // Keep lastEasyReportData.p synced if distinct object
+    if (global.lastEasyReportData && global.lastEasyReportData.p && global.lastEasyReportData.p !== p) {
+      global.lastEasyReportData.p.intake = Object.assign({}, global.lastEasyReportData.p.intake || {}, {
+        loveStatus: p.intake.loveStatus,
+        loveSub1: p.intake.loveSub1,
+        loveSub2: p.intake.loveSub2,
+        qLove: p.intake.qLove
+      });
+    }
 
     // Sync sidebar form fields silently without rerunning full BaZi/ZiWei or resetting tarot quiz!
     const qLoveEl = document.getElementById('qLove');
