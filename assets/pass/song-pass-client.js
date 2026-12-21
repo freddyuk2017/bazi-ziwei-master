@@ -203,11 +203,26 @@
   }
 
   function syncLockedTabIcons() {
-    const anyUnlocked = isUnlockedForCurrentChart('personal') || isUnlockedForCurrentChart('zeday');
-    document.querySelectorAll('.tabs .tab').forEach(el => {
-      if (el.textContent.includes('完整詳批')) {
-        el.textContent = anyUnlocked ? '📜 完整詳批 🔓' : '📜 完整詳批 🔒';
-      }
+    const personalUnlocked = isUnlockedForCurrentChart('personal');
+    const zedayUnlocked = isUnlockedForCurrentChart('zeday');
+    const compatUnlocked = hasCapability('compat');
+    const anyDetailUnlocked = personalUnlocked || zedayUnlocked;
+
+    const compatTab = document.querySelector('.tabs .tab[data-tab="t-compat"]');
+    if (compatTab) compatTab.textContent = compatUnlocked ? '💞 雙人合盤 🔓' : '💞 雙人合盤 🔒';
+
+    const detailTab = document.querySelector('.tabs .tab[data-tab="t-bazi"]');
+    if (detailTab) detailTab.textContent = anyDetailUnlocked ? '📜 完整詳批 🔓' : '📜 完整詳批 🔒';
+
+    const subMap = {
+      't-bazi':  personalUnlocked ? '📜 八字 🔓' : '📜 八字 🔒',
+      't-ziwei': personalUnlocked ? '🌟 紫微斗數 🔓' : '🌟 紫微斗數 🔒',
+      't-flow':  personalUnlocked ? '📅 流年流月 🔓' : '📅 流年流月 🔒',
+      't-zeday': zedayUnlocked ? '🗓️ 擇日・太歲・改名 🔓' : '🗓️ 擇日・太歲・改名 🔒'
+    };
+    Object.entries(subMap).forEach(([k, txt]) => {
+      const btn = document.querySelector(`#lockedSubBar .locked-subpill[data-subtab="${k}"]`);
+      if (btn) btn.textContent = txt;
     });
   }
 
@@ -500,6 +515,7 @@
     _activePass = null;
     try { localStorage.removeItem(PASS_STORAGE_KEY); } catch (_) {}
     renderStatusBar();
+    syncLockedTabIcons();
     closePassModal();
     if (typeof currentResult !== 'undefined' && currentResult && currentResult.p && typeof runAnalysis === 'function') {
       runAnalysis(currentResult.p);
