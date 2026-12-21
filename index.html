@@ -4375,6 +4375,52 @@ const PUBLIC_SHOP_CONFIG = {
   }
 };
 
+const REFERRAL_STORAGE_KEY = 'songyun_ref_v1';
+const REFERRAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+let _sessionReferralCode = '';
+
+function sanitizeReferralCode(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
+}
+
+function captureReferralFromUrl() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return '';
+    const params = new URLSearchParams(window.location.search || '');
+    const code = sanitizeReferralCode(params.get('ref') || '');
+    if (code) {
+      _sessionReferralCode = code;
+      try {
+        localStorage.setItem(REFERRAL_STORAGE_KEY, JSON.stringify({ code, ts: Date.now() }));
+      } catch (_) {}
+      return code;
+    }
+  } catch (_) {}
+  return '';
+}
+
+function getActiveReferralCode() {
+  if (_sessionReferralCode) return _sessionReferralCode;
+  try {
+    const raw = localStorage.getItem(REFERRAL_STORAGE_KEY);
+    if (!raw) return '';
+    const parsed = JSON.parse(raw);
+    const code = sanitizeReferralCode(parsed && parsed.code);
+    const ts = Number(parsed && parsed.ts);
+    if (!code || !Number.isFinite(ts) || (Date.now() - ts) > REFERRAL_TTL_MS) {
+      try { localStorage.removeItem(REFERRAL_STORAGE_KEY); } catch (_) {}
+      return '';
+    }
+    _sessionReferralCode = code;
+    return code;
+  } catch (_) {
+    return '';
+  }
+}
+
+captureReferralFromUrl();
+
 function buildPricingTabHtml() {
   const pr = PUBLIC_SHOP_CONFIG.prices;
   return `
@@ -4528,6 +4574,9 @@ function buildOrderDmMessage(pkgKey) {
     lines.push(`• 我想重點睇：${focusLabel}`);
     if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
   }
+  const activeRefCode = getActiveReferralCode();
+  if (activeRefCode) lines.push(`• 推薦來源：${activeRefCode}`);
+  lines.push(`• 收件電郵（選填）：`);
   lines.push(``);
   lines.push(`請問點樣用 PayMe / FPS / AlipayHK 過數？謝謝！`);
   return lines.join('\n');
