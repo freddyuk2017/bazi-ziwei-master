@@ -3705,6 +3705,7 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="btn btn-sub" onclick="enterProMode('t-easy', true)">🎨 免費完整圖表版 →</button>
+        <button type="button" class="btn btn-sub" style="border-color:#cbb07a;color:#7a5610;" onclick="SongPassClient.openPassModal()">🔑 輸入解鎖碼</button>
         <button type="button" class="btn btn-gold" style="width:auto;padding:7px 14px;font-size:0.82rem;" onclick="openOrderModal('personal')">💎 完整典藏命書價目</button>
       </div>
     </div>
@@ -3960,6 +3961,7 @@
   </div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <button type="button" class="btn btn-sub no-print" onclick="openRitualMode()" style="border-color:#d4bc88;color:#7a5610;background:#fffaf0;">✨ 命盤導覽</button>
+    <button type="button" class="btn btn-sub no-print" onclick="SongPassClient.openPassModal()" style="border-color:#cbb07a;color:#7a5610;background:#fffaf0;">🔑 輸入解鎖碼</button>
     <span class="badge-priv">🔒 100% 離線本機運算・零雲端上傳</span>
   </div>
 </header>
@@ -4354,6 +4356,7 @@
 <script src="assets/love/song-scrolls-editorial.js"></script>
 <script src="assets/love/song-love-core.js"></script>
 <script src="assets/love/song-scrolls-ui.js"></script>
+<script src="assets/pass/song-pass-client.js"></script>
 <script>
 // ============================================================================
 // 0. PUBLIC EDITION SHOP & ORDERING CONFIG (站主只需改呢 10 行即可接駁 IG / FB!)
@@ -4698,7 +4701,7 @@ function openOrderModal(pkgKey = 'personal') {
     </div>
     <div id="orderCopyStatus" class="small-note" style="color:var(--green);font-weight:700;min-height:18px;"></div>
     ${(!igBtn && !fbBtn) ? `<div class="small-note" style="background:#f7f2e4;padding:8px 10px;border-radius:8px;margin-top:4px;">💡 複製上面訊息後，直接貼去你搵到我哋嘅 <b>官方 IG DM 或 Facebook 專頁 Inbox</b>，我哋會發送 PayMe／FPS 收款碼並於核實付款後 24 小時內交付專屬全彩 PDF！</div>` : ''}
-    <div class="small-note" style="margin-top:6px;color:#554832;">📩 官方 IG：<b>@${PUBLIC_SHOP_CONFIG.igHandle}</b>　｜　📧 電郵下單／收件：<b>${PUBLIC_SHOP_CONFIG.email}</b></div>
+    <div class="small-note" style="margin-top:6px;color:#554832;">📩 官方 IG：<b>@${PUBLIC_SHOP_CONFIG.igHandle}</b>　｜　📧 電郵下單／收件：<b>${PUBLIC_SHOP_CONFIG.email}</b>　｜　🔑 <a href="javascript:void(0)" onclick="closeOrderModal(); SongPassClient.openPassModal()" style="color:#8b5e14;font-weight:700;">已有通行碼？按此啟封互動命書</a></div>
     <div class="small-note" style="margin-top:6px;color:#6c5c3d;">🔒 私隱保證與免責：全程線上無須露面，所有生辰資料交付 PDF 後絕不公開留底。本服務屬傳統文化研究參考（非投資或醫療建議），一對一數碼定制 PDF 交付後恕不退換。</div>
   `;
   const ta = document.getElementById('orderModalMsgTxt');
@@ -10107,160 +10110,7 @@ function ensureLoveEngineHost() {
   }
 }
 
-function buildBaZiDiagnosis(bz, zw, p, thesis) {
-  const issues = [];
-  const intake = p.intake || {};
-  const dWx = GAN_WX[bz.dg], caiWx = (dWx + 2) % 5, guanWx = (dWx + 3) % 5, yinWx = (dWx + 4) % 5, shiWx = (dWx + 1) % 5;
-  const stems = [bz.yg, bz.mg, bz.hg];
-  const stemSS = [bz.pillars[0].ss, bz.pillars[1].ss, bz.pillars[3].ss];
-
-  const guan = getEffectiveStars(zw, '官祿');
-  const qi   = getEffectiveStars(zw, '夫妻');
-  const cai  = getEffectiveStars(zw, '財帛');
-  const fu   = getEffectiveStars(zw, '福德');
-  const you  = getEffectiveStars(zw, '交友');
-  const tian = getEffectiveStars(zw, '田宅');
-  const ji   = getEffectiveStars(zw, '疾厄');
-
-  // 1. 💼 事業與職場（精準 13 八字格局 × 14 紫微官祿主星 × 具體煞星 × 現職）
-  const patInfo = BZ_PATTERN_DB[bz.pattern] || BZ_PATTERN_DB['正印格'];
-  const guanStarText = guan.stars.map(s => ZW_STAR_DB[s]?.career).filter(Boolean).join(' ');
-  const guanShaText = guan.p.sha.length ? ` 加上官祿帶【${guan.p.sha.join('・')}】：${guan.p.sha.map(s=>SHA_TRAIT[s]?.biz).filter(Boolean).join('；')}。` : '';
-  const guanJi = guan.p.sihua.filter(s => s.type === '忌');
-  const roleLabelSafe = intake.qRole ? INTAKE_LABELS.qRole[intake.qRole] : '';
-  const roleContext = roleLabelSafe ? `<br>🎯 <b>對應你目前【${roleLabelSafe}】</b>：${intake.qRole === 'worker' ? `普通打工唔使急住裸辭冒險，重點係揀個文化夾你第一藥神【${thesis.firstMed}】嘅團隊／好上司，放工留返精力學一門可變現嘅專門技能同穩步儲現金流，行入順運時自然有籌碼跳槽加薪或轉跑道！` : `結合第一藥神【${thesis.firstMed}】去發力最省力，最忌違背【${bz.pattern}】本性硬去做唔啱自己格調嘅賽道。`}` : '';
-  issues.push({
-    cls: (guanJi.length || guan.p.sha.length >= 2) ? 'warn' : 'good',
-    title: `💼 事業與職場定位（八字${bz.pattern} × 紫微官祿${getZwMainText(zw,'官祿')}）`,
-    body: `<b>【典籍佐證】</b>${patInfo.quote}<br><b>【八字格局本色】</b>${patInfo.text}<br><b>【紫微官祿實戰】</b>${guanStarText}${guanShaText}${guanJi.length ? ` ⚠️ 留意四化見【${guanJi.map(s=>s.star+s.label).join('、')}】，現階段／今年職場易有拉扯或轉型衝動，切忌意氣裸辭。` : ''}${roleContext}`
-  });
-
-  // 2. ❤️ 愛情與婚姻（10 種夫妻宮日支十神 × 14 種紫微夫妻主星 × 6 種具體煞星 × 感情現況）
-  const dzMain = CANG_GAN[bz.dz][0][0];
-  const dzSS = getShiShen(bz.dg, dzMain);
-  const spouseWx = bz.gender === 'M' ? caiWx : guanWx;
-  const hasVisibleSpouse = stems.some(g => GAN_WX[g] === spouseWx);
-  const qiStarText = qi.stars.map(s => ZW_STAR_DB[s]?.love).filter(Boolean).join(' ');
-  const qiShaText = qi.p.sha.length ? `<br><b>【夫妻煞星具體地雷（${qi.p.sha.join('・')}）】</b>${qi.p.sha.map(s=>SHA_TRAIT[s]?.love).filter(Boolean).join('；')}。` : '';
-  const qiJi = qi.p.sihua.filter(s => s.type === '忌');
-  const loveRisk = bz.avoidWx.includes(GAN_WX[dzMain]) || qi.p.sha.length >= 1 || qiJi.length >= 1;
-  ensureLoveEngineHost();
-  const loveModelDiag = (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) ? SongLoveEngine.analyzeLove(p, bz, zw, { thesis }) : null;
-  const loveStageHint = loveModelDiag
-    ? `<br>🎯 <b>${loveModelDiag.status.isUserStated ? '按你自述現況（' + loveModelDiag.status.label + '）' : '實戰觀察方向'}</b>：${loveModelDiag.diagnosis.stageAction}<br>📅 <b>${p.flowYear}流年銜接</b>：${loveModelDiag.diagnosis.annualNote}`
-    : (intake.qLove && INTAKE_LABELS.qLove[intake.qLove] ? `<br>🎯 <b>貼合你現狀（${INTAKE_LABELS.qLove[intake.qLove]}）</b>：記住你嘅第一藥神係【${thesis.firstMed}】，揀人同相處越偏向呢種特質越舒服。` : '');
-  issues.push({
-    cls: loveRisk ? 'danger' : 'good',
-    title: `❤️ 感情與婚姻密碼（夫妻宮${dzSS} × 紫微${getZwMainText(zw,'夫妻')}${qi.p.sha.length?'＋'+qi.p.sha.join('・'):''}）`,
-    body: `<b>【八字日支直斷】</b>${SPOUSE_SS_DB[dzSS] || ''}${!hasVisibleSpouse ? ' 加上天干配偶星不透，緣份傾向低調、慢熱或較遲定型，忌為趕時間將就。' : ''}<br><b>【紫微夫妻星象】</b>${qiStarText}${qiShaText}${qiJi.length ? `<br>🔥 <b>四化忌星提醒（${qiJi.map(s=>s.star+s.label).join('、')}）</b>：感情上容易有「執著放唔低」或「越緊張對方反而越易拗撬」嘅功課，唔好靠估心事過日子！` : ''}${loveStageHint}`
-  });
-
-  // 3. 🏠 家庭・長輩與 🤝 交友人際（10 種年柱十神 × 紫微田宅／交友具體星曜）
-  const ySS = bz.pillars[0].ss;
-  const isBiJieHeavy = bz.wxScore[dWx] >= 35 || stemSS.includes('劫財');
-  const bgHint = (intake.qBg && INTAKE_LABELS.qBg[intake.qBg]) ? `結合你自述【${INTAKE_LABELS.qBg[intake.qBg]}】：` : '';
-  const youShaText = you.p.sha.length ? `交友宮坐【${you.p.sha.join('・')}】（${you.p.sha.map(s=>SHA_TRAIT[s]?.money).filter(Boolean).join('；')}），` : '';
-  issues.push({
-    cls: (isBiJieHeavy || you.p.sha.length >= 1) ? 'warn' : 'good',
-    title: `🏠 家庭長輩與 🤝 交友人際（年柱${ySS} × 田宅${getZwMainText(zw,'田宅')} × 交友${getZwMainText(zw,'交友')}）`,
-    body: `<b>【原生家庭與長輩】</b>${bgHint}${YEAR_SS_DB[ySS] || ''} 紫微田宅宮【${getZwMainText(zw,'田宅')}${tian.p.sha.length?'＋'+tian.p.sha.join('・'):'（清靜無煞，家宅係穩陣避風港）'}】。<br><b>【人際與合夥實話】</b>${(isBiJieHeavy || you.p.sha.length >= 1) ? `${youShaText}${isBiJieHeavy?'加上八字比劫偏重，':''}交朋友食飯吹水冇問題，但<b>絕對忌夾錢合夥、借錢或做擔保</b>，一涉及利益極易反面！` : `紫微交友宮【${getZwMainText(zw,'交友')}】無重煞，適合深交志同道合嘅專業圈子知己，貴人多數來自同頻實力派。`}`
-  });
-
-  // 4. 💰 財富與守財習慣（八字財格 × 14 種紫微財帛主星 × 6 種具體煞星）
-  const hasVisibleCai = stems.some(g => GAN_WX[g] === caiWx);
-  const caiStarText = cai.stars.map(s => ZW_STAR_DB[s]?.wealth).filter(Boolean).join(' ');
-  const hasKongJieCai = cai.p.sha.includes('地空') || cai.p.sha.includes('地劫') || fu.p.sha.includes('地空') || fu.p.sha.includes('地劫');
-  const caiShaText = cai.p.sha.length ? `<br><b>【財帛煞星警號（${cai.p.sha.join('・')}）】</b>${cai.p.sha.map(s=>SHA_TRAIT[s]?.money).filter(Boolean).join('；')}。` : '';
-  issues.push({
-    cls: hasKongJieCai ? 'danger' : hasVisibleCai ? 'good' : 'warn',
-    title: `💰 財富與守財習慣（${hasVisibleCai?'財星透干':'財星暗藏'} × 紫微財帛${getZwMainText(zw,'財帛')}）`,
-    body: `<b>【紫微財帛解碼】</b>${caiStarText}${caiShaText}<br><b>【八字進財節奏】</b>${hasVisibleCai ? '八字天干財星透出，一生唔缺搵錢嗅覺與門路，重點喺守財與分清必要開支。' : '八字天干無明財，屬於靠專業實力、系統複利與口碑累積嘅財格，忌羨慕別人撞彩贏快錢。'}${hasKongJieCai ? ' ⚠️ 財福線逢空劫，切忌將大量活錢放喺高風險波動市場裸奔，賺到必抽 30–50% 轉入低波動物業／定存補庫！' : ''}`
-  });
-
-  // 5. 🩺 先天體質與健康弱點（五行最旺/最弱 × 寒暖調候 × 紫微疾厄具體主星）
-  const maxW = bz.wxScore.indexOf(Math.max(...bz.wxScore));
-  const minW = bz.wxScore.indexOf(Math.min(...bz.wxScore));
-  const ORGAN = ['肝膽、神經緊繃、頸肩眼睛','心血管、血壓、睡眠心火','腸胃消化、脾胃濕氣、代謝','呼吸道氣管、皮膚鼻敏感、筋骨','腎水精力、泌尿、腰膝、耳鳴失眠'];
-  const jiStarText = ji.stars.map(s => (ZW_STAR_DB[s]?.health || '').replace(/。+$/, '')).filter(Boolean).join('／');
-  const jiJi = ji.p.sihua.filter(s => s.type === '忌');
-  issues.push({
-    cls: (ji.p.sha.length >= 1 || jiJi.length) ? 'danger' : 'warn',
-    title: `🩺 先天體質與健康保養（${WX_NAME[maxW]}最旺・${WX_NAME[minW]}最弱 × 疾厄${getZwMainText(zw,'疾厄')}）`,
-    body: `<b>【八字五行體質】</b>偏弱【${WX_NAME[minW]}】對應留意：<b>${ORGAN[minW]}</b>；過旺【${WX_NAME[maxW]}】容易扯傷相剋臟腑：<b>${ORGAN[(maxW+2)%5]}</b>。${bz.primaryWx===1?'體質偏寒濕，最忌生冷熬夜，要多曬太陽運動暖身！':bz.primaryWx===4?'體質偏燥熱，最忌熬夜上火，多補水顧好睡眠心血管！':''}<br><b>【紫微疾厄宮（${getZwMainText(zw,'疾厄')}${ji.p.sha.length?'＋'+ji.p.sha.join('・'):''}）】</b>先天體質焦點：<b>${jiStarText || '整體平穩'}</b>。${(ji.p.sha.length||jiJi.length)?'有細病切忌硬撐拖延，定期體檢唔慳得！':'底子尚可，戒長期熬夜已經贏咗九成。'}`
-  });
-
-  return issues;
-}
-
-function buildZiWeiDiagnosis(zw) {
-  const issues = [];
-  const ming = getEffectiveStars(zw, '命宮'), qian = getEffectiveStars(zw, '遷移');
-  const cai = getEffectiveStars(zw, '財帛'), fu = getEffectiveStars(zw, '福德');
-  const guan = getEffectiveStars(zw, '官祿'), qi = getEffectiveStars(zw, '夫妻');
-  const you = getEffectiveStars(zw, '交友'), ji = getEffectiveStars(zw, '疾厄');
-  const tian = getEffectiveStars(zw, '田宅'), fumu = getEffectiveStars(zw, '父母');
-
-  // 1. 🧠 命遷線（真實 14 主星＋具體煞星）
-  const mingTxt = ming.stars.map(s => `<b>${s}</b>：${ZW_STAR_DB[s]?.ming || ''}`).join('<br>');
-  const mingSha = ming.p.sha.length ? `<br><b>【命宮煞星（${ming.p.sha.join('・')}）】</b>${ming.p.sha.map(s=>SHA_TRAIT[s]?.ming).filter(Boolean).join('；')}。` : '';
-  issues.push({
-    cls: ming.p.sha.length >= 2 ? 'warn' : 'good',
-    title: `🧠 命遷線性格解碼：命宮【${getZwMainText(zw,'命宮')}】對照遷移【${getZwMainText(zw,'遷移')}】`,
-    body: `${mingTxt}${mingSha}<br><b>【遷移外緣】</b>對宮遷移見【${getZwMainText(zw,'遷移')}${qian.p.sha.length?'＋'+qian.p.sha.join('・'):''}】${qian.p.isShen ? '（★ 身宮落遷移：越往外走、見大世面越開運！）' : '（出外人緣與第一印象重點）'}。`
-  });
-
-  // 2. 💼 官祿宮（真實官祿主星＋具體煞星）
-  const gJi = guan.p.sihua.filter(s => s.type === '忌');
-  issues.push({
-    cls: (gJi.length || guan.p.sha.length >= 2) ? 'danger' : 'good',
-    title: `💼 官祿宮事業型態（${guan.p.gz}：${getZwMainText(zw,'官祿')}${guan.p.sha.length ? ' ' + guan.p.sha.join('・') : ''}）`,
-    body: `${guan.stars.map(s=>ZW_STAR_DB[s]?.career).filter(Boolean).join(' ')}${guan.p.sha.length ? `<br><b>【官祿煞星】</b>${guan.p.sha.map(s=>`${s}（${SHA_TRAIT[s]?.biz}）`).join('；')}。` : ''}${gJi.length ? `<br>⚠️ <b>四化忌星（${gJi.map(s=>s.star+s.label).join('、')}）</b>：職場易見拉扯或想轉型，忌衝動做決定。` : ''}`
-  });
-
-  // 3. ❤️ 夫妻宮（真實夫妻主星＋具體煞星）
-  const qiJi = qi.p.sihua.filter(s => s.type === '忌');
-  issues.push({
-    cls: (qiJi.length || qi.p.sha.length >= 1) ? 'danger' : 'good',
-    title: `❤️ 夫妻宮感情解碼（${qi.p.gz}：${getZwMainText(zw,'夫妻')}${[...qi.p.sha, ...qiJi.map(s=>s.star+s.label)].length ? ' ' + [...qi.p.sha, ...qiJi.map(s=>s.star+s.label)].join('・') : ''}）`,
-    body: `${qi.stars.map(s=>ZW_STAR_DB[s]?.love).filter(Boolean).join(' ')}${qi.p.sha.length ? `<br><b>【夫妻煞星】</b>${qi.p.sha.map(s=>`${s}（${SHA_TRAIT[s]?.love}）`).join('；')}。` : ''}${qiJi.length ? `<br>🔥 <b>四化見【${qiJi.map(s=>s.star+s.label).join('、')}】</b>：早年情路易有執念拉扯或錯過，未看清對方人品與情緒穩定度前切忌衝動承諾。` : ''}`
-  });
-
-  // 4. 🤝 交友 ＋ 🏠 田宅／父母
-  issues.push({
-    cls: (you.p.sha.length >= 1 || fumu.p.sha.length >= 1) ? 'warn' : 'good',
-    title: `🤝 交友（${you.p.gz}：${getZwMainText(zw,'交友')}）與 🏠 田宅（${tian.p.gz}：${getZwMainText(zw,'田宅')}）／父母（${fumu.p.gz}）`,
-    body: `<b>【交友圈】</b>${you.p.sha.length ? `交友見【${you.p.sha.join('・')}】— ${you.p.sha.map(s=>SHA_TRAIT[s]?.money).filter(Boolean).join('；')}，忌合夥借貸！` : `交友宮無重煞，容易喺專業圈子結交正派助力。`}<br><b>【田宅與父母】</b>田宅【${getZwMainText(zw,'田宅')}${tian.p.sha.length?'＋'+tian.p.sha.join('・'):'（無煞穩庫）'}】；父母宮【${getZwMainText(zw,'父母')}${fumu.p.sha.length?'＋'+fumu.p.sha.join('・'):''}】${fumu.p.sha.length ? '——同長輩／上司易意見硬碰，兼顧好長輩健康。' : '——長輩緣平和。'}`
-  });
-
-  // 5. 💰 財帛宮（真實財帛主星＋空劫／煞星掃描）
-  const isKongJie = cai.p.sha.includes('地空') || cai.p.sha.includes('地劫') || fu.p.sha.includes('地空') || fu.p.sha.includes('地劫');
-  const isLuKu = cai.stars.includes('天府') && (cai.p.sha.includes('地空') || cai.p.sha.includes('地劫'));
-  issues.push({
-    cls: isKongJie ? 'danger' : cai.p.sihua.some(s=>s.type==='忌') ? 'warn' : 'good',
-    title: isLuKu ? '💰 財帛致命硬傷：「天府逢空劫（露庫／空庫）」！' : `💰 財帛宮理財特質（${cai.p.gz}：${getZwMainText(zw,'財帛')}${cai.p.sha.length ? ' ' + cai.p.sha.join('・') : ''}）`,
-    body: `${cai.stars.map(s=>ZW_STAR_DB[s]?.wealth).filter(Boolean).join(' ')}${cai.p.sha.length ? `<br><b>【財帛煞星】</b>${cai.p.sha.map(s=>`${s}（${SHA_TRAIT[s]?.money}）`).join('；')}。` : ''}${isKongJie ? `<br><b>【《太微賦》警示】</b>財福線逢空劫，活錢最難留住，盈利必須強制轉入實業／定存／田宅（${tian.p.gz}）補庫！` : ''}`
-  });
-
-  // 6. 🩺 疾厄宮（真實疾厄主星＋煞星）
-  const jiJi = ji.p.sihua.filter(s => s.type === '忌');
-  issues.push({
-    cls: (ji.p.sha.length >= 1 || jiJi.length) ? 'danger' : 'good',
-    title: `🩺 疾厄宮體質解碼（${ji.p.gz}：${getZwMainText(zw,'疾厄')}${[...ji.p.sha, ...jiJi.map(s=>s.star+s.label)].length ? ' ' + [...ji.p.sha, ...jiJi.map(s=>s.star+s.label)].join('・') : ''}）`,
-    body: `<b>【主星體質焦點】</b>${ji.stars.map(s=>`${s}（${(ZW_STAR_DB[s]?.health || '').replace(/。+$/, '')}）`).join('；')}。${(ji.p.sha.length >= 1 || jiJi.length) ? ' 加上見煞星／化忌，最忌長期熬夜硬撐、細病拖延，每逢流年沖照務必做全面體檢！' : ' 原局無煞忌直沖，戒長期熬夜與暴飲暴食已非常穩健。'}`
-  });
-
-  // 7. 🔥 疊忌重災宮位（如有）
-  const doubleJiPal = zw.palaces.filter(p => p.sihua.filter(s => s.type === '忌').length >= 2);
-  for (const p of doubleJiPal) {
-    issues.push({
-      cls: 'danger',
-      title: `🔥 疊忌重災宮位：本命【${p.name}（${p.gz}）】集齊 ${p.sihua.filter(s=>s.type==='忌').map(s=>s.star+s.label).join(' ＋ ')}`,
-      body: `<b>【飛星四化直斷】</b>本年／本大限「雙化忌」直接轟落你嘅【${p.name}】，該範疇務必採最高防禦姿態，千祈唔好意氣用事硬碰硬！`
-    });
-  }
-
-  return issues;
-}
+// (Server-only BaZi deep diagnosis stripped from public bundle)
 
 // ============================================================================
 // 5B. 10-YEAR DAYUN AGE-AWARE COMMENTARY ENGINE (嚴格按實際歲數分 5 個人生階段)
@@ -10601,11 +10451,19 @@ function runAnalysis(customPayload = null) {
   renderFlowTab(p, bz, zw);
   renderBeginnerTab(p, bz, zw, thesis);
   if (typeof renderZeDayNamingTab === 'function') renderZeDayNamingTab(p, bz, zw);
+  if (typeof SongPassClient !== 'undefined') SongPassClient.applyUnlockedDomNow();
   refreshAiPreview();
   return true;
 }
 
 function renderBaZiTab(p, bz, zw, thesis) {
+  if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) {
+    const pSec = SongPassClient.getUnlockedSection('personal');
+    if (pSec && pSec.baziHtml) {
+      document.getElementById('t-bazi').innerHTML = pSec.baziHtml;
+      return;
+    }
+  }
   const wxTot = bz.wxScore.reduce((a, b) => a + b, 0);
 
   const pillarsHtml = bz.pillars.map((pl, idx) => {
@@ -10662,94 +10520,16 @@ function renderBaZiTab(p, bz, zw, thesis) {
     `;
     return;
   }
-
-  const diag = buildBaZiDiagnosis(bz, zw, p, thesis);
-  const dyReviews = buildDaYunReviews(bz, zw, p);
-
-  const dyStripHtml = dyReviews.map((rv, i) => {
-    const d = rv.d;
-    const shortG = rv.cardCls === 'good' ? '🟢 順運' : rv.cardCls === 'danger' ? '🔴 考驗' : '🟡 拉扯';
-    return `<div class="dy-box ${rv.isNow ? 'now' : ''}" style="cursor:pointer" onclick="document.getElementById('dy-card-${i}').scrollIntoView({behavior:'smooth',block:'center'})">
-      <div style="color:var(--muted)">${d.age}歲・${d.year}</div>
-      <div class="dy-gz"><span class="${WX_CLS[GAN_WX[d.g]]}">${GAN[d.g]}</span><span class="${WX_CLS[ZHI_WX[d.z]]}">${ZHI[d.z]}</span></div>
-      <div style="font-size:0.7rem;color:var(--muted)">${rv.ssG}</div>
-      <div style="font-size:0.72rem;margin-top:2px">${shortG}</div>
-    </div>`;
-  }).join('');
-
-  const dyDetailHtml = dyReviews.map((rv, i) => {
-    const d = rv.d;
-    return `<div id="dy-card-${i}" class="alert-card ${rv.cardCls}" style="${rv.isNow ? 'border-width:2px;box-shadow:0 0 0 1px rgba(212,175,55,0.5);' : ''}">
-      <div class="dy-head-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <div class="dy-head-title" style="font-size:0.96rem;font-weight:700;color:var(--text);">
-          第 ${i+1} 步大運：${d.age}–${d.age+9} 歲（${d.year}–${d.year+9}）｜
-          <span class="${WX_CLS[GAN_WX[d.g]]}">${GAN[d.g]}</span><span class="${WX_CLS[ZHI_WX[d.z]]}">${ZHI[d.z]}</span>
-          <span style="font-size:0.8rem;color:var(--muted)">（干：${rv.ssG}${rv.gFav?'喜':rv.gAvoid?'忌':'平'} ／ 支：${rv.ssZ}${rv.zFav?'喜':rv.zAvoid?'忌':'平'}）</span>
-          ${rv.isNow ? '<span class="pill" style="background:var(--gold);color:#fff;margin-left:4px">★ 目前大運</span>' : ''}
-        </div>
-        ${rv.badge}
-      </div>
-      <div style="font-size:0.82rem;color:var(--gold);margin-bottom:5px;">📖 ${rv.quote}</div>
-      <div style="margin-bottom:4px;"><b>🎯 人生階段實話：</b>${rv.stageTxt}</div>
-      <div style="margin-bottom:4px;">${rv.prosLine}</div>
-      <div style="margin-bottom:4px;">${rv.consLine}</div>
-      <div style="font-size:0.82rem;color:#3d4455;margin-top:6px;padding-top:6px;border-top:1px dashed #d8d1c3;">${rv.zwLine}</div>
-    </div>`;
-  }).join('');
-
-  document.getElementById('t-bazi').innerHTML = `
-    <div class="section">
-      <h3>📜 四柱八字命盤（${escapeHtmlSafe(p.name)}・${p.gender === 'M' ? '乾造男命' : '坤造女命'}・屬${SHENGXIAO[bz.yz]}）</h3>
-      <div class="small-note" style="margin-bottom:12px;">
-        陽曆：${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')} ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')} ｜
-        ${p.useTrueSolar ? `真太陽時：${String(bz.eff.hr).padStart(2,'0')}:${String(bz.eff.mn).padStart(2,'0')}（校正 ${bz.eff.offsetMin.toFixed(1)} 分）` : '鐘錶時間'} ｜
-        農曆：${bz.lunar.lYear}年 ${bz.lunar.isLeap ? '閏' : ''}${bz.lunar.lMonth}月${bz.lunar.lDay}日 ${ZHI[bz.hz]}時
-      </div>
-      <div class="pillars-grid">${pillarsHtml}</div>
-      <div class="wx-bars">${wxHtml}</div>
-      <div class="quote-box">
-        <strong>格局定性：</strong>【${bz.pattern}】 ｜ <strong>體用強弱：</strong>${bz.strength}（生扶黨佔 ${bz.selfPct.toFixed(1)}%）<br>
-        <strong>🎯 正統三層定用神：</strong>
-        第一藥神 <span class="pill p-gg">${WX_NAME[bz.primaryWx]}</span> ｜
-        全部喜用 <span style="color:var(--green);font-weight:700">${bz.favWx.map(i=>WX_NAME[i]).join('・')}</span> ｜
-        真正忌神 <span style="color:var(--red);font-weight:700">${bz.avoidWx.map(i=>WX_NAME[i]).join('・')}</span><br>
-        <div style="margin-top:5px;"><strong>🧠 用神定性原理（絕不自相矛盾）：</strong>${bz.yongShenLogic}</div>
-        <div style="margin-top:5px;"><strong>📖 《窮通寶鑑》原典調候（${GAN[bz.dg]}日主・${ZHI[bz.mz]}月）：</strong>${bz.qtbj}</div>
-      </div>
-      ${thesis.calibrationHtml}
-    </div>
-
-    <div class="section">
-      <h3>🎭 命格總格調：一套貫通八字 × 紫微嘅完整時裝</h3>
-      <div class="thesis-hero">
-        <span class="thesis-badge">主軸格調：${thesis.styleTitle} ｜ ${thesis.contrastTag}</span>
-        <div class="thesis-title">${escapeHtmlSafe(p.name)} 嘅人生靈魂底色：${thesis.styleTone}</div>
-        <div class="thesis-body">
-          ${thesis.coreImage}<br><br>
-          <b>【八字 × 紫微表裡合參】</b>${thesis.fusionLine}
-          ${thesis.intakeSummary ? `<br><br><b>【際遇定盤鎖定】</b>本次分析已貼合你嘅現實背景：${thesis.intakeSummary}。` : ''}
-        </div>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;" class="no-print">
-          <button class="btn btn-sub" style="font-size:0.78rem;padding:6px 12px;" onclick="switchTab('t-easy')">🎨 切換去「免費圖解・修煉量表（水墨畫＋圖表）」→</button>
-          <button class="btn btn-sub" style="font-size:0.78rem;padding:6px 12px;" onclick="downloadPdfReport('full')">📑 下載完整專業版 PDF</button>
-        </div>
-      </div>
-      <div class="alert-list">
-        ${diag.map(d => `<div class="alert-card ${d.cls}"><strong>${d.title}</strong><br>${d.body}</div>`).join('')}
-      </div>
-    </div>
-
-    <div id="baziWxGuideHost">${buildWxMasterGuideHtml(p, bz, bz.primaryWx)}</div>
-
-    <div class="section dayun-section">
-      <h3>⏳ 一生十年大運逐一詳批（${bz.forward ? '順排' : '逆排'}・約 ${bz.startAgeExact} 歲起運，${bz.startDateObj ? `${bz.startDateObj.year}年${bz.startDateObj.month}月交運` : `${bz.startYear}年交運`}<span class="no-print">・撳上面方格可跳轉</span>）</h3>
-      <div class="dayun-strip" style="margin-bottom:16px;">${dyStripHtml}</div>
-      <div class="alert-list">${dyDetailHtml}</div>
-    </div>
-  `;
 }
 
 function renderZiWeiTab(p, bz, zw) {
+  if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) {
+    const pSec = SongPassClient.getUnlockedSection('personal');
+    if (pSec && pSec.ziweiHtml) {
+      document.getElementById('t-ziwei').innerHTML = pSec.ziweiHtml;
+      return;
+    }
+  }
   if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
     const mingPal = zw.palaces[zw.ming];
     document.getElementById('t-ziwei').innerHTML = `
@@ -10773,76 +10553,6 @@ function renderZiWeiTab(p, bz, zw) {
     `;
     return;
   }
-  // Traditional 4x4 layout map: zhi -> (col, row) [1-based CSS grid]
-  // Row1: 巳5(1,1) 午6(2,1) 未7(3,1) 申8(4,1)
-  // Row2: 辰4(1,2) [center] [center] 酉9(4,2)
-  // Row3: 卯3(1,3) [center] [center] 戌10(4,3)
-  // Row4: 寅2(1,4) 丑1(2,4) 子0(3,4) 亥11(4,4)
-  const pos = {
-    5:[1,1], 6:[2,1], 7:[3,1], 8:[4,1],
-    4:[1,2],                   9:[4,2],
-    3:[1,3],                  10:[4,3],
-    2:[1,4], 1:[2,4], 0:[3,4],11:[4,4]
-  };
-  const shTag = t => t === '祿' ? 'tag-lu' : t === '權' ? 'tag-quan' : t === '科' ? 'tag-ke' : 'tag-ji';
-
-  const cellsHtml = zw.palaces.map(pal => {
-    const [c, r] = pos[pal.z];
-    const isMing = pal.z === zw.ming;
-    const isFlow = pal.z === zw.fyZhi;
-    const flPalName = ZW_PAL[(zw.fyZhi - pal.z + 12) % 12];
-    const renderStar = (s, cls) => {
-      const tags = pal.sihua.filter(x => x.star === s).map(x => `<span class="${shTag(x.type)}">${x.label}</span>`).join('');
-      return `<span class="${cls}">${s}${tags}</span>`;
-    };
-    return `<div class="zw-cell ${isMing ? 'is-ming' : ''} ${isFlow ? 'is-flow' : ''}" style="grid-column:${c};grid-row:${r};">
-      <div>
-        <div class="zw-head">
-          <span class="zw-pal">${pal.name}${pal.isShen ? ' [身]' : ''}</span>
-          <span class="zw-gz">${pal.gz}・流${flPalName}</span>
-        </div>
-        <div class="zw-stars">
-          ${pal.main.map(s => renderStar(s, 'st-main')).join('')}
-          ${pal.ji.map(s => renderStar(s, 'st-ji')).join('')}
-          ${pal.sha.map(s => `<span class="st-sha">${s}</span>`).join('')}
-          ${pal.misc.map(s => `<span style="color:var(--purple);font-size:0.72rem">${s}</span>`).join('')}
-        </div>
-      </div>
-      <div class="zw-foot">
-        <span>限 ${pal.dxRange}歲</span>
-        <span>${pal.z === zw.curDX.z ? '★現大限' : ''}${isFlow ? ' ◆流年命' : ''}</span>
-      </div>
-    </div>`;
-  }).join('');
-
-  const shRow = (lbl, g) => `<div><strong>${lbl} (${g}干)</strong>：祿-${SIHUA[g][0]} ｜ 權-${SIHUA[g][1]} ｜ 科-${SIHUA[g][2]} ｜ <span style="color:var(--red)">忌-${SIHUA[g][3]}</span></div>`;
-  const zwDiag = buildZiWeiDiagnosis(zw);
-
-  document.getElementById('t-ziwei').innerHTML = `
-    <div class="section">
-      <h3>🌟 紫微斗數全盤（${zw.juName}・命宮 ${zw.palaces[zw.ming].gz}・${p.flowYear} ${GAN[zw.fyGan]}${ZHI[zw.fyZhi]}年 虛歲 ${zw.vAge} 歲）</h3>
-      ${buildStarEmblemBarHtml(zw, false)}
-      <div class="zw-grid">
-        ${cellsHtml}
-        <div class="zw-center">
-          <div style="font-size:1rem;font-weight:700;color:var(--gold)">${escapeHtmlSafe(p.name)}（${p.gender === 'M' ? '乾造' : '坤造'}・${zw.juName}）</div>
-          <div style="color:var(--muted)">農曆 ${bz.lunar.lYear}年${bz.lunar.lMonth}月${bz.lunar.lDay}日 ${ZHI[bz.hz]}時 ｜ 斗君：${zw.palaces[zw.doujun].gz}</div>
-          <div style="color:var(--muted)">現大限：${zw.curDX.a1}-${zw.curDX.a2}歲 ${zw.curDX.gz}（本${zw.curDX.pal}）</div>
-          <hr style="border:none;border-top:1px solid var(--border);margin:4px 0">
-          ${shRow('生年四化', GAN[bz.yg])}
-          ${shRow('大限四化', GAN[zw.curDX.gan])}
-          ${shRow(p.flowYear + '流年四化', GAN[zw.fyGan])}
-        </div>
-      </div>
-    </div>
-
-    <div class="section zw-diag-section">
-      <h3>🔪 三合飛星銳利痛點掃描（廟旺利陷・三方四正・空劫疊忌直斷）</h3>
-      <div class="alert-list">
-        ${zwDiag.map(d => `<div class="alert-card ${d.cls}"><strong>${d.title}</strong><br>${d.body}</div>`).join('')}
-      </div>
-    </div>
-  `;
 }
 
 function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
@@ -10950,6 +10660,13 @@ function buildAnnualSixDomains(p, bz, zw, curDY, yrRels) {
 }
 
 function renderFlowTab(p, bz, zw) {
+  if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) {
+    const pSec = SongPassClient.getUnlockedSection('personal');
+    if (pSec && pSec.flowHtml) {
+      document.getElementById('t-flow').innerHTML = pSec.flowHtml;
+      return;
+    }
+  }
   const fy = p.flowYear;
   const fg = zw.fyGan, fz = zw.fyZhi;
   if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) {
@@ -10980,171 +10697,6 @@ function renderFlowTab(p, bz, zw) {
     `;
     return;
   }
-  const curDY = getActiveDaYun(bz, fy);
-  const yrRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z], [fz], bz.favWx, bz.avoidWx);
-  const fgSS = getShiShen(bz.dg, fg);
-  const fgFav = bz.favWx.includes(GAN_WX[fg]), fzFav = bz.favWx.includes(ZHI_WX[fz]);
-  const fgAvoid = bz.avoidWx.includes(GAN_WX[fg]), fzAvoid = bz.avoidWx.includes(ZHI_WX[fz]);
-  const sixDomains = buildAnnualSixDomains(p, bz, zw, curDY, yrRels);
-  ensureLoveEngineHost();
-  const flowLoveModel = (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) ? SongLoveEngine.analyzeLove(p, bz, zw) : null;
-  const flowLoveFocusSet = new Set([
-    ...(flowLoveModel?.flowYearFocus?.pushWindows || []).map(x => x.m),
-    ...(flowLoveModel?.flowYearFocus?.cautionWindows || []).map(x => x.m)
-  ]);
-
-  // Solar term exact calendar ranges for the 12 months of flowYear
-  const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285,315];
-  const mStartG = (fg % 5) * 2 + 2; // 五虎遁正月天干
-
-  let rowsHtml = '';
-  for (let m = 1; m <= 12; m++) {
-    const mg = (mStartG + m - 1) % 10;
-    const mz = (2 + m - 1) % 12;
-    const tYr1 = (jieDegs[m - 1] === 285) ? fy + 1 : fy;
-    const tYr2 = (jieDegs[m] === 285 || m === 12) ? fy + 1 : fy;
-    const d1 = jdToDate(findSolarTerm(tYr1, jieDegs[m - 1]) + 8 / 24);
-    const d2 = jdToDate(findSolarTerm(tYr2, jieDegs[m]) + 8 / 24 - 1);
-    const dtRng = `${d1.month}/${String(d1.day).padStart(2,'0')} – ${d2.month}/${String(d2.day).padStart(2,'0')}`;
-
-    const zwZ = (zw.doujun + m - 1) % 12;
-    const zwP = zw.palaces[zwZ];
-    const flPName = ZW_PAL[(fz - zwZ + 12) % 12];
-    const mSH = SIHUA[GAN[zwP.gan]];
-    const mLuStar = mSH[0], mJiStar = mSH[3];
-    const mJiPal = zw.palaces.find(x => x.main.includes(mJiStar) || x.ji.includes(mJiStar));
-    const mLuPal = zw.palaces.find(x => x.main.includes(mLuStar) || x.ji.includes(mLuStar));
-    const mgSS = getShiShen(bz.dg, mg);
-
-    let score = 0;
-    const notes = [];
-    if (bz.favWx.includes(GAN_WX[mg])) score += 1; else if (bz.avoidWx.includes(GAN_WX[mg])) score -= 1;
-    if (bz.favWx.includes(ZHI_WX[mz])) score += 1.5; else if (bz.avoidWx.includes(ZHI_WX[mz])) score -= 1.5;
-    const mRels = detectBranchRelations([bz.yz, bz.mz, bz.dz, bz.hz, curDY.z, fz], [mz], bz.favWx, bz.avoidWx);
-    for (const r of mRels) {
-      if (r.t === 'bad') { score -= 1.5; notes.push('八字' + r.txt.split('（')[0]); }
-      else if (r.t === 'warn') { score -= 0.7; notes.push('八字' + r.txt.split('（')[0]); }
-      else if (r.t === 'good') { score += 0.8; notes.push('八字' + r.txt.split('（')[0]); }
-    }
-    const palJiCnt = zwP.sihua.filter(s => s.type === '忌').length;
-    const palLuCnt = zwP.sihua.filter(s => s.type === '祿' || s.type === '科').length;
-    if (palJiCnt) { score -= 1.2 * palJiCnt; notes.push(`落宮見${zwP.sihua.filter(s=>s.type==='忌').map(s=>s.star+s.label).join('+')}`); }
-    if (palLuCnt) { score += 1.0 * palLuCnt; notes.push(`落宮見${zwP.sihua.filter(s=>s.type==='祿'||s.type==='科').map(s=>s.star+s.label).join('+')}`); }
-    if (zwP.sha.length) { score -= 0.8 * zwP.sha.length; notes.push(`踩煞【${zwP.sha.join('・')}】`); }
-    let doubleJiWarn = '';
-    if (mJiPal && mJiPal.sihua.some(s => s.type === '忌')) {
-      score -= 1.8;
-      doubleJiWarn = `⚠️ 月【${mJiStar}化忌】疊入本${mJiPal.name}引爆雙忌！`;
-    }
-
-    let pill = '<span class="pill p-y">🟡 平穩拉扯</span>';
-    if (score >= 2.2) pill = '<span class="pill p-gg">🟢🟢 大吉收割</span>';
-    else if (score >= 0.8) pill = '<span class="pill p-g">🟢 偏吉順行</span>';
-    else if (score <= -3.0) pill = '<span class="pill p-rr">🔴🔴 高危嚴防</span>';
-    else if (score <= -1.2) pill = '<span class="pill p-r">🔴 偏兇防守</span>';
-
-    // Multi-domain monthly tips (ONLY show domains genuinely triggered this month!)
-    const dTips = [];
-    const hitPal = nm => zwP.name === nm || flPName === nm || (mJiPal && mJiPal.name === nm) || (mLuPal && mLuPal.name === nm);
-
-    // 💼 工作
-    if (hitPal('官祿') || mRels.some(r => r.txt.includes(ZHI[bz.mz]) && r.t !== 'good')) {
-      if ((mJiPal && mJiPal.name === '官祿') || (zwP.name === '官祿' && zwP.sha.length)) dTips.push('<b>💼 工作</b>：職場易遇進度卡關、上司挑剔或突發改動，少拗頸多留文字記錄。');
-      else if ((mLuPal && mLuPal.name === '官祿') || zwP.name === '官祿') dTips.push('<b>💼 工作</b>：工作與專業表現醒神，適合交重要功課、傾合作或爭取表現。');
-    }
-    // 💰 財富
-    if (hitPal('財帛') || hitPal('兄弟') || ['武曲','太陰','破軍'].includes(mJiStar) || mgSS === '劫財') {
-      if (['武曲','太陰'].includes(mJiStar) || (mJiPal && ['財帛','兄弟'].includes(mJiPal.name)) || zwP.sha.includes('地空') || zwP.sha.includes('地劫')) {
-        dTips.push('<b>💰 財富</b>：防現金流收緊、意外開支或高風險投資回吐，賺咗嘅錢先抽走落銀行、忌借錢。');
-      } else if (mLuPal && ['財帛','田宅'].includes(mLuPal.name)) {
-        dTips.push('<b>💰 財富</b>：財氣轉順，利正偏財進帳或收成入袋。');
-      }
-    }
-    // ❤️ 愛情（嚴格讀取 SongLoveEngine 流月專項結果，禁止另起判斷）
-    const mLove = flowLoveModel?.flowYearMonths?.[m - 1] || null;
-    if (mLove && (mLove.triggered || flowLoveFocusSet.has(m))) {
-      dTips.push(mLove.monthlyTipHtml);
-    }
-    // 🏠 家庭／長輩
-    const dYrRel = detectBranchRelations([bz.yz], [mz], bz.favWx, bz.avoidWx);
-    if (hitPal('田宅') || hitPal('父母') || dYrRel.some(r => r.t !== 'good')) {
-      if ((mJiPal && ['田宅','父母'].includes(mJiPal.name)) || dYrRel.some(r => r.t !== 'good') || (zwP.name === '父母' && zwP.sha.length)) {
-        dTips.push('<b>🏠 家庭</b>：多關心屋企長輩身體同情緒，亦防屋企維修／家務瑣事引起拗頸。');
-      } else if (mLuPal && ['田宅','父母'].includes(mLuPal.name)) {
-        dTips.push('<b>🏠 家庭</b>：家宅氣氛溫馨安穩，適合陪屋企人食飯聚會或規劃置業／家居改善。');
-      }
-    }
-    // 🤝 人際
-    if (mJiStar === '巨門' || (zwP.name === '交友' && (zwP.sha.length || palJiCnt)) || (mJiPal && mJiPal.name === '交友')) {
-      dTips.push('<b>🤝 人際</b>：防講多錯多惹口舌是非或遇豬隊友拖累，公私場合停 3 秒先覆人。');
-    }
-    // 🩺 健康
-    if (hitPal('疾厄') || mRels.some(r => r.txt.includes('三刑')) || zwP.sha.includes('擎羊') || zwP.sha.includes('火星') || zwP.sha.includes('鈴星')) {
-      dTips.push('<b>🩺 健康</b>：今個月易過勞、瞓得淺或有小碰傷／腸胃發炎警號，唔好熬夜硬撐，出入留意安全。');
-    }
-    // 文件細節提醒
-    if (mJiStar === '文昌' || mJiStar === '文曲') {
-      dTips.push(`<b>📝 細節</b>：月見${mJiStar}化忌，簽合約、報數、轉倉或系統設定務必 Double Check。`);
-    }
-    if (!dTips.length) {
-      dTips.push(score >= 0.8 ? '<b>✨ 總體</b>：各方面氣場和順，照原定目標穩步推進即可。' : '<b>✨ 總體</b>：無明顯單一範疇爆雷，保持正常作息與紀律就過關。');
-    }
-
-    rowsHtml += `<tr>
-      <td><strong>農${m}月 ${GAN[mg]}${ZHI[mz]}</strong><div style="font-size:0.74rem;color:var(--muted)">${dtRng}</div></td>
-      <td>${pill}</td>
-      <td>
-        <strong>落 ${zwP.gz}</strong>（本${zwP.name}／流${flPName}）<br>
-        <span style="color:var(--muted);font-size:0.76rem">星：${[...zwP.main, ...zwP.ji, ...zwP.sha].join('・') || '空宮'}</span><br>
-        <span style="font-size:0.76rem;color:var(--green)">月祿：${mLuStar}(${mLuPal ? mLuPal.name : ''})</span> ｜
-        <span style="font-size:0.76rem;color:var(--red)">月忌：${mJiStar}(${mJiPal ? mJiPal.name : ''})</span>
-      </td>
-      <td>
-        ${doubleJiWarn ? `<div style="color:var(--red);font-weight:700;margin-bottom:4px">${doubleJiWarn}</div>` : ''}
-        <div style="font-size:0.76rem;color:var(--muted);margin-bottom:5px">${notes.slice(0, 4).join('；') || '無重大刑沖'}</div>
-        <div style="font-size:0.81rem;display:flex;flex-direction:column;gap:3px;">${dTips.map(t => `<div>${t}</div>`).join('')}</div>
-      </td>
-    </tr>`;
-  }
-
-  document.getElementById('t-flow').innerHTML = `
-    <div class="section">
-      <h3>📅 ${fy} 年（${GAN[fg]}${ZHI[fz]}年・虛歲 ${zw.vAge} 歲）六大範疇全方位直斷</h3>
-      <div class="quote-box" style="margin-bottom:14px;">
-        <strong>【八字流年】</strong>${GAN[fg]}（${fgSS}・${fgFav?'喜':fgAvoid?'忌':'平'}）坐 ${ZHI[fz]}（${fzFav?'喜':fzAvoid?'忌':'平'}）｜ 所行大運：${curDY.gz} ｜ 地支互動：${yrRels.length ? yrRels.map(r => r.txt.split('（')[0]).join('、') : '無重大刑沖'}<br>
-        <strong>【紫微流年】</strong>流命 ${zw.palaces[fz].gz}（${zw.palaces[fz].main.join('・')||'空宮'} ${zw.palaces[fz].sha.join('・')}）｜ 四化（${GAN[fg]}干）：<span style="color:var(--green)">${SIHUA[GAN[fg]][0]}祿</span>・${SIHUA[GAN[fg]][1]}權・${SIHUA[GAN[fg]][2]}科・<span style="color:var(--red)">${SIHUA[GAN[fg]][3]}忌</span>
-      </div>
-      <div class="row2" style="gap:10px;">
-        ${sixDomains.map(d => `
-          <div class="alert-card ${d.cls}">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-              <strong>${d.icon} ${d.name}</strong>
-              <span style="font-size:0.75rem;color:var(--gold)">${d.tag}</span>
-            </div>
-            <div style="font-size:0.83rem;">${d.body}</div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-
-    <div class="section flow-months-section">
-      <h3>🗓️ ${fy} 年 12 個流月全方位走勢與趨吉避凶（只列本月真正觸動嘅範疇，唔廢話）</h3>
-      <div class="season-quad-strip">
-        ${SEASON_BANNERS.map(s => `
-          <div class="season-quad-item">
-            <img src="${s.file}" alt="${s.title}" loading="eager" decoding="sync">
-            <div class="season-quad-cap">${s.icon} ${s.shortCap}</div>
-          </div>
-        `).join('')}
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th style="width:120px">流月 / 西曆</th><th style="width:105px">綜合評級</th><th style="width:230px">紫微落宮與月四化</th><th>觸動範疇（工作・財富・愛情・家庭・人際・健康）與趨吉避凶</th></tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-    </div>
-  `;
 }
 
 // ============================================================================
@@ -11854,167 +11406,14 @@ function runCompat() {
         ]
       })}
     `;
+    if (typeof SongPassClient !== 'undefined' && SongPassClient.hasCapability('compat')) {
+      const pm = SongPassClient.getActivePass()?.passMeta;
+      if (pm && SongPassClient.chartFingerprint(pA) === pm.chartAFingerprint && SongPassClient.chartFingerprint(pB) === pm.chartBFingerprint) {
+        SongPassClient.applyUnlockedDomNow();
+      }
+    }
     return;
   }
-
-  document.getElementById('compatOut').innerHTML = `
-    <div id="compatPaintingHost">${compatPaintingHtml}</div>
-    <div class="quote-box compat-score-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div style="flex:1;min-width:220px;">
-        <div style="font-size:1.05rem;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-          <span>${pA.name}（${pA.gender==='M'?'男':'女'}） × ${pB.name}（${pB.gender==='M'?'男':'女'}）</span>
-          ${gradePill}
-        </div>
-        <div class="small-note">場景定位：${relLabelMap[relType]} ｜ 同步流年：${flowYear}（${stA.gz}）年 ｜ 正統子平八字 × 港台三合飛星紫微四化合參</div>
-      </div>
-      <div style="flex-shrink:0;text-align:right;min-width:120px;">
-        <div class="score-big">${totalScore} 分</div>
-        <div class="small-note" style="margin-top:0">${scoreSubLabel}</div>
-      </div>
-    </div>
-
-    <div class="compat-principle-box" style="background:#fbf8ef;border:1px solid #dec998;border-left:4px solid #9a6e14;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:0.82rem;line-height:1.62;color:#3d3527;">
-      <b>📜 堪輿合盤總則（先讀再睇分）：</b>合盤分數反映嘅係兩個人嘅<b>「先天磨擦係數（出廠順滑度）」</b>，<b>絕非感情或婚姻壽命判決書</b>。高分似自動波車但唔代表唔使經營，低分似手波越野車亦大把歡喜冤家白頭到老——合盤真正價值，唔係嚇人分開，而係幫你睇清彼此出廠設定，用啱嘅規則、空間同五行通關代替硬碰硬。
-      ${relType === 'married' && totalScore < 65 ? `<div style="margin-top:6px;padding:7px 10px;background:#fff8ec;border:1px dashed #c89844;border-radius:7px;color:#6c4208;"><b>💍 已婚伴侶定心丸：</b>你哋呢個組合屬於先天反差較大嘅「深度修煉型」——成日覺得對方唔同頻，好多時只係出廠設定唔一樣，<b>唔代表對方唔愛你</b>！下面已按古法《滴天髓》幫你哋配好專屬【五行通關化解藥方】同【12 個月避震表】，識轉波一樣長長久久。</div>` : ''}
-    </div>
-
-    <!-- 雙方命盤速覽 -->
-    <div class="cmp-pair-grid">
-      <div class="cmp-person-card">
-        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">甲方：${pA.name}（${bzA.pillars.map(x=>x.gz).join(' ')}）</div>
-        <div>八字：<b>${GAN[bzA.dg]}日主・${bzA.strength}・${bzA.pattern}</b></div>
-        <div>喜用：<span style="color:var(--green);font-weight:700">${bzA.favWx.map(i=>WX_NAME[i]).join('・')}</span> ｜ 忌神：<span style="color:var(--red);font-weight:700">${bzA.avoidWx.map(i=>WX_NAME[i]).join('・')}</span></div>
-        <div>紫微：命宮【${getZwMainText(zwA,'命宮')}】｜夫妻【${getZwMainText(zwA,'夫妻')}】｜財帛【${getZwMainText(zwA,'財帛')}】</div>
-        <div class="small-note">目前大運：${stA.curDY.gz}（${stA.curDY.age}-${stA.curDY.age+9}歲・${stA.dyStatus}）</div>
-      </div>
-      <div class="cmp-person-card">
-        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">乙方：${pB.name}（${bzB.pillars.map(x=>x.gz).join(' ')}）</div>
-        <div>八字：<b>${GAN[bzB.dg]}日主・${bzB.strength}・${bzB.pattern}</b></div>
-        <div>喜用：<span style="color:var(--green);font-weight:700">${bzB.favWx.map(i=>WX_NAME[i]).join('・')}</span> ｜ 忌神：<span style="color:var(--red);font-weight:700">${bzB.avoidWx.map(i=>WX_NAME[i]).join('・')}</span></div>
-        <div>紫微：命宮【${getZwMainText(zwB,'命宮')}】｜夫妻【${getZwMainText(zwB,'夫妻')}】｜財帛【${getZwMainText(zwB,'財帛')}】</div>
-        <div class="small-note">目前大運：${stB.curDY.gz}（${stB.curDY.age}-${stB.curDY.age+9}歲・${stB.dyStatus}）</div>
-      </div>
-    </div>
-
-    <!-- 六維評分儀表板 -->
-    <div class="cmp-dim-grid">
-      ${dims.map(d => `
-        <div class="cmp-dim-card">
-          <div class="cmp-dim-top"><span>${d.icon} ${d.name}</span><span style="color:${barCol(d.sc)}">${d.sc} 分</span></div>
-          <div class="cmp-bar"><div class="cmp-bar-fill" style="width:${d.sc}%;background:${barCol(d.sc)}"></div></div>
-        </div>
-      `).join('')}
-    </div>
-
-    ${tongGuanHtml}
-
-    <!-- 一、五行氣場與調候 -->
-    <div class="compat-chapter-keep">
-      <div class="cmp-sec-title">一、🧬 五行氣場與《窮通寶鑑》寒暖調候互補（邊個旺邊個？）</div>
-      <table style="margin-bottom:10px;">
-        <thead><tr><th>五行</th><th>${pA.name} 佔比</th><th>${pB.name} 佔比</th><th>雙方互補作用</th></tr></thead>
-        <tbody>
-          ${[0,1,2,3,4].map(i => {
-            const tags = [];
-            if (bzA.favWx.includes(i) && pctB[i] >= 22) tags.push(`${pB.name}補${pA.name}喜神`);
-            if (bzB.favWx.includes(i) && pctA[i] >= 22) tags.push(`${pA.name}補${pB.name}喜神`);
-            if (bzA.avoidWx.includes(i) && pctB[i] >= 28) tags.push(`⚠️${pB.name}增${pA.name}忌神`);
-            if (bzB.avoidWx.includes(i) && pctA[i] >= 28) tags.push(`⚠️${pA.name}增${pB.name}忌神`);
-            return `<tr>
-              <td class="${WX_CLS[i]}" style="font-weight:700">${WX_NAME[i]}</td>
-              <td>${pctA[i]}% ${bzA.favWx.includes(i)?'<span class="pill p-g">喜</span>':bzA.avoidWx.includes(i)?'<span class="pill p-r">忌</span>':''}</td>
-              <td>${pctB[i]}% ${bzB.favWx.includes(i)?'<span class="pill p-g">喜</span>':bzB.avoidWx.includes(i)?'<span class="pill p-r">忌</span>':''}</td>
-              <td>${tags.length ? tags.join(' ／ ') : '<span style="color:var(--muted)">中性平穩</span>'}</td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
-      <div class="alert-card ${wxCls}">
-        ${wxVerdict}<br><div style="margin-top:6px;">${climateText}</div>
-      </div>
-    </div>
-
-    <!-- 二、性格溝通、權力結構與全盤刑沖 -->
-    <div class="cmp-sec-title">二、🧠 性格溝通、權力結構與吵架模式（邊個食住邊個？）</div>
-    <div class="alert-list">
-      <div class="alert-card ${dayStemChong ? 'warn' : 'good'}">
-        <b>【典籍佐證】</b>《滴天髓》論天干合沖與《子平真詮》十神制化，配紫微三合飛星命干四化節奏。<br>
-        • ${stemRelTxt}<br>
-        • ${powerTxt}<br>
-        • ${zwCommTxt}
-      </div>
-      <div class="alert-card ${hasSanXing ? 'danger' : badAllRels.length ? 'warn' : 'good'}">
-        <b>【雙方四柱地支互動掃描】</b><br>
-        ${goodAllRels.length ? `✅ <b>助力合局</b>：${goodAllRels.map(r=>r.txt).join('；')}<br>` : ''}
-        ${badAllRels.length ? `⚠️ <b>刑沖穿磨擦</b>：${badAllRels.map(r=>r.txt).join('；')}` : '✅ 全盤四柱無重大三刑六沖，屬於少無謂內耗嘅底盤。'}
-      </div>
-    </div>
-
-    <!-- 三、愛情婚姻與紫微飛星四化 -->
-    <div class="cmp-sec-title">三、❤️ 愛情婚姻、親密互動與紫微交叉飛星四化</div>
-    <div class="alert-list">
-      <div class="alert-card ${scLove >= 72 ? 'good' : scLove <= 52 ? 'danger' : 'warn'}">
-        <b>【八字夫妻宮 × 紫微夫妻宮對照】</b><br>
-        ${lovePros.length ? lovePros.map(x => '✅ ' + x).join('<br>') + '<br>' : ''}
-        ${loveCons.length ? loveCons.map(x => '⚠️ ' + x).join('<br>') : '✅ 夫妻宮無明顯硬沖硬剋，感情基礎相對順暢。'}
-      </div>
-      <div class="alert-card">
-        <b>【紫微飛星雙向四化（邊個掛心邊個・邊個最易傷到邊個）】</b><br>
-        ${flyNotes.join('<br>')}
-      </div>
-    </div>
-
-    <!-- 四、事業合作與財務風險 -->
-    <div class="compat-chapter-keep">
-      <div class="cmp-sec-title">四、💼 事業合作、金錢觀與合夥風險（適唔適合夾份搵食？）</div>
-      <div class="alert-card ${scBiz >= 72 ? 'good' : scBiz <= 52 ? 'danger' : 'warn'}">
-        <b>【典籍佐證】</b>《子平真詮》財官配印與《紫微斗數全書》財帛／官祿／交友三方互參。<br>
-        ${bizPros.length ? bizPros.map(x => '✅ ' + x).join('<br>') + '<br>' : ''}
-        ${bizCons.length ? bizCons.map(x => '⚠️ ' + x).join('<br>') : '✅ 財務同事業結構冇惡性破耗信號，按制度合作可望細水長流。'}
-      </div>
-    </div>
-
-    <!-- 五、家庭生活、長輩關係與社交圈 -->
-    <div class="compat-chapter-keep">
-      <div class="cmp-sec-title">五、🏠 家庭生活、長輩關係與人際社交圈</div>
-      <div class="alert-card ${scHome >= 72 ? 'good' : scHome <= 54 ? 'danger' : 'warn'}">
-        ${homePros.map(x => '✅ ' + x).join('<br>')}
-        ${homeCons.length ? '<br>' + homeCons.map(x => '⚠️ ' + x).join('<br>') : ''}
-      </div>
-    </div>
-
-    <!-- 六、情緒健康磁場 -->
-    <div class="compat-chapter-keep">
-      <div class="cmp-sec-title">六、🩺 情緒健康影響與生活磁場</div>
-      <div class="alert-card">
-        ${healthNotes.join('<br>')}
-      </div>
-    </div>
-
-    <!-- 七、大運步調與指定流年同步 -->
-    <div class="compat-chapter-keep">
-      <div class="cmp-sec-title">七、⏳ 十年大運同步度 × ${flowYear}（${stA.gz}）年雙人走勢與避坑鐵律</div>
-      <div class="alert-list">
-        <div class="alert-card ${scSync >= 72 ? 'good' : scSync <= 52 ? 'danger' : 'warn'}">
-          ${dySyncTxt}<br>
-          <div style="margin-top:6px;">
-            • <b>${pA.name} ${flowYear} 年走勢</b>：${stA.yrTag}（${stA.pts}分）${stA.badRels.length ? ` — 留意：${stA.badRels.map(r=>r.txt).join('、')}` : ' — 流年地支較平和'}<br>
-            • <b>${pB.name} ${flowYear} 年走勢</b>：${stB.yrTag}（${stB.pts}分）${stB.badRels.length ? ` — 留意：${stB.badRels.map(r=>r.txt).join('、')}` : ' — 流年地支較平和'}
-          </div>
-          ${triWarnings.length ? '<div style="margin-top:6px;color:var(--red);font-weight:600">' + triWarnings.join('<br>') + '</div>' : ''}
-        </div>
-        <div class="alert-card good">
-          <b>🧭 針對【${relLabelMap[relType]}】嘅 3 條實戰相處鐵律：</b><br>
-          1. ${adviceByRel[0]}<br>
-          2. ${adviceByRel[1]}<br>
-          3. ${adviceByRel[2]}
-        </div>
-      </div>
-    </div>
-
-    ${sync12Html}
-    ${bridgesHtml}
-  `;
 }
 
 // ============================================================================
@@ -12509,7 +11908,8 @@ function buildDestinySealedFaceInnerHtml(stemChar, wxIdx, sealLabel) {
 }
 
 function buildDestinyDownloadsHtml(context, p, bz) {
-  const isPub = (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE);
+  const isUnlockedPersonal = typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p);
+  const isPub = (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE) && !isUnlockedPersonal;
   const wxLabel = WX_NAME[bz.primaryWx] || '五行';
   const feedbackId = context === 'ritual' ? 'ritualExportMsg' : 'ezCopyMsg';
   const fifthAction = isPub
@@ -13727,7 +13127,8 @@ async function downloadLuckWallpaperPng(wxIdxOverride = null) {
   const targetWx = (wxIdxOverride !== null && wxIdxOverride >= 0 && wxIdxOverride <= 4)
     ? wxIdxOverride
     : ((activeWallpaperWx !== null && activeWallpaperWx >= 0 && activeWallpaperWx <= 4) ? activeWallpaperWx : bz.primaryWx);
-  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && targetWx !== bz.primaryWx) {
+  const canAllWp = typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('allWallpapers', p);
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && !canAllWp && targetWx !== bz.primaryWx) {
     openOrderModal('personal');
     return;
   }
@@ -14701,7 +14102,9 @@ async function waitForPrintImages(tabIds, timeoutMs = 2500) {
 }
 
 async function downloadPdfReport(mode = 'easy') {
-  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && mode !== 'easy') {
+  const unlockedFull = mode === 'full' && typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal');
+  const unlockedCompat = mode === 'compat' && typeof SongPassClient !== 'undefined' && SongPassClient.hasCapability('compat');
+  if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && mode !== 'easy' && !unlockedFull && !unlockedCompat) {
     openOrderModal(mode === 'compat' ? 'compat' : 'personal');
     return;
   }
@@ -14738,8 +14141,26 @@ async function downloadPdfReport(mode = 'easy') {
   }
   const origTitle = document.title;
   const nm = (currentResult.p.name || '命盤').replace(/[\\/:*?"<>|]/g, '_');
-  const tag = mode === 'full' ? '完整專業命書' : '精簡水墨圖解命書';
-  document.title = `${nm}_${tag}_${currentResult.p.flowYear}`;
+  let screenBookHtmlBackup = null;
+  let bookTitleTag = mode === 'full' ? '完整專業命書' : '精簡水墨圖解命書';
+  const bookHost = document.getElementById('songUnlockedBookHost');
+  if (mode === 'full' && typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal')) {
+    try {
+      const p = currentResult.p;
+      const pf = await SongPassClient.fetchPrintFullHtml(
+        p.intake?.loveStatus || '', p.intake?.loveSub1 || '', p.intake?.loveSub2 || '',
+        typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (p.intake?.qFocus || 'all')
+      );
+      if (pf && pf.vipFocusBookHtml && bookHost) {
+        screenBookHtmlBackup = bookHost.innerHTML;
+        bookHost.innerHTML = pf.vipFocusBookHtml;
+      }
+      if (pf && pf.coverMeta && pf.coverMeta.title) bookTitleTag = pf.coverMeta.title;
+    } catch (e) {
+      console.warn('Print-full refresh fallback:', e.message);
+    }
+  }
+  document.title = `${nm}_${bookTitleTag}_${currentResult.p.flowYear}`;
   document.body.classList.remove('print-mode-easy', 'print-mode-full', 'print-mode-compat');
   document.body.classList.add(mode === 'full' ? 'print-mode-full' : 'print-mode-easy');
 
@@ -14751,6 +14172,7 @@ async function downloadPdfReport(mode = 'easy') {
     if (cleaned) return;
     cleaned = true;
     document.body.classList.remove('print-mode-easy', 'print-mode-full', 'print-mode-compat');
+    if (screenBookHtmlBackup !== null && bookHost) bookHost.innerHTML = screenBookHtmlBackup;
     document.title = origTitle;
     window.removeEventListener('afterprint', cleanup);
     if (typeof window.scrollTo === 'function') window.scrollTo(0, savedScrollY);
@@ -15094,12 +14516,27 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     : '';
   const isProHidden = typeof SongScrollsUI !== 'undefined' && SongScrollsUI.getReadingMode() !== 'pro';
 
+  const pubCoverAsOf = (easyLoveModel && easyLoveModel.asOfYmd) ? easyLoveModel.asOfYmd : (typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getAsOfYmd(p) : '');
   document.getElementById('t-easy').innerHTML = `
+    <div class="print-cover-head print-cover-full-only" data-print-chrome="1">
+      <div class="print-cover-brand">玄機合參　·　宋韻命格館</div>
+      <div class="print-cover-title">個人典藏命書</div>
+      <div class="print-cover-sub">正統子平八字 × 紫微斗數</div>
+    </div>
+
     <!-- 印刷專用完整 16:9 宋代水墨原畫（不影響螢幕「一卷見命」首屏，完整保留 PDF 第 1 頁排版） -->
     <div class="ink-frame print-only">
       ${inkGalleryHtml}
       <div class="ink-caption">
         <span><b>${safeNamePro} 專屬宋代水墨人物畫</b>：${escapeHtmlSafe(inkMeta.fullTitle)}（${escapeHtmlSafe(inkMeta.garmentTag)}）・${seasonNames[bz.mz]||''}（${ZHI[bz.mz]}月）・急用【${WX_NAME[bz.primaryWx]}】</span>
+      </div>
+    </div>
+
+    <div class="print-cover-colophon print-cover-full-only" data-print-chrome="1">
+      <div class="print-cover-owner">${safeNamePro}　｜　${escapeHtmlSafe(thesis.styleTitle)}</div>
+      <div class="print-cover-meta-grid">
+        <div><b>生辰資料：</b>陽曆 <span class="p-date">${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}</span> ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')} ｜ 農曆 ${bz.lunar.lYear}年${bz.lunar.isLeap?'閏':''}${bz.lunar.lMonth}月${bz.lunar.lDay}日 ${ZHI[bz.hz]}時（${p.gender==='M'?'乾造男命':'坤造女命'}）</div>
+        <div><b>指定流年：</b>${p.flowYear} 年　｜　<b>報告參考基準日：</b><span class="p-date">${escapeHtmlSafe(pubCoverAsOf)}</span>　｜　<b>版本：</b><span id="pubPrintCoverVer">個人典藏命書</span></div>
       </div>
     </div>
 
@@ -15112,6 +14549,8 @@ function renderBeginnerTab(p, bz, zw, thesis) {
 
     <!-- 📜 3秒靈魂雙面反差鉤子 × 20秒宋韻修行境階量表 -->
     ${soulScrollHtml}
+
+    <div id="songUnlockedBookHost" data-reading-pane="pro" class="${isProHidden ? 'is-mode-hidden' : ''}" style="display:none;"></div>
 
     <div data-reading-pane="pro" class="${isProHidden ? 'is-mode-hidden' : ''}">
     <div class="ez-hero">
@@ -15591,8 +15030,13 @@ function refreshLoveDependentViewsOnly() {
   const a90Html = build90DayCardsHtml(p, bz, zw, months);
   ['ritualCrossroadsHost', 'easyCrossroadsHost'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = crHtml; });
   ['ritualAction90Host', 'easyAction90Host'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = a90Html; });
-  if (typeof renderBaZiTab === 'function') renderBaZiTab(p, bz, zw, thesis);
-  if (typeof renderFlowTab === 'function') renderFlowTab(p, bz, zw);
+  if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) {
+    const fKey = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (p.intake?.qFocus || 'all');
+    SongPassClient.refreshLoveInteractive(p.intake?.loveStatus || '', p.intake?.loveSub1 || '', p.intake?.loveSub2 || '', fKey);
+  } else {
+    if (typeof renderBaZiTab === 'function') renderBaZiTab(p, bz, zw, thesis);
+    if (typeof renderFlowTab === 'function') renderFlowTab(p, bz, zw);
+  }
 }
 
 function renderRitualOverview() {
@@ -15906,72 +15350,7 @@ const LIUPO_ZHI = [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2];
 const XING_ZHI = [[3],[10,7],[5,8],[0],[4],[8,2],[6],[1,10],[2,5],[9],[7,1],[11]];
 const SANHE_GROUPS = [[8,0,4],[2,6,10],[11,3,7],[5,9,1]];
 
-const ZEDAY_EVENTS = {
-  huanshen: {
-    name: '🙏 還神／酬神／還太歲',
-    goodJC: ['成','開','滿','定','除'],
-    avoidJC: ['破','閉'],
-    classic: '📖 香港正統通勝及《玉匣記》禮法：<strong>還神最正統宜於「冬至前」完成</strong>（最遲於農曆十二月廿四謝灶或年廿八前）；如年初曾攝太歲，年底必須還太歲酬謝神恩。首選「成、開、滿、定、除」兼六黃道吉日，嚴忌歲破、月破、受死及正沖本人／同行家人生肖。',
-    ritualTip: '💡 <b>香港還神實務提示：</b>前往當初祈福／攝太歲同一廟宇（如黃大仙、圓玄學院、車公廟或本區觀音廟），帶備清茶、生果（避梨、番石榴、蕉，宜蘋果橙柑）、齋菜或燒肉（視廟宇規矩，道觀／佛堂宜全素）及還神衣紙，誠心稟告姓名、農曆生辰與酬謝之事即可。'
-  },
-  taisui: {
-    name: '🏮 攝太歲／拜太歲／新年祈福',
-    goodJC: ['除','定','成','開','執'],
-    avoidJC: ['破','閉'],
-    classic: '📖 《協紀辨方書》及香港《真步堂通勝》傳統：<strong>攝太歲必須待「立春」交節氣正式換年柱後方可進行</strong>，最佳黃金期為<strong>立春後至農曆正月十五（元宵）</strong>（若錯過正月亦可於立春後首個吉日補辦）。首選「除（去舊煞）、定、成、開」配青龍／明堂／金匱／天德／玉堂／司命黃道日，絕不可揀正沖自己生肖之日！',
-    ritualTip: '💡 <b>香港攝太歲實務提示：</b>帶備太歲衣包（寫上姓名、出生年月日），先向斗姆元君上香，再拜當年值年太歲及自己本命年太歲，其餘太歲逐一鞠躬致敬，將太歲衣化寶後領取平安符／化太歲錦囊，並記住年底冬至前必須還神！'
-  },
-  open: {
-    name: '🏢 開市／簽約／開工／新項目啟動',
-    goodJC: ['開','成','滿','定'],
-    avoidJC: ['破','閉','危'],
-    classic: '📖 《協紀辨方書》：「開日宜開市、立券、交易；成日百事成就；滿日豐盈。」開市簽約首重天時開朗無破，兼配命主第一藥神旺日與天乙貴人，最利頭炮氣勢。',
-    ritualTip: '💡 <b>實務提示：</b>揀定吉日後，再選當日唔沖自己嘅吉時（例如早上辰時 07–09 / 巳時 09–11）發出第一份合約、開機啟市或完成第一單收款。'
-  },
-  job: {
-    name: '💼 求職見工／傾加薪／新工返工',
-    goodJC: ['成','開','定','執','除'],
-    avoidJC: ['破','閉'],
-    classic: '📖 《玉匣記》：「赴任上官宜成、開、定、除之日，逢青龍、明堂、玉堂、司命主貴人提攜。」忌月破、歲破與日沖，以免面試誤會或入職磨擦。',
-    ritualTip: '💡 <b>實務提示：</b>當日可配搭你第一藥神幸運色系領帶／飾物，並提前 15 分鐘到場定神。'
-  },
-  move: {
-    name: '🏠 搬屋／入伙／裝修動土',
-    goodJC: ['成','定','開','除','滿'],
-    avoidJC: ['破','閉','建','危'],
-    classic: '📖 《協紀辨方書》：「移徙入宅首忌歲破、月破、四離四絕、受死及正沖家主年命；首取成、定、開、滿兼六黃道，取安居定宅之意。」',
-    ritualTip: '💡 <b>香港入伙提示：</b>吉日當天由家主帶備米桶（八分滿放利是）、煲滾水開風扇（「風生水起」），並避開沖任何同住家人生肖之日。'
-  },
-  money: {
-    name: '💰 開戶／財務配置／買樓簽約',
-    goodJC: ['收','滿','成','開','定'],
-    avoidJC: ['破','閉','危'],
-    classic: '📖 《協紀辨方書》：「納財、立券、開倉宜收、滿、成、開；最忌破日（主耗散）及正沖命主日支財庫。」',
-    ritualTip: '💡 <b>實務提示：</b>大額財務決定除擇吉日外，仍須核對你 Tab 3 流月有冇踩「地空／地劫／疊忌」黑月，雙重把關最穩陣。'
-  },
-  travel: {
-    name: '✈️ 出行／旅遊／公幹移居啟程',
-    goodJC: ['開','成','建','除','定'],
-    avoidJC: ['破','閉','危'],
-    classic: '📖 《協紀辨方書》：「建日宜出行上任，開、成、除日利遠行求謀；最忌往當日煞方遠行及破日受死。」',
-    ritualTip: '💡 <b>實務提示：</b>留意當日「煞方」與沖生肖，若行程無法改期，出發前預留充足時間並買好旅遊保險即可化解。'
-  },
-  medical: {
-    name: '🩺 求醫／體檢／展開療程',
-    goodJC: ['除','定','成','開'],
-    avoidJC: ['破','閉'],
-    classic: '📖 《協紀辨方書》：「除日乃掃除邪氣、療病求醫之上吉日，其次取定、成配天德、玉堂、青龍。」',
-    ritualTip: '💡 <b>有一說一提示：</b>緊急病痛必須即時求醫切勿等日子！擇日只適用於預約常規體檢、牙科、中醫調理或擇期療程。'
-  },
-  marry: {
-    name: '💍 嫁娶／訂婚／見家長',
-    goodJC: ['成','定','開','滿'],
-    avoidJC: ['破','閉','危','建'],
-    classic: '📖 《協紀辨方書》：「嫁娶首重成、定、開、滿兼天德／玉堂／青龍／金匱，嚴忌正沖雙方生肖及日支（夫妻宮），並避四離四絕與受死。」',
-    ritualTip: '💡 <b>實務提示：</b>記得喺下面「同行家人／伴侶生肖」揀埋另一半生肖，系統會自動幫你雙重避沖！'
-  }
-};
-
+// (Server-only ZeDay events stripped from public bundle)
 function calcTaiSuiInfo(year, userYz) {
   const yz = ((year - 4) % 12 + 12) % 12;
   const yg = ((year - 4) % 10 + 10) % 10;
@@ -16000,233 +15379,7 @@ function calcTaiSuiInfo(year, userYz) {
   };
 }
 
-// Cache solar term JDs per year for blazing-fast 90-day scanning
-const _zeTermCache = {};
-function getYearTermBounds(y) {
-  if (_zeTermCache[y]) return _zeTermCache[y];
-  const jieDegs = [315,345,15,45,75,105,135,165,195,225,255,285];
-  const jieList = [];
-  for (let yr = y - 1; yr <= y + 1; yr++) {
-    for (let i = 0; i < 12; i++) {
-      const deg = jieDegs[i];
-      const termYr = (deg === 285) ? yr + 1 : yr;
-      jieList.push({ jd: findSolarTerm(termYr, deg), zhi: (i + 2) % 12 });
-    }
-  }
-  jieList.sort((a, b) => a.jd - b.jd);
-  // 四絕 (立春315/立夏45/立秋135/立冬225前一日) & 四離 (春分0/夏至90/秋分180/冬至270前一日)
-  const liJueDays = new Set();
-  for (const deg of [315, 0, 45, 90, 135, 180, 225, 270]) {
-    for (let yr = y; yr <= y + 1; yr++) {
-      const termCstDay = jdToCSTDay(findSolarTerm(yr, deg));
-      liJueDays.add(termCstDay - 1);
-    }
-  }
-  _zeTermCache[y] = { lichunJD: findSolarTerm(y, 315), jieList, liJueDays };
-  return _zeTermCache[y];
-}
-
-function calcDayTongSheng(y, m, d) {
-  const noonUTC = toJD(y, m, d, 12) - 8 / 24;
-  const cstDay = jdToCSTDay(noonUTC);
-  const terms = getYearTermBounds(y);
-  const baziYear = noonUTC < terms.lichunJD ? y - 1 : y;
-  const yg = ((baziYear - 4) % 10 + 10) % 10;
-  const yz = ((baziYear - 4) % 12 + 12) % 12;
-
-  let curJie = terms.jieList[0];
-  for (let i = 0; i < terms.jieList.length; i++) {
-    if (noonUTC >= terms.jieList[i].jd) curJie = terms.jieList[i];
-  }
-  const mz = curJie.zhi;
-  const mg = ((yg % 5) * 2 + 2 + ((mz - 2 + 12) % 12)) % 10;
-
-  const refJD = toJD(2000, 1, 1, 0);
-  const dayIdx = (54 + Math.round(toJD(y, m, d, 0) - refJD) % 60 + 60) % 60;
-  const dg = dayIdx % 10, dz = dayIdx % 12;
-
-  const lunar = solarToLunar(y, m, d);
-  const jcIdx = (dz - mz + 12) % 12;
-  const jc = JIANCHU[jcIdx];
-  const hdIdx = (dz - QINGLONG_START[mz] + 12) % 12;
-  const hd = HUANGDAO[hdIdx];
-  const isHuangDao = HUANGDAO_GOOD.includes(hdIdx);
-
-  const isSuiPo = (dz + 6) % 12 === yz;
-  const isYuePo = jcIdx === 6;
-  const isShouSi = dz === SHOUSI_BY_MZ[mz];
-  const isLiJue = terms.liJueDays.has(cstDay);
-  const isYangGong = !lunar.isLeap && YANGGONG_JI.has(`${lunar.lMonth}-${lunar.lDay}`);
-
-  const clashZhi = (dz + 6) % 12;
-  const shaDir = ['南','東','北','西'][dz % 4];
-  const wkNames = ['日','一','二','三','四','五','六'];
-  const wk = wkNames[new Date(y, m - 1, d).getDay()];
-
-  return {
-    y, m, d, wk,
-    dateStr: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
-    lunar, lunarStr: `農曆${lunar.isLeap?'閏':''}${lunar.lMonth}月${lunar.lDay}日`,
-    baziYear, yg, yz, mg, mz, dg, dz,
-    dayGz: GAN[dg] + ZHI[dz], monthGz: GAN[mg] + ZHI[mz],
-    jc, jcIdx, hd, hdIdx, isHuangDao,
-    isSuiPo, isYuePo, isShouSi, isLiJue, isYangGong,
-    clashZhi, clashAnimal: SHENGXIAO[clashZhi], shaDir
-  };
-}
-
-function evaluateDayForUser(day, eventKey, bz, companionZhi = -1) {
-  const ev = ZEDAY_EVENTS[eventKey] || ZEDAY_EVENTS.huanshen;
-  let score = 50;
-  const pros = [], cons = [];
-  let fatal = false;
-
-  // 1. Orthodox Tong Sheng fatal taboos
-  if (day.isSuiPo) { score -= 45; fatal = true; cons.push('歲破大凶（日支沖太歲）'); }
-  if (day.isYuePo) { score -= 45; fatal = true; cons.push('月破大凶（建除破日）'); }
-  if (day.isShouSi) { score -= 40; fatal = true; cons.push('《協紀》受死日（大事必避）'); }
-  if (day.isLiJue) { score -= 35; fatal = true; cons.push('四離／四絕交節前日（氣場未穩）'); }
-  if (day.isYangGong) { score -= 28; fatal = true; cons.push('楊公忌日（傳統避用）'); }
-
-  // 2. Personal & Companion Zodiac / Day-Branch Clashes (CRITICAL!)
-  if (day.clashZhi === bz.yz) {
-    score -= 50; fatal = true;
-    cons.push(`⚠️ 正沖你本命生肖（屬${SHENGXIAO[bz.yz]}，今日沖${day.clashAnimal}，絕不可用！）`);
-  }
-  if (day.clashZhi === bz.dz) {
-    score -= 36; fatal = true;
-    cons.push(`⚠️ 正沖你八字日支【${ZHI[bz.dz]}】（夫妻宮／坐支受沖，易生阻滯口角）`);
-  }
-  if (companionZhi >= 0 && day.clashZhi === companionZhi) {
-    score -= 40; fatal = true;
-    cons.push(`⚠️ 正沖同行家人／伴侶生肖（屬${SHENGXIAO[companionZhi]}，建議改期）`);
-  }
-
-  // 3. JianChu + HuangDao (《協紀辨方書》《玉匣記》) — calibrated so true top days separate cleanly (76..100)
-  if (ev.goodJC.includes(day.jc)) { score += 14; pros.push(`建除「${day.jc}日」合此事務`); }
-  else if (ev.avoidJC.includes(day.jc)) { score -= 18; cons.push(`建除「${day.jc}日」不宜此事務`); }
-
-  if (day.isHuangDao) { score += 12; pros.push(`六黃道吉神「${day.hd}」值日`); }
-  else { score -= 6; cons.push(`黑道「${day.hd}」值日`); }
-
-  // 4. Personal BaZi YongShen & Benefactor Boosts
-  const dgWx = GAN_WX[day.dg], dzWx = ZHI_WX[day.dz];
-  if (dgWx === bz.primaryWx && dzWx === bz.primaryWx) {
-    score += 12;
-    pros.push(`✨ 干支雙透第一急用藥神【${WX_NAME[bz.primaryWx]}】最強加持`);
-  } else if (dgWx === bz.primaryWx || dzWx === bz.primaryWx) {
-    score += 10;
-    pros.push(`✨ 日柱帶你第一急用藥神【${WX_NAME[bz.primaryWx]}】加持`);
-  } else if (bz.favWx.includes(dgWx) || bz.favWx.includes(dzWx)) {
-    score += 5;
-    pros.push(`日柱見喜用五行【${WX_NAME[bz.favWx.includes(dgWx)?dgWx:dzWx]}】`);
-  }
-  if (bz.avoidWx.includes(dgWx) && bz.avoidWx.includes(dzWx)) {
-    score -= 8;
-    cons.push(`當日干支皆偏忌神【${WX_NAME[dgWx]}／${WX_NAME[dzWx]}】`);
-  }
-
-  // TianYi Benefactor & LiuHe / SanHe
-  const tyZhis = TIANYI_BY_DG[bz.dg] || [];
-  if (tyZhis.includes(day.dz)) {
-    score += 8;
-    pros.push(`🌟 逢你本命《淵海子平》天乙貴人日（${ZHI[day.dz]}）`);
-  }
-  if (LIUHE_ZHI[day.dz] === bz.yz || LIUHE_ZHI[day.dz] === bz.dz) {
-    score += 6;
-    pros.push(`日支與你命盤「六合」順氣`);
-  } else if (SANHE_GROUPS.some(g => g.includes(day.dz) && (g.includes(bz.yz) || g.includes(bz.dz)))) {
-    score += 4;
-    pros.push(`日支與你命盤「三合」助力`);
-  }
-
-  return { day, score: Math.max(0, Math.min(100, Math.round(score))), fatal, pros, cons };
-}
-
-function scanAuspiciousDates(startDateStr, spanDays, eventKey, bz, companionZhi = -1) {
-  const parts = (startDateStr || '').split('-').map(Number);
-  const base = (parts.length === 3 && parts[0] >= 1900) ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
-  const all = [];
-  for (let i = 0; i < spanDays; i++) {
-    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-    const ts = calcDayTongSheng(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-    all.push(evaluateDayForUser(ts, eventKey, bz, companionZhi));
-  }
-  const good = all.filter(x => !x.fatal && x.score >= 74).sort((a, b) => b.score - a.score || a.day.dateStr.localeCompare(b.day.dateStr));
-  const fallbackGood = good.length >= 4 ? good : all.filter(x => !x.fatal && x.score >= 62).sort((a, b) => b.score - a.score);
-  const bad = all.filter(x => x.fatal).slice(0, 8);
-  return { all, best: fallbackGood.slice(0, 12), bad };
-}
-
-// ============================================================================
-// 13. ORTHODOX FIVE-ELEMENT NAMING GUIDE & KANGXI STROKE ANALYZER (TAB 7B)
-//     References: 《說文解字》《康熙字典》《三命通會》《韻鏡》＋三才五格參考
-// ============================================================================
-const NAMING_WX_GUIDE = [
-  {
-    wx: 0, name: '木', yin: '角音（《韻鏡》牙音清朗舒展、如 g/k 牙音清聲）',
-    radicals: '木、艹、竹、林、森、禾、彡、東、青、卯、寅',
-    maleChars: ['柏','松','林','森','傑','楷','榮','棟','梓','樺','棋','毅','桐','茂','嘉','景','彬','彥','權','桓'],
-    femaleChars: ['若','萱','芸','茜','菲','薇','欣','芳','菁','蕾','茵','蓉','芷','柔','蘭','茗','菱','楚','芝','苑'],
-    engNames: 'Liam, Oliver, Forest, Cedar, Julian, Rowan, Chloe, Hazel, Ivy, Willow, Flora, Jasmine, Iris, Daphne',
-    brandTip: '公司／品牌名宜帶「青、森、林、茂、木、竹、欣、榮、嘉、本」等向上成長意象；視覺配墨綠／原木色與修長直立字體。'
-  },
-  {
-    wx: 1, name: '火', yin: '徵音（發音明亮響亮、如 d/t/n/l 舌尖明音）',
-    radicals: '火、日、光、灬、心、忄、南、赤、馬、午、丁',
-    maleChars: ['明','陽','曦','暉','耀','朗','煜','哲','晉','振','志','忠','德','南','駿','燦','煥','昊','彰','廷'],
-    femaleChars: ['晴','昕','曦','彤','丹','寧','暖','昭','晨','晶','樂','恬','靈','映','曉','夏','珍','瑤','炫','儷'],
-    engNames: 'Lucas, Leo, Phoenix, Ray, Daniel, Nathan, Adrian, Elena, Aurora, Stella, Ruby, Amber, Sunny, Scarlett',
-    brandTip: '公司／品牌名宜帶「明、陽、耀、暉、光、鼎、晉、昇、樂、朗」等曝光與點燃意象；視覺配暖紅／琥珀金／橘調，加強能見度。'
-  },
-  {
-    wx: 2, name: '土', yin: '宮音（發音沉厚圓融、如 a/o/e/h 喉間厚音）',
-    radicals: '土、山、石、田、王、玉、辰、戌、丑、未、一',
-    maleChars: ['城','培','均','坤','宇','安','軒','崇','峻','岳','維','偉','磊','堅','基','堂','峰','允','宥','辰'],
-    femaleChars: ['怡','嵐','韻','恩','宛','依','容','婉','悠','羽','墨','聖','意','嫆','瑋','瑛','燕','安','允','頤'],
-    engNames: 'Adam, Arthur, Oscar, Hugo, Alan, Henry, Ethan, Emma, Hannah, Olivia, Sophia, Aria, Vera, Ava',
-    brandTip: '公司／品牌名宜帶「基、恒、信、安、泰、城、域、堂、基業、山」等穩健信譽意象；視覺配大地金／米杏／穩重襯線體。'
-  },
-  {
-    wx: 3, name: '金', yin: '商音（發音清脆俐落、如 s/c/z/x 齒音清銳）',
-    radicals: '釒、金、刂、王、玉、白、西、辛、酉、申、石',
-    maleChars: ['銘','錦','銳','鋒','鈞','鎮','鏗','錫','剛','勝','誠','瑞','靖','修','釗','承','睿','信','銓','琛'],
-    femaleChars: ['鈺','瑜','珊','琳','琪','璇','靜','思','詩','舒','悅','素','書','姿','真','瑾','歆','純','馨','霓'],
-    engNames: 'Sterling, Victor, Rex, Charles, Simon, Sean, Cedric, Clara, Celine, Grace, Serena, Sylvia, Audrey, Celeste',
-    brandTip: '公司／品牌名宜帶「金、銘、銳、錦、誠、信、瑞、鼎、鉑、鋒、利」等專業精準意象；視覺配極簡銀白／香檳金／銳利無襯線體。'
-  },
-  {
-    wx: 4, name: '水', yin: '羽音（發音圓潤流暢、如 b/p/m/f/w 唇音流轉）',
-    radicals: '氵、水、雨、子、北、亥、魚、黑、門、行',
-    maleChars: ['浩','澤','洋','海','清','源','沛','潤','浚','淳','涵','博','文','弘','航','霖','霆','雲','深','瀚'],
-    femaleChars: ['涵','清','潔','盈','雯','雪','露','凝','汐','沐','沁','冰','慧','敏','美','妍','希','霏','雨','潤'],
-    engNames: 'Marcus, Felix, Miles, Morgan, Dylan, Owen, Winston, Marina, Vivian, Bella, Fiona, Maya, Wendy, Phoebe, Brooke',
-    brandTip: '公司／品牌名宜帶「海、澤、匯、源、通、潤、清、流、文、博、雲」等流動跨界意象；視覺配藏青／水墨藍／流暢線條。'
-  }
-];
-
-// 12 生肖相沖起名避諱字根（《三命通會》＋香港正統起名避沖父母生肖）
-const ZHI_CLASH_RADICALS = [
-  { z:0,  animal:'鼠', clash:'馬', badRoots:'馬、火、午、南、駿、驊、許、炎、杰', note:'子午正沖：避馬／重火字根' },
-  { z:1,  animal:'牛', clash:'羊', badRoots:'羊、未、美、善、群、義、祥、洋', note:'丑未正沖：避羊／未字根' },
-  { z:2,  animal:'虎', clash:'猴', badRoots:'申、袁、侯、坤、紳、暢、金過重', note:'寅申正沖：避申／猴字根' },
-  { z:3,  animal:'兔', clash:'雞', badRoots:'酉、西、鳥、羽、飛、金、醒、鴻', note:'卯酉正沖：避酉／羽／雞字根' },
-  { z:4,  animal:'龍', clash:'狗', badRoots:'犬、犭、戌、成、誠、威、盛、然', note:'辰戌正沖：避犬／戌字根' },
-  { z:5,  animal:'蛇', clash:'豬', badRoots:'亥、豕、家、豪、毅、豫、象、聚', note:'巳亥正沖：避亥／豕字根' },
-  { z:6,  animal:'馬', clash:'鼠', badRoots:'子、氵重水、北、孔、存、學、孝、孟', note:'午子正沖：避子／鼠字根' },
-  { z:7,  animal:'羊', clash:'牛', badRoots:'牛、丑、生、隆、浩、牡、特、牟', note:'未丑正沖：避牛／丑字根' },
-  { z:8,  animal:'猴', clash:'虎', badRoots:'虎、虍、寅、演、彪、處、虔、盧', note:'申寅正沖：避虎／寅字根' },
-  { z:9,  animal:'雞', clash:'兔', badRoots:'卯、兔、月、東、柳、卿、逸、勉', note:'酉卯正沖：避卯／兔字根' },
-  { z:10, animal:'狗', clash:'龍', badRoots:'龍、辰、貝、雲、震、農、宸、晨', note:'戌辰正沖：避龍／辰字根' },
-  { z:11, animal:'豬', clash:'蛇', badRoots:'巳、虫、辶、弓、建、迪、遠、虹', note:'亥巳正沖：避巳／蛇／辶字根' }
-];
-// 預產月份 → 《窮通寶鑑》寒暖大方向（供未出世 BB 改名參考）
-function getUnbornMonthGuide(solMonth) {
-  if ([11, 12, 1].includes(solMonth)) return { primaryWx: 1, favWx: [1, 0], avoidWx: [4], label: `冬月（西曆 ${solMonth} 月・寒氣重，依《窮通寶鑑》首重【火】暖局、次用【木】生火）` };
-  if ([5, 6, 7].includes(solMonth))   return { primaryWx: 4, favWx: [4, 3], avoidWx: [1], label: `夏月（西曆 ${solMonth} 月・炎燥重，依《窮通寶鑑》首重【水】潤局、次用【金】發源）` };
-  if ([2, 3, 4].includes(solMonth))   return { primaryWx: 3, favWx: [3, 1], avoidWx: [0], label: `春月（西曆 ${solMonth} 月・木氣旺，常宜【金】修剪成器或【火】洩秀）` };
-  return { primaryWx: 0, favWx: [0, 1], avoidWx: [3], label: `秋月（西曆 ${solMonth} 月・金氣肅，常宜【火】鍛鍊或【木／水】潤澤流通）` };
-}
+// (Server-only ZeDay scanner & Naming corpus stripped from public bundle)
 let activeNamingTargetMode = 'adult'; // 'adult' | 'baby'
 
 let activeZeDaySub = 'zeday'; // 'zeday' | 'naming'
@@ -16249,10 +15402,13 @@ function renderZeDayNamingTab(p, bz, zw) {
   const tsInfo = calcTaiSuiInfo(tsYear, bz.yz);
   const nextLichunInfo = calcTaiSuiInfo(now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear(), bz.yz);
 
-  const recWx = bz.primaryWx;
-  const secWx = bz.favWx.find(w => w !== recWx);
-  const ng1 = NAMING_WX_GUIDE[recWx];
-  const ng2 = secWx !== undefined ? NAMING_WX_GUIDE[secWx] : null;
+  if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('zeday', p)) {
+    const zSec = SongPassClient.getUnlockedSection('zeday');
+    if (zSec && zSec.zedayShellHtml) {
+      SongPassClient.applyUnlockedDomNow();
+      return;
+    }
+  }
 
   const taisuiCardsHtml = tsInfo.items.map(it => {
     const isHit = it.zhis.includes(bz.yz);
@@ -16292,194 +15448,6 @@ function renderZeDayNamingTab(p, bz, zw) {
     `;
     return;
   }
-
-  const zhiOpts = '<option value="-1">（無／只按本人八字避沖）</option>' +
-    SHENGXIAO.map((an, idx) => `<option value="${idx}">屬${an}（${ZHI[idx]}）</option>`).join('');
-
-  const evOpts = Object.entries(ZEDAY_EVENTS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
-
-  host.innerHTML = `
-    <div class="sub-seg-bar no-print">
-      <button type="button" id="zeSubBtn1" class="sub-seg-btn ${activeZeDaySub==='zeday'?'active':''}" onclick="switchZeDaySub('zeday')">🗓️ 香港正統通勝擇日・攝太歲／還神</button>
-      <button type="button" id="zeSubBtn2" class="sub-seg-btn ${activeZeDaySub==='naming'?'active':''}" onclick="switchZeDaySub('naming')">✍️ 正統五行起名攻略（成人／BB＋父母合參）</button>
-    </div>
-
-    <!-- ===== SUB-PANE 1: ZEDAY & TAI SUI ===== -->
-    <div id="zeSubPane1" style="display:${activeZeDaySub==='zeday'?'block':'none'};">
-      <div class="section">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-          <h3 style="margin:0;">🏮 ${tsInfo.year} ${tsInfo.gz}年（${tsInfo.animal}年）犯太歲總表 ＋ 攝太歲／還神正統時間窗</h3>
-          <span class="pill ${tsInfo.userHits.length ? 'p-rr' : 'p-gg'}">
-            ${tsInfo.userHits.length ? `⚠️ 你屬${SHENGXIAO[bz.yz]}：${tsInfo.userHits.join('＋')}（建議攝太歲）` : `✅ 你屬${SHENGXIAO[bz.yz]}：${tsInfo.year} 年無犯太歲`}
-          </span>
-        </div>
-        <div class="small-note">依據《協紀辨方書》《玉匣記》及香港《真步堂通勝》傳統：<strong>${tsInfo.year} 年立春為 ${tsInfo.lichunStr}</strong>（攝太歲起點），<strong>冬至為 ${tsInfo.dongzhiStr}</strong>（年底還神最正統死線，遲啲亦可於農曆年廿八前補還）。</div>
-        <div class="taisui-grid">${taisuiCardsHtml}</div>
-      </div>
-
-      <div class="section">
-        <h3>📅 個人化通勝擇日掃描器（自動避開沖你生肖【屬${SHENGXIAO[bz.yz]}】及日支【${ZHI[bz.dz]}】）</h3>
-        <div class="row3-stack" style="margin-bottom:10px;">
-          <div class="field" style="margin-bottom:0;">
-            <label>擇日事由（9 大場景）</label>
-            <select id="zeEventSel" onchange="runZeDayScan()">${evOpts}</select>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>掃描起始日期</label>
-            <input id="zeStartDate" type="date" value="${todayStr}" onchange="runZeDayScan()">
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>掃描範圍</label>
-            <select id="zeSpanDays" onchange="runZeDayScan()">
-              <option value="30">未來 30 日</option>
-              <option value="60" selected>未來 60 日（推薦）</option>
-              <option value="90">未來 90 日</option>
-            </select>
-          </div>
-        </div>
-        <div class="row2-stack" style="margin-bottom:10px;align-items:end;">
-          <div class="field" style="margin-bottom:0;">
-            <label>同行家人／伴侶生肖（可選・雙重避沖）</label>
-            <select id="zeCompZhi" onchange="runZeDayScan()">${zhiOpts}</select>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-gold" style="width:auto;padding:8px 14px;font-size:0.82rem;" onclick="runZeDayScan()">🔍 立即算出專屬吉日</button>
-            <button type="button" class="btn btn-sub" style="padding:7px 11px;font-size:0.78rem;" onclick="jumpZeWindow('huanshen','${todayStr}')">🙏 掃年底還神吉日</button>
-            <button type="button" class="btn btn-sub" style="padding:7px 11px;font-size:0.78rem;" onclick="jumpZeWindow('taisui','${nextLichunInfo.lichunStr}')">🏮 跳去 ${nextLichunInfo.year} 立春後攝太歲窗口</button>
-          </div>
-        </div>
-        <div id="zeScanOut"></div>
-      </div>
-    </div>
-
-    <!-- ===== SUB-PANE 2: ORTHODOX BAZI NAMING DIRECTION GUIDE ===== -->
-    <div id="zeSubPane2" style="display:${activeZeDaySub==='naming'?'block':'none'};">
-      <div class="section">
-        <h3>✍️ 正統五行起名方向指南（清楚分開「成人補運改名／英文名」vs「👶 BB 合參父母八字」）</h3>
-        <div class="sub-seg-bar" style="margin-bottom:12px;">
-          <button type="button" id="nmModeAdultBtn" class="sub-seg-btn ${activeNamingTargetMode==='adult'?'active':''}" onclick="switchNamingTargetMode('adult')">🧑 成人補運改名／花名・英文名・品牌名</button>
-          <button type="button" id="nmModeBabyBtn" class="sub-seg-btn ${activeNamingTargetMode==='baby'?'active':''}" onclick="switchNamingTargetMode('baby')">👶 BB 起名（合參爸爸＋媽媽生肖／八字！）</button>
-        </div>
-
-        <!-- Baby + Parents Panel (only visible in Baby mode) -->
-        <div id="nmBabyParentsPanel" style="display:${activeNamingTargetMode==='baby'?'block':'none'};background:#fcf8ee;border:1.5px solid #d7be85;border-radius:11px;padding:12px 14px;margin-bottom:14px;">
-          <div style="font-weight:800;color:#7a5410;margin-bottom:6px;">👨‍👩‍👧 BB 改名三口之家合參設定（避免 BB 個名沖爸爸媽媽，兼揀「三口共贏」五行！）</div>
-          <div class="small-note" style="margin-bottom:10px;">正統起名點解要問父母八字？因為 BB 出世前未定時辰、只知大概月份，即使已出世亦要<strong>避免名字字根沖剋父母生肖</strong>，如果揀中「BB 喜用 × 爸媽亦喜用」嘅五行，就係最旺成頭家嘅好名！</div>
-          <div class="row3-stack" style="margin-bottom:8px;">
-            <div class="field" style="margin-bottom:0;">
-              <label>BB 出生狀態</label>
-              <select id="nmBabyStatus" onchange="refreshNamingGuideArea()">
-                <option value="born">已出世（直接用左邊已排好嘅 BB 八字）</option>
-                <option value="unborn">未出世／待產中（先按預產月份寒暖調候）</option>
-              </select>
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>預產年份（未出世先填）</label>
-              <input id="nmDueYear" type="number" value="${tsInfo.year}" min="2024" max="2040" onchange="refreshNamingGuideArea()">
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>預產西曆月份（未出世先填）</label>
-              <select id="nmDueMonth" onchange="refreshNamingGuideArea()">
-                ${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 月</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="row2-stack" style="margin-bottom:6px;">
-            <div class="field" style="margin-bottom:0;">
-              <label>👨 爸爸生肖／或直接選本機已存爸爸命盤</label>
-              <select id="nmDadSel" onchange="refreshNamingGuideArea()">${buildParentOptionsHtml()}</select>
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>👩 媽媽生肖／或直接選本機已存媽媽命盤</label>
-              <select id="nmMomSel" onchange="refreshNamingGuideArea()">${buildParentOptionsHtml()}</select>
-            </div>
-          </div>
-          <div id="nmParentsHarmonyOut" style="margin-top:8px;"></div>
-        </div>
-
-        <div id="nmGuideDynamicHost"></div>
-      </div>
-    </div>
-  `;
-
-  refreshNamingGuideArea();
-  runZeDayScan();
-}
-
-function buildParentOptionsHtml() {
-  const db = loadDB();
-  let opts = '<option value="">（未填／跳過）</option>';
-  if (db.length) {
-    opts += '<optgroup label="📂 直接選本機已存命盤（精準合參八字喜忌！）">';
-    db.forEach((item, idx) => {
-      opts += `<option value="db:${idx}">📂 ${escapeHtmlSafe(item.name)}（${item.y}年・${item.gender==='M'?'男':'女'}）</option>`;
-    });
-    opts += '</optgroup>';
-  }
-  opts += '<optgroup label="🐾 快速只選生肖（防沖父母）">';
-  SHENGXIAO.forEach((an, idx) => {
-    opts += `<option value="z:${idx}">屬${an}（${ZHI[idx]}）</option>`;
-  });
-  opts += '</optgroup>';
-  return opts;
-}
-
-function resolveParentSelection(selVal) {
-  if (!selVal) return null;
-  if (selVal.startsWith('z:')) {
-    const z = Number(selVal.slice(2));
-    return { label: `屬${SHENGXIAO[z]}`, yz: z, bz: null };
-  }
-  if (selVal.startsWith('db:')) {
-    const db = loadDB();
-    const rec = db[Number(selVal.slice(3))];
-    if (!rec) return null;
-    const pBz = calcBaZi(rec.y, rec.m, rec.d, rec.hr, rec.mn, rec.lon, rec.useTrueSolar, rec.gender);
-    return { label: `${escapeHtmlSafe(rec.name)}（屬${SHENGXIAO[pBz.yz]}・喜${pBz.favWx.map(i=>WX_NAME[i]).join('/')}・忌${pBz.avoidWx.map(i=>WX_NAME[i]).join('/')}）`, yz: pBz.yz, bz: pBz };
-  }
-  return null;
-}
-
-function getEffectiveNamingContext() {
-  const { p, bz } = currentResult;
-  const isBaby = activeNamingTargetMode === 'baby';
-  const babyStatus = document.getElementById('nmBabyStatus')?.value || 'born';
-  let primaryWx = bz.primaryWx, favWx = bz.favWx.slice(), avoidWx = bz.avoidWx.slice();
-  let targetLabel = `${escapeHtmlSafe(p.name)}（成人／本人八字）`;
-  let unbornNote = '';
-
-  if (isBaby && babyStatus === 'unborn') {
-    const dueYr = Number(document.getElementById('nmDueYear')?.value || new Date().getFullYear());
-    const dueM = Number(document.getElementById('nmDueMonth')?.value || (new Date().getMonth() + 1));
-    const ug = getUnbornMonthGuide(dueM);
-    primaryWx = ug.primaryWx;
-    favWx = ug.favWx;
-    avoidWx = ug.avoidWx;
-    const dueYz = ((dueYr - 4) % 12 + 12) % 12;
-    targetLabel = `${dueYr} 年 ${dueM} 月預產 BB（屬${SHENGXIAO[dueYz]}）`;
-    unbornNote = `📅 <b>未出世 BB 定方向原理：</b>因為未有精確出生日時，先依《窮通寶鑑》按預產季節調候——${ug.label}。等 BB 正式出世有晒八字時辰，再輸入左邊排盤做最終鎖定！`;
-  } else if (isBaby) {
-    targetLabel = `${escapeHtmlSafe(p.name)}（已出世 BB 八字・屬${SHENGXIAO[bz.yz]}）`;
-  }
-
-  const dad = isBaby ? resolveParentSelection(document.getElementById('nmDadSel')?.value || '') : null;
-  const mom = isBaby ? resolveParentSelection(document.getElementById('nmMomSel')?.value || '') : null;
-  const parentZhis = [dad?.yz, mom?.yz].filter(v => v !== undefined && v !== null);
-
-  // Check if parents share favorable element or conflict with baby's primaryWx
-  let sharedWinWx = null, parentConflictNote = '';
-  const parentBzs = [dad?.bz, mom?.bz].filter(Boolean);
-  if (parentBzs.length) {
-    const winCand = favWx.find(w => parentBzs.every(pb => !pb.avoidWx.includes(w)) && parentBzs.some(pb => pb.favWx.includes(w)));
-    if (winCand !== undefined) sharedWinWx = winCand;
-    const clashes = parentBzs.filter(pb => pb.avoidWx.includes(primaryWx));
-    if (clashes.length) {
-      // Find bridging element (通關五行): e.g., primaryWx -> bridge -> avoids? Or pick neutral element not avoided by anyone
-      const bridgeWx = [0,1,2,3,4].find(w => !avoidWx.includes(w) && parentBzs.every(pb => !pb.avoidWx.includes(w)));
-      parentConflictNote = `⚠️ 留意：BB 第一藥神【${WX_NAME[primaryWx]}】係其中一位家長嘅八字忌神，名字唔使過度重疊兩個【${WX_NAME[primaryWx]}】字，最聰明做法係「1 字溫和補【${WX_NAME[primaryWx]}】＋ 1 字用三口都唔忌嘅【${WX_NAME[bridgeWx ?? favWx[0]]}】」做通關調和！`;
-    }
-  }
-  return { isBaby, babyStatus, targetLabel, unbornNote, primaryWx, favWx, avoidWx, dad, mom, parentZhis, sharedWinWx, parentConflictNote };
 }
 
 function switchNamingTargetMode(mode) {
@@ -16492,71 +15460,7 @@ function switchNamingTargetMode(mode) {
 }
 
 function refreshNamingGuideArea() {
-  if (!currentResult) return;
-  const ctx = getEffectiveNamingContext();
-  const ng1 = NAMING_WX_GUIDE[ctx.primaryWx];
-  const secWx = ctx.favWx.find(w => w !== ctx.primaryWx);
-  const ng2 = secWx !== undefined ? NAMING_WX_GUIDE[secWx] : null;
-
-  // Render Parents Harmony Box inside Baby Panel
-  const pOut = document.getElementById('nmParentsHarmonyOut');
-  if (pOut && ctx.isBaby) {
-    const lines = [];
-    if (ctx.unbornNote) lines.push(ctx.unbornNote);
-    if (ctx.dad) {
-      const rule = ZHI_CLASH_RADICALS[ctx.dad.yz];
-      lines.push(`👨 <b>配合爸爸（${ctx.dad.label}）：</b>${rule.note} → BB 名字盡量避開 <code>${rule.badRoots}</code>。`);
-    }
-    if (ctx.mom) {
-      const rule = ZHI_CLASH_RADICALS[ctx.mom.yz];
-      lines.push(`👩 <b>配合媽媽（${ctx.mom.label}）：</b>${rule.note} → BB 名字盡量避開 <code>${rule.badRoots}</code>。`);
-    }
-    if (ctx.sharedWinWx !== null) {
-      lines.push(`🌟 <b>三口之家共贏五行【${WX_NAME[ctx.sharedWinWx]}】：</b>呢個五行同時對 BB 同爸媽都有利，放落 BB 個名既旺自己又旺家庭運！`);
-    }
-    if (ctx.parentConflictNote) lines.push(ctx.parentConflictNote);
-    pOut.innerHTML = lines.length
-      ? `<div class="alert-card good" style="margin-top:6px;font-size:0.82rem;">${lines.join('<br>')}</div>`
-      : `<div class="small-note">👆 揀咗爸爸／媽媽生肖（或者直接揀本機已存命盤）後，呢度會即時列出要避開嘅字根同三口共贏五行！</div>`;
-  }
-
-  const host = document.getElementById('nmGuideDynamicHost');
-  if (!host) return;
-  host.innerHTML = `
-    <div class="quote-box" style="margin-bottom:12px;">
-      <b>📖 睇明正統八字起名點運作（3 句廣東話講晒，絕唔夾硬靠筆畫表亂批）：</b><br>
-      1. <b>最核心（佔 70%）：補八字最缺嗰樣藥神！</b>目前對象【${ctx.targetLabel}】最需要補【<b style="color:var(--green)">${ng1.name}</b>】${ng2 ? `（其次可配【${ng2.name}】）` : ''}——即係個名嘅部首同字義帶【${ng1.name}】，就好似幫條命每日充電。<br>
-      2. <b>音律與字形：粵語順口、冇衰諧音、唔用生僻怪字！</b>真正好名講究字義雅正、易讀易記；切忌為咗盲目湊坊間筆畫數字而改啲冷門難寫怪字。<br>
-      3. <b>${ctx.isBaby ? 'BB 起名關鍵：' : '成年人落地秘訣：'}</b>${ctx.isBaby ? 'BB 起名係一生用幾十年，除咗夾自己八字，仲要避開沖爸爸媽媽生肖嘅字根，揀三口都唔忌嘅五行最穩陣！' : '成年人完全唔使急住去入境處改身份證！日常轉用一個補【' + ng1.name + '】嘅<strong>英文名、工作花名、網名或公司品牌名</strong>，日日俾人叫就已經有效！'}
-    </div>
-
-    <div class="wx-guide-grid">
-      <div class="wx-guide-box">
-        <h4>⭐ 首選補【${ng1.name}】部首與精選雅字庫</h4>
-        <div style="margin-bottom:6px;"><b>正統補【${ng1.name}】部首：</b><code>${ng1.radicals}</code></div>
-        <div style="margin-bottom:6px;"><b>《韻鏡》五音聲律：</b>${ng1.yin}</div>
-        <div style="margin-bottom:6px;"><b>👨 精選男用／中性雅字：</b>${ng1.maleChars.join('・')}</div>
-        <div style="margin-bottom:6px;"><b>👩 精選女用／中性雅字：</b>${ng1.femaleChars.join('・')}</div>
-        <div style="margin-bottom:6px;"><b>🔤 推薦英文名／花名：</b>${ng1.engNames}</div>
-        <div style="font-size:0.8rem;color:#5b4a2b;"><b>🏢 公司／品牌命名方向：</b>${ng1.brandTip}</div>
-      </div>
-
-      <div class="wx-guide-box">
-        <h4>${ng2 ? `✨ 次選配搭【${ng2.name}】＋ 避忌字根` : '🚫 改名盡量避開嘅忌神部首'}</h4>
-        ${ng2 ? `
-          <div style="margin-bottom:6px;"><b>最佳雙字配法：</b>1 個字補【${ng1.name}】＋ 1 個字配【${ng2.name}】，相生有層次！</div>
-          <div style="margin-bottom:6px;"><b>補【${ng2.name}】部首：</b><code>${ng2.radicals}</code></div>
-          <div style="margin-bottom:6px;"><b>👨 精選男用字：</b>${ng2.maleChars.slice(0,14).join('・')}</div>
-          <div style="margin-bottom:6px;"><b>👩 精選女用字：</b>${ng2.femaleChars.slice(0,14).join('・')}</div>
-          <div style="margin-bottom:6px;"><b>🔤 英文名參考：</b>${ng2.engNames}</div>
-        ` : ''}
-        <div style="background:#fff6f6;border:1px solid #ecc6c6;border-radius:8px;padding:8px 10px;margin-top:6px;">
-          <b>🚫 忌神【${ctx.avoidWx.map(i=>WX_NAME[i]).join('・')}】避諱：</b>
-          盡量唔好兩個字都用 ${ctx.avoidWx.map(i => `<b>【${WX_NAME[i]}】</b>(${NAMING_WX_GUIDE[i].radicals.split('、').slice(0,4).join('、')})`).join('／')} 部首。
-        </div>
-      </div>
-    </div>
-  `;
+  if (typeof SongPassClient !== 'undefined') SongPassClient.refreshNamingGuide();
 }
 
 function jumpZeWindow(eventKey, dateStr) {
@@ -16568,79 +15472,7 @@ function jumpZeWindow(eventKey, dateStr) {
 }
 
 function runZeDayScan() {
-  if (!currentResult) return;
-  const out = document.getElementById('zeScanOut');
-  if (!out) return;
-  const { p, bz } = currentResult;
-  const evKey = document.getElementById('zeEventSel')?.value || 'huanshen';
-  const startDate = document.getElementById('zeStartDate')?.value || '';
-  const spanDays = Number(document.getElementById('zeSpanDays')?.value || 60);
-  const compZhi = Number(document.getElementById('zeCompZhi')?.value ?? -1);
-  const ev = ZEDAY_EVENTS[evKey] || ZEDAY_EVENTS.huanshen;
-
-  const { best, bad } = scanAuspiciousDates(startDate, spanDays, evKey, bz, compZhi);
-
-  const bestHtml = best.length ? best.map((item, idx) => {
-    const d = item.day;
-    const isTop = idx < 3 && item.score >= 82;
-    const tierBadge = isTop
-      ? `<span class="pill" style="background:#9a6e14;color:#fffdf7;">🏆 首選第 ${idx + 1} 名</span>`
-      : `<span class="pill p-g">✅ 備選吉日</span>`;
-    return `
-      <div class="zeday-card ${isTop ? 'top' : ''}">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-          <div style="font-size:0.95rem;font-weight:800;color:#1e2330;">
-            ${isTop ? '🏆 ' : '✅ '}${d.dateStr}（星期${d.wk}）｜ ${d.lunarStr} ｜ 日柱 <span class="${WX_CLS[GAN_WX[d.dg]]}">${GAN[d.dg]}</span><span class="${WX_CLS[ZHI_WX[d.dz]]}">${ZHI[d.dz]}</span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-            ${tierBadge}
-            <span class="pill ${item.score >= 86 ? 'p-gg' : 'p-g'}">契合 ${item.score} 分</span>
-            <span class="pill" style="background:#f3ede0;color:#5b4316;">建除：${d.jc}日</span>
-            <span class="pill ${d.isHuangDao ? 'p-gg' : 'p-r'}">${d.isHuangDao ? '黃道' : '黑道'}・${d.hd}</span>
-          </div>
-        </div>
-        <div style="font-size:0.82rem;color:#2f3a2f;margin-bottom:3px;">
-          <b>🎯 點解啱 ${escapeHtmlSafe(p.name)}：</b>${item.pros.join(' ； ')}
-        </div>
-        <div style="font-size:0.78rem;color:var(--muted);">
-          ⚠️ <b>當日公眾相沖：</b>沖<b>${d.clashAnimal}</b>（屬${d.clashAnimal}者不宜主禮） ｜ <b>煞方：</b>煞${d.shaDir} ｜ 月建：${d.monthGz}
-          ${item.cons.length ? ` ｜ 備註：${item.cons.join('、')}` : ''}
-        </div>
-      </div>
-    `;
-  }).join('') : `<div class="alert-card warn">呢段 ${spanDays} 日內未搵到完全避開所有沖煞嘅上吉日，建議將「掃描範圍」改為 90 日或微調起始日期！</div>`;
-
-  const badHtml = bad.length ? `
-    <div style="margin-top:12px;">
-      <div style="font-size:0.86rem;font-weight:800;color:var(--red);margin-bottom:6px;">🚫 同期絕對必避大凶／正沖你命盤之日（千祈唔好揀以下日子！）</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;">
-        ${bad.map(item => `
-          <div class="zeday-card bad" style="margin-bottom:0;padding:8px 11px;font-size:0.79rem;">
-            <b>${item.day.dateStr}（${item.day.lunarStr}・${item.day.dayGz}日）</b><br>
-            <span style="color:#8b2222;">${item.cons.join('；')}</span>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  ` : '';
-
-  out.innerHTML = `
-    <div class="quote-box" style="margin-bottom:12px;">
-      <div style="margin-bottom:5px;">${ev.classic}</div>
-      <div style="font-size:0.82rem;color:#3d4a3a;">${ev.ritualTip}</div>
-    </div>
-    <div style="font-size:0.9rem;font-weight:800;color:#221b11;margin-bottom:4px;">
-      ✨ 為 ${escapeHtmlSafe(p.name)}（屬${SHENGXIAO[bz.yz]}・日支${ZHI[bz.dz]}・急用【${WX_NAME[bz.primaryWx]}】）精選之【${ev.name}】吉日（已自動踢走歲破／月破／受死／正沖你本命日）：
-    </div>
-    <div class="small-note" style="margin-bottom:8px;background:#faf7ef;padding:6px 10px;border-radius:8px;border:1px solid #e4d9c0;">
-      🎨 <b>卡片顏色圖例：</b>
-      <span style="color:#9a6e14;font-weight:800;">🏆 燙金色卡（Top 1–3）</span>＝本期分數最高「首選上吉」　｜　
-      <span style="color:#16804a;font-weight:800;">✅ 綠色邊卡</span>＝同樣安全避沖嘅「備選吉日」（可按你放假時間自由揀）　｜　
-      <span style="color:#c93434;font-weight:800;">🚫 紅色卡（最底）</span>＝絕對避用大凶／正沖日
-    </div>
-    ${bestHtml}
-    ${badHtml}
-  `;
+  if (typeof SongPassClient !== 'undefined') SongPassClient.refreshZeDayScan();
 }
 
 (function initLuxuryRitual() {
@@ -16662,6 +15494,7 @@ function runZeDayScan() {
       if (e.target === artDlg) closeDestinyArtworkModal();
     });
   }
+  if (typeof SongPassClient !== 'undefined') SongPassClient.bootstrapOnLoad();
 })();
 </script>
 </body>
