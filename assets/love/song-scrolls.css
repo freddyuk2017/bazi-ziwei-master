@@ -1871,8 +1871,29 @@
   .vip-l8-mtable { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 
-/* Print Safety: Hide all interactive scroll chrome, overlays, internal IDs, and <summary> UI hints in PDF! */
+.p-date { white-space: nowrap; }
+.vip-p-chrome { display: none; }
+
+/* ============================================================================
+   SONG-BOOK A4 PRINT STYLESHEET (Editorial Typography, Zero-Loss Cards & Pagination)
+   Clean single-layer hierarchy — zero web UI impact, zero !important stacking wars!
+   ============================================================================ */
 @media print {
+  :root {
+    --p-paper: #FAF6EC;
+    --p-paper-soft: #F4EDE0;
+    --p-ink: #24221D;
+    --p-muted: #5C5546;
+    --p-teal: #1E3F3B;
+    --p-sage: #385F56;
+    --p-vermilion: #8D3028;
+    --p-gold: #AB8952;
+    --p-gold-line: rgba(162, 127, 65, 0.36);
+    --p-serif: 'Noto Serif HK', 'Noto Serif TC', 'Songti TC', 'STSong', 'PMingLiU', 'MingLiU', serif;
+    --p-sans: 'Noto Sans HK', 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  }
+
+  /* Hide interactive scroll UI, overlays, internal IDs, and <summary> hints */
   .reading-mode-bar,
   .sr18-wrap,
   .sr18-bm-backdrop,
@@ -1889,27 +1910,11 @@
   .sr18-basis > summary {
     display: none !important;
   }
-  .vip-l8-print-subhead {
-    display: block !important;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
-    font-weight: 800;
-    font-size: 0.88rem;
-    color: #385F56;
-    margin: 6px 0 4px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid rgba(162, 127, 65, 0.28);
-  }
-  .vip-l8-print-basis-head {
-    display: block !important;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
-    font-weight: 700;
-    font-size: 0.8rem;
-    color: #6B562B;
-    margin: 4px 0 3px;
-  }
+
+  .vip-p-chrome { display: inline; }
   .vip-l8-body-details > .vip-l8-content,
   .vip-l8-basis > .vip-l8-basis-box {
-    display: block !important;
+    display: block;
   }
   [data-reading-pane="pro"].is-mode-hidden {
     display: block !important;
@@ -1921,30 +1926,697 @@
     display: block !important;
     break-before: page;
     page-break-before: always;
+    page: chapter-book;
   }
-  .vip-l8-mtable { display: table !important; width: 100% !important; overflow: visible !important; }
-  .vip-l8-mtable thead { display: table-header-group !important; }
-  .vip-l8-mtable tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+
+  /* Global Song-book prose & CJK kinsoku inside dynamic book (strip outer screen card border!) */
+  .vip-dynamic-book,
+  .vip-love8-wrap,
+  .vip-focus-deep-chapter,
+  .vip-other-scrolls-sec {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    font-family: var(--p-sans);
+    color: var(--p-ink);
+    word-break: normal;
+    overflow-wrap: break-word;
+    line-break: strict;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Slim editorial reading guide bar at start of dynamic book (NOT a second heavy cover) */
+  .vip-book-banner {
+    background: var(--p-paper-soft);
+    border: none;
+    border-top: 1pt solid var(--p-gold);
+    border-bottom: 0.6pt solid var(--p-gold-line);
+    border-radius: 0;
+    padding: 8pt 12pt;
+    margin: 0 0 12pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-book-tag {
+    font-family: var(--p-serif);
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    letter-spacing: 0.05em;
+  }
+  .vip-book-sub {
+    font-size: 9.6pt;
+    color: var(--p-muted);
+    margin-top: 2pt;
+    line-height: 1.5;
+  }
+  .vip-book-struct {
+    font-size: 9.6pt;
+    color: var(--p-ink);
+    margin-top: 4pt;
+    padding-top: 4pt;
+    border-top: 0.4pt dashed var(--p-gold-line);
+    line-height: 1.54;
+  }
+
+  /* Selective Song-Book Chapter Opener Banners (Left Title + Right Faded Ink Art) */
+  .vip-p-banner,
+  .vip-p-qbanner {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    background: #F4EDE0;
+    border: none;
+    border-top: 1pt solid rgba(162, 127, 65, 0.52);
+    border-bottom: 0.75pt solid rgba(162, 127, 65, 0.42);
+    border-radius: 0;
+    padding: 0;
+    margin: 0 0 11pt;
+    min-height: 76pt;
+    overflow: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .vip-p-banner-copy {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 60%;
+    padding: 10pt 12pt;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .vip-p-banner-art-wrap {
+    position: relative;
+    flex: 0 0 39%;
+    max-width: 41%;
+    min-height: 76pt;
+    overflow: hidden;
+  }
+  .vip-p-banner-art-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -1px -1px -1px -2px;
+    z-index: 2;
+    background: linear-gradient(to right, #F4EDE0 0%, #F4EDE0 9%, rgba(244, 237, 224, 0.88) 25%, rgba(244, 237, 224, 0.28) 54%, rgba(244, 237, 224, 0) 80%);
+  }
+  .vip-p-banner-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    opacity: 0.94;
+  }
+  .vip-p-qscroll,
+  .vip-p-kicker-sm {
+    display: inline-block;
+    font-family: var(--p-serif);
+    font-size: 9.2pt;
+    font-weight: 700;
+    color: var(--p-vermilion);
+    letter-spacing: 0.1em;
+  }
+  .vip-p-qbanner .vip-l8-qhead {
+    margin-bottom: 4pt;
+    align-items: center;
+  }
+  .vip-p-qbanner .vip-l8-title {
+    font-size: 16.5pt;
+    line-height: 1.35;
+    color: var(--p-teal);
+  }
+  .vip-p-qbanner.is-90d-banner {
+    min-height: 72pt;
+    margin-top: 8pt;
+  }
+  .vip-p-qbanner.is-90d-banner .vip-l8-subhead {
+    margin: 3pt 0 0;
+    font-size: 14.5pt;
+    color: var(--p-teal);
+    border: none;
+    padding: 0;
+  }
+
+  /* Love Book Header */
+  .vip-love8-wrap { margin-top: 0; }
+  .vip-love8-kicker {
+    font-family: var(--p-serif);
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    line-height: 1.38;
+    letter-spacing: 0.04em;
+  }
+  .vip-love8-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5pt 14pt;
+    margin-top: 5pt;
+    font-size: 9.8pt;
+    color: var(--p-muted);
+  }
+
+  /* Editorial Open-Book Question Sections (no nested web card boxes) */
   .vip-l8-card {
+    background: transparent;
+    border: none;
+    border-top: 0.8pt solid rgba(162, 127, 65, 0.38);
+    border-radius: 0;
+    padding: 13pt 0 6pt;
+    margin: 0 0 11pt;
     break-inside: auto;
-    padding: 10px 12px !important;
-    margin-bottom: 9px !important;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
-  .vip-love8-wrap, .vip-focus-deep-chapter, .vip-other-scrolls-sec {
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
+  .vip-l8-card:first-of-type {
+    border-top: none;
+    padding-top: 2pt;
   }
-  /* Anti-slicing & Anti-orphan pagination protection (eliminates Chromium flex-column / heading / basis splits!) */
-  .vip-l8-year-list,
-  .vip-l8-spans,
+  .vip-l8-qhead {
+    display: flex;
+    align-items: baseline;
+    gap: 8pt;
+    margin-bottom: 6pt;
+  }
+  .vip-l8-badge {
+    background: var(--p-teal);
+    color: var(--p-paper);
+    font-family: var(--p-serif);
+    font-size: 8.8pt;
+    font-weight: 700;
+    padding: 1.5pt 7pt;
+    border-radius: 2pt;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .vip-l8-title {
+    font-family: var(--p-serif);
+    font-size: 15pt;
+    line-height: 1.38;
+    font-weight: 700;
+    color: var(--p-teal);
+    margin: 0;
+  }
+  .vip-l8-lead {
+    font-family: var(--p-sans);
+    font-size: 11.2pt;
+    line-height: 1.7;
+    font-weight: 500;
+    color: var(--p-ink);
+    background: rgba(56, 95, 86, 0.06);
+    border-left: 2.6pt solid var(--p-sage);
+    border-radius: 0;
+    padding: 8pt 12pt;
+    margin: 6pt 0 9pt;
+  }
+  .vip-l8-print-subhead {
+    display: block;
+    font-family: var(--p-serif);
+    font-size: 10.2pt;
+    font-weight: 700;
+    color: var(--p-vermilion);
+    letter-spacing: 0.06em;
+    margin: 7pt 0 5pt;
+    padding-bottom: 3pt;
+    border-bottom: 0.5pt solid var(--p-gold-line);
+  }
+  .vip-l8-subhead {
+    font-family: var(--p-serif);
+    font-size: 12.8pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    margin: 12pt 0 7pt;
+    padding-bottom: 3pt;
+    border-bottom: 0.6pt solid var(--p-gold-line);
+  }
+  .vip-l8-content { margin-top: 4pt; }
+
+  /* Reading Units (Entries, Q5, Q6 Scenarios) */
+  .vip-l8-entry {
+    background: transparent;
+    border: none;
+    border-bottom: 0.5pt solid rgba(162, 127, 65, 0.28);
+    border-radius: 0;
+    padding: 7pt 0 10pt;
+    margin: 0 0 6pt;
+    font-size: 11pt;
+    line-height: 1.68;
+    color: var(--p-ink);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-entry.is-q6-scenario {
+    background: rgba(244, 237, 224, 0.55);
+    border-left: 2.5pt solid var(--p-gold);
+    border-bottom: 0.5pt solid var(--p-gold-line);
+    padding: 9pt 12pt;
+    margin: 7pt 0 9pt;
+  }
+  .vip-l8-entry.is-safety {
+    background: #FCF2F0;
+    border: 0.6pt solid rgba(141, 48, 40, 0.42);
+    border-left: 3pt solid var(--p-vermilion);
+    padding: 9pt 12pt;
+    margin: 8pt 0;
+  }
+  .vip-l8-etopic {
+    font-family: var(--p-serif);
+    font-size: 12.4pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    line-height: 1.44;
+    margin-bottom: 5pt;
+  }
+  .vip-p-num,
+  .vip-p-cont {
+    font-family: var(--p-serif);
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--p-vermilion);
+    margin-right: 6pt;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .vip-l8-ebody {
+    margin: 0 0 7pt;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: var(--p-ink);
+  }
   .vip-l8-grid {
-    display: block !important;
+    display: block;
+    font-size: 10.6pt;
+    line-height: 1.66;
+    color: var(--p-ink);
   }
-  .vip-l8-year-card { margin-bottom: 7px !important; }
-  .vip-l8-span-item { margin-bottom: 5px !important; }
-  .vip-l8-grid > div { margin-bottom: 3px !important; }
+  .vip-l8-grid > div {
+    margin-bottom: 4.5pt;
+  }
+  .vip-p-lbl {
+    color: var(--p-vermilion);
+    font-weight: 700;
+  }
+  .vip-p-lbl-do {
+    color: #205B3E;
+    font-weight: 700;
+  }
+  .vip-p-lbl-avoid {
+    color: var(--p-vermilion);
+    font-weight: 700;
+  }
+  .vip-p-quote {
+    background: #EFF3EA;
+    border-left: 2.4pt solid var(--p-sage);
+    padding: 6.5pt 11pt;
+    margin: 5pt 0 6pt;
+    color: #1D2622;
+    font-size: 10.8pt;
+    line-height: 1.66;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-esrc {
+    margin-top: 5pt;
+    font-size: 9.2pt;
+    color: var(--p-muted);
+  }
+
+  /* Q7 Five-Year Cards */
+  .vip-l8-year-list,
+  .vip-l8-spans {
+    display: block;
+  }
+  .vip-l8-year-card {
+    background: #FCF9F2;
+    border: 0.5pt solid var(--p-gold-line);
+    border-left: 2.8pt solid var(--p-gold);
+    border-radius: 0;
+    padding: 9pt 12pt;
+    margin-bottom: 8pt;
+    font-size: 10.6pt;
+    line-height: 1.64;
+    color: var(--p-ink);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-year-card.posture-favorable { border-left-color: #256847; }
+  .vip-l8-year-card.posture-caution { border-left-color: var(--p-vermilion); background: #FDF7F5; }
+  .vip-l8-yr-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6pt 10pt;
+    padding-bottom: 4pt;
+    margin-bottom: 5pt;
+    border-bottom: 0.5pt solid var(--p-gold-line);
+  }
+  .vip-l8-yr-top strong {
+    font-family: var(--p-serif);
+    font-size: 11.8pt;
+    color: var(--p-teal);
+  }
+  .vip-l8-yr-range { font-size: 9.6pt; color: var(--p-muted); }
+  .vip-l8-yr-tag {
+    font-size: 9.5pt;
+    font-weight: 700;
+    padding: 1pt 6pt;
+    border: 0.5pt solid currentColor;
+    border-radius: 2pt;
+    white-space: nowrap;
+  }
+  .vip-l8-yr-meta { font-size: 9.6pt; color: var(--p-muted); margin-bottom: 5pt; line-height: 1.54; }
+  .vip-l8-yr-act { margin-bottom: 5pt; font-size: 10.8pt; line-height: 1.66; }
+  .vip-l8-yr-note { font-size: 10.4pt; color: var(--p-ink); margin-bottom: 5pt; line-height: 1.64; }
+  .vip-l8-yr-factors { font-size: 9.8pt; color: var(--p-muted); line-height: 1.56; }
+
+  /* Q8 Spans & Full-Width Solar-Term Monthly Cards */
+  .vip-l8-span-item {
+    background: #FCF9F2;
+    border: 0.5pt solid var(--p-gold-line);
+    border-left: 2.6pt solid var(--p-gold);
+    border-radius: 0;
+    padding: 7.5pt 11pt;
+    margin-bottom: 6pt;
+    font-size: 10.6pt;
+    line-height: 1.62;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-span-item.bucket-push { border-left-color: #256847; }
+  .vip-l8-span-item.bucket-caution { border-left-color: var(--p-vermilion); background: #FDF7F5; }
+
+  .vip-l8-mtable { display: table; width: 100%; overflow: visible; }
+  .vip-l8-mtable thead { display: table-header-group; }
+  .vip-l8-mtable tr { break-inside: avoid; page-break-inside: avoid; }
+
+  .vip-l8-mcards {
+    display: block;
+    margin: 5pt 0 12pt;
+  }
+  .vip-l8-mcard {
+    display: block;
+    background: #FCF9F2;
+    border: 0.55pt solid var(--p-gold-line);
+    border-left: 2.8pt solid var(--p-gold);
+    padding: 8pt 11pt;
+    margin-bottom: 7pt;
+    font-size: 10.6pt;
+    line-height: 1.62;
+    color: var(--p-ink);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-mcard.mdir-push { border-left-color: #256847; }
+  .vip-l8-mcard.mdir-risk { border-left-color: var(--p-vermilion); background: #FDF7F5; }
+  .vip-l8-mcard.mdir-mixed { border-left-color: #A06A18; }
+  .vip-l8-mcard-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5pt 10pt;
+    padding-bottom: 4.5pt;
+    margin-bottom: 5.5pt;
+    border-bottom: 0.5pt solid var(--p-gold-line);
+  }
+  .vip-l8-mcard-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4pt 8pt;
+  }
+  .vip-l8-mcard-title b {
+    font-family: var(--p-serif);
+    font-size: 11.4pt;
+    color: var(--p-teal);
+  }
+  .vip-l8-mcard-dt {
+    font-size: 9.8pt;
+    color: var(--p-muted);
+    font-weight: 600;
+  }
+  .vip-l8-mcard-badge {
+    font-size: 9.4pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    padding: 1pt 7pt;
+    border: 0.6pt solid rgba(30, 63, 59, 0.45);
+    border-radius: 2pt;
+    white-space: nowrap;
+  }
+  .vip-l8-mcard.mdir-risk .vip-l8-mcard-badge {
+    color: var(--p-vermilion);
+    border-color: rgba(141, 48, 40, 0.55);
+  }
+  .vip-l8-mcard-body > div { margin-bottom: 3.5pt; }
+  .vip-l8-mcard-body > div:last-child { margin-bottom: 0; }
+  .vip-l8-mhint {
+    margin-top: 4.5pt;
+    font-size: 10.2pt;
+    color: #1D2622;
+  }
+
+  /* Q8 Full-Width Stacked 3-Stage 90-Day Action Plan (Allows container page break, protects each stage) */
+  .vip-l8-90d-block {
+    break-inside: auto;
+    page-break-inside: auto;
+    margin-top: 12pt;
+  }
+  .vip-l8-90d-grid {
+    display: block;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  .vip-l8-90d-card {
+    display: block;
+    background: #FCF9F2;
+    border: 0.6pt solid var(--p-gold-line);
+    border-top: 2pt solid var(--p-sage);
+    border-radius: 0;
+    padding: 10pt 12pt;
+    margin-bottom: 9pt;
+    font-size: 10.8pt;
+    line-height: 1.66;
+    color: var(--p-ink);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-90d-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10pt;
+    padding-bottom: 6pt;
+    margin-bottom: 7pt;
+    border-bottom: 0.55pt solid var(--p-gold-line);
+  }
+  .vip-l8-90d-head-left { flex: 1 1 auto; min-width: 0; }
+  .vip-l8-90d-stage {
+    font-family: var(--p-serif);
+    font-size: 12pt;
+    color: var(--p-teal);
+    line-height: 1.4;
+  }
+  .vip-l8-90d-focus {
+    font-size: 10.2pt;
+    font-weight: 700;
+    color: var(--p-vermilion);
+    margin: 2pt 0 0;
+  }
+  .vip-l8-90d-head-right {
+    flex: 0 0 auto;
+    text-align: right;
+  }
+  .vip-l8-90d-dt {
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--p-ink);
+  }
+  .vip-l8-90d-tone {
+    display: inline-block;
+    margin-top: 2.5pt;
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--p-sage);
+    padding: 1pt 6pt;
+    border: 0.55pt solid rgba(56, 95, 86, 0.5);
+    border-radius: 2pt;
+    white-space: nowrap;
+  }
+  .vip-l8-90d-act { margin: 0 0 6pt; }
+  .vip-l8-90d-row {
+    margin-bottom: 4.5pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-90d-ref {
+    margin-top: 6pt;
+    padding-top: 5pt;
+    border-top: 0.45pt dashed var(--p-gold-line);
+    font-size: 9.6pt;
+    color: var(--p-muted);
+  }
+
+  /* Calm Muted Parchment Basis Box (with Question Numbering!) */
+  .vip-l8-basis,
+  .vip-l8-basis.is-print-basis {
+    background: #F3ECE0;
+    border: 0.55pt solid var(--p-gold-line);
+    border-left: 2.2pt solid var(--p-gold);
+    border-radius: 0;
+    padding: 8pt 11pt;
+    margin-top: 9pt;
+    font-size: 9.6pt;
+    line-height: 1.56;
+    color: #4A4336;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-l8-print-basis-head {
+    display: block;
+    font-family: var(--p-serif);
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: #5C4924;
+    margin: 0 0 4pt;
+    letter-spacing: 0.04em;
+  }
+  .vip-l8-basis-box { margin-top: 2pt; line-height: 1.54; }
+  .vip-l8-basis-box > div { margin-bottom: 3.5pt; }
+  .vip-l8-basis-box ul { margin: 2pt 0 4pt 15pt; padding: 0; }
+
+  /* Non-Love Focus Deep Chapter & Other Scrolls Summary */
+  .vip-focus-deep-chapter {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0 0 12pt;
+  }
+  .vip-fd-kicker {
+    font-family: var(--p-serif);
+    font-size: 9.4pt;
+    font-weight: 700;
+    color: var(--p-vermilion);
+    letter-spacing: 0.06em;
+  }
+  .vip-fd-header h3 {
+    font-family: var(--p-serif);
+    font-size: 16pt;
+    color: var(--p-teal);
+    margin: 3pt 0 4pt;
+    line-height: 1.38;
+  }
+  .vip-fd-basis {
+    font-size: 9.6pt;
+    color: var(--p-muted);
+    margin: 0;
+    line-height: 1.54;
+  }
+  .vip-fd-grid {
+    display: block;
+  }
+  .vip-fd-card {
+    background: transparent;
+    border: none;
+    border-bottom: 0.5pt solid var(--p-gold-line);
+    border-radius: 0;
+    padding: 9pt 0;
+    margin-bottom: 5pt;
+    font-size: 11pt;
+    line-height: 1.68;
+    color: var(--p-ink);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-fd-card h4 {
+    font-family: var(--p-serif);
+    font-size: 12.6pt;
+    color: var(--p-teal);
+    margin: 0 0 5pt;
+  }
+  .vip-fd-card p { margin: 0 0 5pt; }
+  .vip-fd-note { font-size: 9.5pt; color: var(--p-muted); }
+
+  .vip-other-scrolls-sec {
+    break-before: page;
+    page-break-before: always;
+    background: transparent;
+    border: none;
+    padding: 2pt 0 0;
+    margin: 0 0 10pt;
+  }
+  .vip-os-head {
+    border-bottom: 0.8pt solid var(--p-gold);
+    padding-bottom: 5pt;
+    margin-bottom: 10pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .vip-os-head h4 {
+    font-family: var(--p-serif);
+    font-size: 14.5pt;
+    color: var(--p-teal);
+    margin: 0;
+  }
+  .vip-os-grid {
+    display: block;
+  }
+  .vip-os-card {
+    background: #FCF9F2;
+    border: 0.5pt solid var(--p-gold-line);
+    border-left: 2.5pt solid var(--p-sage);
+    border-radius: 0;
+    padding: 9pt 12pt;
+    margin-bottom: 8pt;
+    font-size: 10.6pt;
+    line-height: 1.64;
+    color: var(--p-ink);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vip-os-title {
+    font-family: var(--p-serif);
+    font-size: 11.4pt;
+    font-weight: 700;
+    color: var(--p-vermilion);
+    margin-bottom: 3pt;
+  }
+  .vip-os-q {
+    font-family: var(--p-serif);
+    font-size: 12pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    margin-bottom: 4pt;
+  }
+  .vip-os-lead, .vip-os-body { margin: 0 0 5pt; font-size: 10.6pt; line-height: 1.64; }
+  .vip-os-act { font-size: 10.4pt; color: #1D2622; }
+
+  .vip-love-retained-divider {
+    break-before: page;
+    page-break-before: always;
+    font-family: var(--p-serif);
+    font-size: 12pt;
+    font-weight: 700;
+    color: var(--p-teal);
+    background: var(--p-paper-soft);
+    border: none;
+    border-top: 1pt solid var(--p-gold);
+    border-bottom: 0.6pt solid var(--p-gold-line);
+    border-radius: 0;
+    padding: 8pt 12pt;
+    margin: 0 0 10pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Pagination keep-with-next & orphans/widows */
   .vip-l8-qhead,
   .vip-l8-lead,
   .vip-l8-print-subhead,
@@ -1953,27 +2625,15 @@
   .vip-love8-head,
   .vip-fd-header,
   .vip-os-head,
-  .vip-love-retained-divider,
   .vip-l8-etopic {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-    break-after: avoid !important;
-    page-break-after: avoid !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
   }
-  .vip-l8-first-keep,
-  .vip-l8-90d-block,
-  .vip-l8-90d-grid,
-  .vip-l8-basis,
-  .vip-l8-basis-box,
-  .vip-l8-span-item,
-  .vip-l8-entry,
-  .vip-l8-year-card,
-  .vip-l8-90d-card,
-  .vip-fd-card,
-  .vip-os-card,
-  .vip-book-banner {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+  .vip-l8-first-keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .vip-l8-card p,
   .vip-l8-card li,
@@ -1986,25 +2646,11 @@
     orphans: 3;
     widows: 3;
   }
-  .vip-l8-90d-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 7px !important; }
-  .vip-l8-90d-card { padding: 7px 8px !important; font-size: 0.73rem !important; line-height: 1.42 !important; }
-  .vip-l8-90d-card p { margin: 3px 0 4px !important; }
-  .vip-l8-basis { margin-top: 6px !important; padding-top: 5px !important; font-size: 0.74rem !important; }
-  .vip-l8-basis-box { margin-top: 3px !important; line-height: 1.44 !important; }
-  .vip-l8-basis-box ul { margin: 2px 0 4px 16px !important; }
-  .vip-fd-grid { grid-template-columns: 1fr 1fr !important; gap: 9px !important; }
-  .vip-other-scrolls-sec {
-    break-before: page !important;
-    page-break-before: always !important;
-    padding: 11px 13px !important;
-  }
-  .vip-os-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
-  .vip-os-card { padding: 8px 10px !important; font-size: 0.77rem !important; line-height: 1.46 !important; }
-  .vip-os-lead, .vip-os-body { margin: 0 0 4px !important; font-size: 0.77rem !important; }
-  .vip-os-act { font-size: 0.76rem !important; }
-  .vip-os-grid > .vip-os-card:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
-  body.print-mode-full #t-easy .ez-hero {
-    break-before: page !important;
-    page-break-before: always !important;
+
+  /* Major chapter break before Overview wrapper in full book (keeps all Overview pages on chapter-easy!) */
+  body.print-mode-full #t-easy > div[data-reading-pane="pro"]:last-child {
+    break-before: page;
+    page-break-before: always;
+    page: chapter-easy;
   }
 }
