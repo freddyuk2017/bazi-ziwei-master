@@ -3495,9 +3495,9 @@
     .a90-section { break-inside: avoid; page-break-inside: avoid; }
     .a90-section .season-scroll-banner { max-height: 92px !important; margin: 6px 0 7px !important; }
     .a90-card { padding: 8px 9px !important; font-size: 0.78rem !important; line-height: 1.46 !important; }
-    .a90-top { align-items: flex-start !important; gap: 4px !important; }
-    .a90-top strong { font-size: 0.78rem !important; line-height: 1.3 !important; }
-    .a90-badge { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 0.69rem !important; }
+    .a90-top { flex-direction: column !important; align-items: flex-start !important; gap: 3px !important; }
+    .a90-top strong { font-size: 0.78rem !important; line-height: 1.35 !important; }
+    .a90-badge { white-space: normal !important; flex-shrink: 0 !important; font-size: 0.69rem !important; }
     .wx-guide-section { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
     .wx-guide-section .quote-box { padding: 8px 11px !important; margin-bottom: 8px !important; font-size: 0.8rem !important; line-height: 1.48 !important; }
     .wx-guide-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
@@ -4235,6 +4235,10 @@
   </div>
 </div>
 
+<script src="assets/love/song-scrolls-art-manifest.js"></script>
+<script src="assets/love/song-personalisation-core.js"></script>
+<script src="assets/love/song-personalisation-love.js"></script>
+<script src="assets/love/song-scrolls-editorial.js"></script>
 <script src="assets/love/song-love-core.js"></script>
 <script src="assets/love/song-scrolls-ui.js"></script>
 <script>
@@ -4375,7 +4379,8 @@ function buildOrderDmMessage(pkgKey) {
   const focusLabel = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getOrderFocusLabel(focusKey) : (INTAKE_LABELS?.qFocus?.[focusKey] || '全方位均衡分析');
   const asOfYmd = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getAsOfYmd(currentResult?.p) : '';
   const includeLoveChk = document.getElementById('orderIncludeLoveChk');
-  const allowLoveSummary = includeLoveChk ? !!includeLoveChk.checked : !!(typeof SongScrollsUI !== 'undefined' && SongScrollsUI.uiState.includeLoveInOrderDm);
+  // Strict opt-in privacy: NEVER assume consent when checkbox is absent or unchecked!
+  const allowLoveSummary = !!(includeLoveChk && includeLoveChk.checked && typeof SongScrollsUI !== 'undefined' && SongScrollsUI.uiState.includeLoveInOrderDm === true);
 
   const lines = [
     `你好！我想預約【${pkg.name}】（${pkg.price}）🙏`,
@@ -4415,9 +4420,27 @@ function buildOrderDmMessage(pkgKey) {
   return lines.join('\n');
 }
 
+let _orderModalPrevFocus = null;
+let _orderModalTriggerEl = null;
+
 function toggleOrderFocusEditor() {
   const row = document.getElementById('orderFocusEditRow');
   if (row) row.style.display = row.style.display === 'none' ? 'block' : 'none';
+}
+
+function cancelOrderFocusChange() {
+  if (_orderModalPrevFocus && typeof SongScrollsUI !== 'undefined') {
+    SongScrollsUI.setConfirmedOrderFocus(_orderModalPrevFocus);
+    const sel = document.getElementById('orderFocusSel');
+    if (sel) sel.value = _orderModalPrevFocus;
+    const lbl = document.getElementById('orderFocusCurrentLabel');
+    if (lbl) lbl.textContent = SongScrollsUI.getOrderFocusLabel(_orderModalPrevFocus);
+    const pkgSel = document.getElementById('orderModalPkgSel');
+    refreshOrderModalMsg(pkgSel ? pkgSel.value : 'personal');
+    if (typeof SongScrollsUI.syncOrderFocusBadges === 'function') SongScrollsUI.syncOrderFocusBadges();
+  }
+  const row = document.getElementById('orderFocusEditRow');
+  if (row) row.style.display = 'none';
 }
 
 function changeConfirmedOrderFocusFromModal(newFocus) {
@@ -4430,6 +4453,17 @@ function changeConfirmedOrderFocusFromModal(newFocus) {
   }
   const pkgSel = document.getElementById('orderModalPkgSel');
   refreshOrderModalMsg(pkgSel ? pkgSel.value : 'personal');
+  if (typeof SongScrollsUI !== 'undefined' && typeof SongScrollsUI.syncOrderFocusBadges === 'function') {
+    SongScrollsUI.syncOrderFocusBadges();
+  }
+}
+
+function openOrderModalFocusPicker(pkgKey = 'personal') {
+  openOrderModal(pkgKey);
+  const row = document.getElementById('orderFocusEditRow');
+  if (row) row.style.display = 'block';
+  const sel = document.getElementById('orderFocusSel');
+  if (sel) sel.focus();
 }
 
 function openOrderModal(pkgKey = 'personal') {
@@ -4439,7 +4473,9 @@ function openOrderModal(pkgKey = 'personal') {
   const root = document.getElementById('orderModalRoot');
   const body = document.getElementById('orderModalBody');
   if (!root || !body) return;
+  _orderModalTriggerEl = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const focusKey = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (currentResult?.p?.intake?.qFocus || 'all');
+  _orderModalPrevFocus = focusKey;
   const focusLabel = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getOrderFocusLabel(focusKey) : '全方位均衡分析';
   const stInfo = (currentResult?.p && typeof SongLoveEngine !== 'undefined') ? SongLoveEngine.normalizeLoveStatus(currentResult.p.intake) : null;
   const hasLoveState = !!(stInfo && stInfo.isUserStated);
@@ -4472,13 +4508,16 @@ function openOrderModal(pkgKey = 'personal') {
     </div>
     <div id="orderFocusEditRow" class="field" style="display:none;margin-bottom:10px;">
       <label>更改命書深化重點（不會改變你目前瀏覽畫面，只影響預約命書重點）</label>
-      <select id="orderFocusSel" onchange="changeConfirmedOrderFocusFromModal(this.value)">${focusOpts}</select>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="orderFocusSel" style="flex:1;" onchange="changeConfirmedOrderFocusFromModal(this.value)">${focusOpts}</select>
+        <button type="button" class="order-focus-change-btn" data-order-focus-cancel="1" onclick="cancelOrderFocusChange()">取消更改</button>
+      </div>
     </div>
     ${hasLoveState ? `
       <div class="order-love-optin">
         <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;font-weight:600;">
-          <input type="checkbox" id="orderIncludeLoveChk" ${SongScrollsUI.uiState.includeLoveInOrderDm ? 'checked' : ''} onchange="SongScrollsUI.uiState.includeLoveInOrderDm=this.checked; refreshOrderModalMsg(document.getElementById('orderModalPkgSel')?.value || 'personal');" style="margin-top:3px;">
-          <span>附帶我揀選嘅感情現況摘要（可取消勾選或於下方自由刪改）：<b>${escapeHtmlSafe(lovePreviewTxt)}</b></span>
+          <input type="checkbox" id="orderIncludeLoveChk" ${SongScrollsUI.uiState.includeLoveInOrderDm === true ? 'checked' : ''} onchange="SongScrollsUI.uiState.includeLoveInOrderDm=this.checked; refreshOrderModalMsg(document.getElementById('orderModalPkgSel')?.value || 'personal');" style="margin-top:3px;">
+          <span>自願附帶我揀選嘅感情現況摘要（預設不勾選，可隨時勾選或於下方自由刪改）：<b>${escapeHtmlSafe(lovePreviewTxt)}</b></span>
         </label>
       </div>
     ` : ''}
@@ -4512,6 +4551,10 @@ function refreshOrderModalMsg(pkgKey) {
 
 function closeOrderModal() {
   document.getElementById('orderModalRoot')?.classList.remove('open');
+  if (_orderModalTriggerEl && _orderModalTriggerEl.isConnected && typeof _orderModalTriggerEl.focus === 'function') {
+    try { _orderModalTriggerEl.focus({ preventScroll: true }); } catch (_) {}
+  }
+  _orderModalTriggerEl = null;
 }
 
 function copyOrderDmText() {
@@ -5695,10 +5738,10 @@ function buildMasterThesis(bz, zw, p) {
 
   // 3. 5 題際遇定盤整合 ＋ 2025/2026 流年反向校準
   const intakeLines = [];
-  if (intake.qBg) intakeLines.push(`出身底色【${INTAKE_LABELS.qBg[intake.qBg]}】`);
-  if (intake.qRole) intakeLines.push(`現職狀態【${INTAKE_LABELS.qRole[intake.qRole]}】`);
-  if (intake.qLove) intakeLines.push(`感情現況【${INTAKE_LABELS.qLove[intake.qLove]}】`);
-  if (intake.qFocus && intake.qFocus !== 'all') intakeLines.push(`當下焦點【${INTAKE_LABELS.qFocus[intake.qFocus]}】`);
+  if (intake.qBg && INTAKE_LABELS.qBg[intake.qBg]) intakeLines.push(`出身底色【${INTAKE_LABELS.qBg[intake.qBg]}】`);
+  if (intake.qRole && INTAKE_LABELS.qRole[intake.qRole]) intakeLines.push(`現職狀態【${INTAKE_LABELS.qRole[intake.qRole]}】`);
+  if (intake.qLove && INTAKE_LABELS.qLove[intake.qLove]) intakeLines.push(`感情現況【${INTAKE_LABELS.qLove[intake.qLove]}】`);
+  if (intake.qFocus && intake.qFocus !== 'all' && INTAKE_LABELS.qFocus[intake.qFocus]) intakeLines.push(`當下焦點【${INTAKE_LABELS.qFocus[intake.qFocus]}】`);
 
   let calibrationHtml = '';
   if (intake.qRecent) {
@@ -9922,7 +9965,8 @@ function buildBaZiDiagnosis(bz, zw, p, thesis) {
   const guanStarText = guan.stars.map(s => ZW_STAR_DB[s]?.career).filter(Boolean).join(' ');
   const guanShaText = guan.p.sha.length ? ` 加上官祿帶【${guan.p.sha.join('・')}】：${guan.p.sha.map(s=>SHA_TRAIT[s]?.biz).filter(Boolean).join('；')}。` : '';
   const guanJi = guan.p.sihua.filter(s => s.type === '忌');
-  const roleContext = intake.qRole ? `<br>🎯 <b>對應你目前【${INTAKE_LABELS.qRole[intake.qRole]}】</b>：${intake.qRole === 'worker' ? `普通打工唔使急住裸辭冒險，重點係揀個文化夾你第一藥神【${thesis.firstMed}】嘅團隊／好上司，放工留返精力學一門可變現嘅專門技能同穩步儲現金流，行入順運時自然有籌碼跳槽加薪或轉跑道！` : `結合第一藥神【${thesis.firstMed}】去發力最省力，最忌違背【${bz.pattern}】本性硬去做唔啱自己格調嘅賽道。`}` : '';
+  const roleLabelSafe = intake.qRole ? INTAKE_LABELS.qRole[intake.qRole] : '';
+  const roleContext = roleLabelSafe ? `<br>🎯 <b>對應你目前【${roleLabelSafe}】</b>：${intake.qRole === 'worker' ? `普通打工唔使急住裸辭冒險，重點係揀個文化夾你第一藥神【${thesis.firstMed}】嘅團隊／好上司，放工留返精力學一門可變現嘅專門技能同穩步儲現金流，行入順運時自然有籌碼跳槽加薪或轉跑道！` : `結合第一藥神【${thesis.firstMed}】去發力最省力，最忌違背【${bz.pattern}】本性硬去做唔啱自己格調嘅賽道。`}` : '';
   issues.push({
     cls: (guanJi.length || guan.p.sha.length >= 2) ? 'warn' : 'good',
     title: `💼 事業與職場定位（八字${bz.pattern} × 紫微官祿${getZwMainText(zw,'官祿')}）`,
@@ -9942,7 +9986,7 @@ function buildBaZiDiagnosis(bz, zw, p, thesis) {
   const loveModelDiag = (typeof SongLoveEngine !== 'undefined' && SongLoveEngine) ? SongLoveEngine.analyzeLove(p, bz, zw, { thesis }) : null;
   const loveStageHint = loveModelDiag
     ? `<br>🎯 <b>${loveModelDiag.status.isUserStated ? '按你自述現況（' + loveModelDiag.status.label + '）' : '實戰觀察方向'}</b>：${loveModelDiag.diagnosis.stageAction}<br>📅 <b>${p.flowYear}流年銜接</b>：${loveModelDiag.diagnosis.annualNote}`
-    : (intake.qLove ? `<br>🎯 <b>貼合你現狀（${INTAKE_LABELS.qLove[intake.qLove]}）</b>：記住你嘅第一藥神係【${thesis.firstMed}】，揀人同相處越偏向呢種特質越舒服。` : '');
+    : (intake.qLove && INTAKE_LABELS.qLove[intake.qLove] ? `<br>🎯 <b>貼合你現狀（${INTAKE_LABELS.qLove[intake.qLove]}）</b>：記住你嘅第一藥神係【${thesis.firstMed}】，揀人同相處越偏向呢種特質越舒服。` : '');
   issues.push({
     cls: loveRisk ? 'danger' : 'good',
     title: `❤️ 感情與婚姻密碼（夫妻宮${dzSS} × 紫微${getZwMainText(zw,'夫妻')}${qi.p.sha.length?'＋'+qi.p.sha.join('・'):''}）`,
@@ -9952,7 +9996,7 @@ function buildBaZiDiagnosis(bz, zw, p, thesis) {
   // 3. 🏠 家庭・長輩與 🤝 交友人際（10 種年柱十神 × 紫微田宅／交友具體星曜）
   const ySS = bz.pillars[0].ss;
   const isBiJieHeavy = bz.wxScore[dWx] >= 35 || stemSS.includes('劫財');
-  const bgHint = intake.qBg ? `結合你自述【${INTAKE_LABELS.qBg[intake.qBg]}】：` : '';
+  const bgHint = (intake.qBg && INTAKE_LABELS.qBg[intake.qBg]) ? `結合你自述【${INTAKE_LABELS.qBg[intake.qBg]}】：` : '';
   const youShaText = you.p.sha.length ? `交友宮坐【${you.p.sha.join('・')}】（${you.p.sha.map(s=>SHA_TRAIT[s]?.money).filter(Boolean).join('；')}），` : '';
   issues.push({
     cls: (isBiJieHeavy || you.p.sha.length >= 1) ? 'warn' : 'good',
@@ -10381,6 +10425,11 @@ function runAnalysis(customPayload = null) {
   const bz = calcBaZi(p.y, p.m, p.d, p.hr, p.mn, p.lon, p.useTrueSolar, p.gender, p.tz || '');
   const zw = calcZiWei(bz, p.flowYear);
   const thesis = buildMasterThesis(bz, zw, p);
+  const nextChartKey = buildChartIdentityKey(p);
+  if (typeof _lastCrossroadsChartKey !== 'undefined' && _lastCrossroadsChartKey && _lastCrossroadsChartKey !== nextChartKey) {
+    activeCrossroadsKey = '';
+  }
+  _lastCrossroadsChartKey = nextChartKey;
   currentResult = { p, bz, zw, thesis };
   if (typeof SongScrollsUI !== 'undefined' && typeof SongScrollsUI.initForAnalysis === 'function') {
     SongScrollsUI.initForAnalysis(p);
@@ -11903,11 +11952,11 @@ function buildSingleMasterPrompt() {
   const zwStr = zw.palaces.map(pal => `${pal.name}(${pal.gz}${pal.isShen?'・身宮':''}): 主[${pal.main.join('、')||'空宮'}] 吉[${pal.ji.join('、')||'-'}] 煞[${pal.sha.join('、')||'-'}] 四化[${pal.sihua.map(s=>s.star+s.label).join('、')||'-'}]`).join('\n');
   const ik = p.intake || {};
   const intakeBlock = [
-    ik.qBg ? `- 出身背景：${INTAKE_LABELS.qBg[ik.qBg]}` : null,
-    ik.qRole ? `- 現職狀態：${INTAKE_LABELS.qRole[ik.qRole]}` : null,
-    ik.qLove ? `- 感情狀態：${INTAKE_LABELS.qLove[ik.qLove]}` : null,
-    ik.qFocus ? `- 最想解決痛點：${INTAKE_LABELS.qFocus[ik.qFocus]}` : null,
-    ik.qRecent ? `- 近 2 年體感校準：${INTAKE_LABELS.qRecent[ik.qRecent]}` : null
+    (ik.qBg && INTAKE_LABELS.qBg[ik.qBg]) ? `- 出身背景：${INTAKE_LABELS.qBg[ik.qBg]}` : null,
+    (ik.qRole && INTAKE_LABELS.qRole[ik.qRole]) ? `- 現職狀態：${INTAKE_LABELS.qRole[ik.qRole]}` : null,
+    (ik.qLove && INTAKE_LABELS.qLove[ik.qLove]) ? `- 感情狀態：${INTAKE_LABELS.qLove[ik.qLove]}` : null,
+    (ik.qFocus && INTAKE_LABELS.qFocus[ik.qFocus]) ? `- 最想解決痛點：${INTAKE_LABELS.qFocus[ik.qFocus]}` : null,
+    (ik.qRecent && INTAKE_LABELS.qRecent[ik.qRecent]) ? `- 近 2 年體感校準：${INTAKE_LABELS.qRecent[ik.qRecent]}` : null
   ].filter(Boolean).join('\n') || '（未填寫際遇問答，請純按命盤直斷）';
 
   return `你係一位浸淫正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）同港台三合飛星紫微斗數數十年嘅香港資深命理大師。
@@ -12137,7 +12186,9 @@ async function generateAiStory() {
 // ============================================================================
 let lastEasySummaryText = '';
 var lastEasyReportData = null;
-let activeCrossroadsKey = 'career';
+var activeCrossroadsKey = '';
+var _lastCrossroadsChartKey = '';
+const VALID_CROSSROADS_KEYS = new Set(['career', 'biz', 'invest', 'love', 'reset']);
 
 const STEM_SLUGS = ['jia','yi','bing','ding','wu','ji','geng','xin','ren','gui'];
 const INK_GALLERY_40 = {
@@ -14136,6 +14187,7 @@ const CROSSROADS_META = [
 ];
 
 function evaluateCrossroads(scenarioKey, p, bz, zw, months, top3M, low3M) {
+  if (!VALID_CROSSROADS_KEYS.has(scenarioKey)) return null;
   const fy = p.flowYear, fg = zw.fyGan, fz = zw.fyZhi;
   const curDY = getActiveDaYun(bz, fy);
   const dyFav = bz.favWx.includes(GAN_WX[curDY.g]) || bz.favWx.includes(ZHI_WX[curDY.z]);
@@ -14231,43 +14283,67 @@ function evaluateCrossroads(scenarioKey, p, bz, zw, months, top3M, low3M) {
 }
 
 function buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeKey = activeCrossroadsKey) {
-  const res = evaluateCrossroads(activeKey, p, bz, zw, months, top3M, low3M);
-  const activeMeta = CROSSROADS_META.find(item => item.key === activeKey) || CROSSROADS_META[0];
+  const validKey = VALID_CROSSROADS_KEYS.has(activeKey) ? activeKey : '';
+  if (!validKey) {
+    return `
+      <details class="cr-card cr-collapsible no-print" data-crossroads-state="neutral">
+        <summary class="cr-collapsible-sum">
+          <span><strong>有件事想決定？</strong> <span class="cr-sum-sub">人生十字路口・紅綠燈快篩（可選）</span></span>
+          <span class="cr-sum-hint">展開選情境 ▾</span>
+        </summary>
+        <div class="cr-collapsible-body">
+          <div class="cr-neutral-note">此工具獨立於六卷閱讀——點選以下一個你此刻真正考慮嘅具體決定，先即時評估該情境；未選前唔會預設任何轉工或分手結論。</div>
+          <div class="cr-tabs">
+            ${CROSSROADS_META.map(item => `<button type="button" class="cr-tab" data-cr-key="${item.key}" onclick="selectCrossroadsScenario('${item.key}')">${item.label}</button>`).join('')}
+          </div>
+        </div>
+      </details>
+    `;
+  }
+  const res = evaluateCrossroads(validKey, p, bz, zw, months, top3M, low3M);
+  const activeMeta = CROSSROADS_META.find(item => item.key === validKey);
+  if (!res || !activeMeta) return '';
   return `
-    <div class="cr-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <h4 style="margin:0;font-size:1rem;color:var(--gold);">🚦 人生十字路口・紅綠燈快篩<span class="no-print">（揀你此刻最糾結嘅問題）</span></h4>
-        <span style="font-size:0.74rem;color:var(--muted);">結合八字大運 × 紫微流年 × 際遇直斷</span>
-      </div>
-      <div class="print-only" style="font-size:0.82rem;font-weight:700;color:#6e531c;margin:6px 0 4px;">📌 本次快篩測算情境：${activeMeta.label}</div>
-      <div class="cr-tabs no-print">
-        ${CROSSROADS_META.map(item => `<button type="button" class="cr-tab ${item.key === activeKey ? 'active' : ''}" onclick="selectCrossroadsScenario('${item.key}')">${item.label}</button>`).join('')}
-      </div>
-      <div class="cr-verdict ${res.cls}">
-        <div class="cr-head">
-          <span class="cr-light">${res.light}</span>
-          <span class="cr-score">時機指數：${res.score} / 100</span>
+    <details class="cr-card cr-collapsible" open data-crossroads-state="selected" data-crossroads-key="${validKey}">
+      <summary class="cr-collapsible-sum no-print">
+        <span><strong>有件事想決定？</strong> <span class="cr-sum-sub">已選情境：${activeMeta.label}</span></span>
+        <span class="cr-sum-hint">收合／更換 ▾</span>
+      </summary>
+      <div class="cr-collapsible-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <h4 style="margin:0;font-size:0.98rem;color:var(--gold);">🚦 獨立決策快篩：${activeMeta.label}</h4>
+          <button type="button" class="cr-clear-btn no-print" data-cr-clear="1" onclick="selectCrossroadsScenario('')">清除情境</button>
         </div>
-        <ul class="cr-ev-list">
-          ${res.ev.map(line => `<li>${line}</li>`).join('')}
-        </ul>
-        <div style="background:rgba(255,255,255,0.92);border-left:3px solid var(--gold);padding:8px 11px;border-radius:0 8px 8px 0;font-size:0.84rem;color:#1e2330;">
-          <b>🧭 立刻可做嘅下一步：</b>${res.nextMove}
+        <div class="print-only" style="font-size:0.82rem;font-weight:700;color:#6e531c;margin:6px 0 4px;">📌 本次快篩測算情境：${activeMeta.label}</div>
+        <div class="cr-tabs no-print">
+          ${CROSSROADS_META.map(item => `<button type="button" class="cr-tab ${item.key === validKey ? 'active' : ''}" data-cr-key="${item.key}" onclick="selectCrossroadsScenario('${item.key}')">${item.label}</button>`).join('')}
         </div>
-        <div class="cr-windows">
-          <div class="cr-win-box"><span style="color:var(--green);font-weight:700;">🟢 最佳出手窗口：</span>${res.bestWin}</div>
-          <div class="cr-win-box"><span style="color:var(--red);font-weight:700;">🔴 必須忍手避開：</span>${res.avoidWin}</div>
+        <div class="cr-verdict ${res.cls}">
+          <div class="cr-head">
+            <span class="cr-light">${res.light}</span>
+            <span class="cr-score">時機指數：${res.score} / 100</span>
+          </div>
+          <ul class="cr-ev-list">
+            ${res.ev.map(line => `<li>${line}</li>`).join('')}
+          </ul>
+          <div style="background:rgba(255,255,255,0.92);border-left:3px solid var(--gold);padding:8px 11px;border-radius:0 8px 8px 0;font-size:0.84rem;color:#1e2330;">
+            <b>🧭 立刻可做嘅下一步：</b>${res.nextMove}
+          </div>
+          <div class="cr-windows">
+            <div class="cr-win-box"><span style="color:var(--green);font-weight:700;">🟢 最佳出手窗口：</span>${res.bestWin}</div>
+            <div class="cr-win-box"><span style="color:var(--red);font-weight:700;">🔴 必須忍手避開：</span>${res.avoidWin}</div>
+          </div>
         </div>
       </div>
-    </div>
+    </details>
   `;
 }
 
 function selectCrossroadsScenario(key) {
-  activeCrossroadsKey = key;
+  activeCrossroadsKey = VALID_CROSSROADS_KEYS.has(key) ? key : '';
   if (!lastEasyReportData) return;
   const { p, bz, zw, months, top3M, low3M } = lastEasyReportData;
-  const html = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, key);
+  const html = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
   const h1 = document.getElementById('easyCrossroadsHost');
   const h2 = document.getElementById('ritualCrossroadsHost');
   if (h1) h1.innerHTML = html;
@@ -15030,6 +15106,91 @@ renderDB = function() {
   renderRitualSavedStrip();
 };
 
+function startNewFriendRitual() {
+  // RC2: Explicitly sever previous person's transient state ONLY when starting a brand-new chart;
+  // preserves history DB, vault, bookmarks, language preference, same-person back-edit & saved-profile loading.
+  if (typeof closeOrderModal === 'function') closeOrderModal();
+  if (typeof closeImmersiveCardViewer === 'function') {
+    closeImmersiveCardViewer({ immediate: true, skipFocus: true });
+  }
+  if (typeof SongScrollsUI !== 'undefined' && typeof SongScrollsUI.closeBookmarkModal === 'function') {
+    SongScrollsUI.closeBookmarkModal({ restoreFocus: false });
+  }
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+
+  setVal('inName', ''); setVal('rName', '');
+  setVal('inCalType', 'solar'); setVal('rCalType', 'solar');
+  setChk('inLeap', false); setChk('rLeap', false);
+  if (typeof toggleCalType === 'function') toggleCalType();
+  toggleRitualCal();
+  setVal('inGender', 'M'); setRitualGender('M');
+  setVal('inYear', '1990'); setVal('rYear', '1990');
+  setVal('inMonth', '1'); setVal('rMonth', '1');
+  setVal('inDay', '1'); setVal('rDay', '1');
+  setVal('inTimeMode', 'exact'); setRitualTimeMode('exact');
+  setVal('inTime', '12:00'); setVal('rTime', '12:00');
+  setVal('inShichen', '12:00'); setVal('rShichen', '12:00');
+  if (typeof toggleTimeMode === 'function') toggleTimeMode();
+  setVal('inCityPreset', 'hk'); setVal('rCityPreset', 'hk');
+  setVal('inTz', 'Asia/Hong_Kong'); setVal('rTz', 'Asia/Hong_Kong');
+  setVal('inLon', '114.17'); setVal('rLon', '114.17');
+  setChk('inTrueSolar', true); setChk('rTrueSolar', true);
+  setVal('inFlowYear', '2027'); setVal('rFlowYear', '2027');
+
+  setVal('qBg', '');
+  setVal('qRole', '');
+  setVal('qLove', '');
+  setVal('inLoveStatus', '');
+  setVal('qRecent', '');
+  setVal('qFocus', 'all');
+
+  ritualState.focus = 'all';
+  ritualState.gender = 'M';
+  ritualState.timeMode = 'exact';
+  ritualState.qRole = '';
+  ritualState.qLove = '';
+  ritualState.qRecent = '';
+  ritualState.loveStatus = '';
+  ritualState.loveSub1 = '';
+  ritualState.loveSub2 = '';
+
+  document.querySelectorAll('.ritual-mood-card.selected').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('#rRoleBubbles .r-bubble.active, #rLoveBubbles .r-bubble.active, #rRecentBubbles .r-bubble.active').forEach(b => b.classList.remove('active'));
+
+  if (typeof destroyAllLive3DTarotMounts === 'function') destroyAllLive3DTarotMounts();
+  if (typeof activeTarot3DBackSide !== 'undefined') activeTarot3DBackSide = false;
+  if (typeof resetTarotDisplayState === 'function') resetTarotDisplayState();
+  if (typeof lastTarotCache !== 'undefined') lastTarotCache = { key: '', dataUrl: '', filename: '' };
+  if (Array.isArray(currentCultAnswers)) currentCultAnswers = [0, 0, 0];
+  if (Array.isArray(currentCultPickedOptIdx)) currentCultPickedOptIdx = [-1, -1, -1, -1];
+  if (typeof currentCultHonestyChoice !== 'undefined') currentCultHonestyChoice = null;
+
+  currentResult = null;
+  if (typeof lastEasyReportData !== 'undefined') lastEasyReportData = null;
+  if (typeof currentSoulData !== 'undefined') currentSoulData = null;
+  if (typeof activeCrossroadsKey !== 'undefined') activeCrossroadsKey = '';
+  if (typeof _lastCrossroadsChartKey !== 'undefined') _lastCrossroadsChartKey = '';
+  if (typeof _orderModalPrevFocus !== 'undefined') _orderModalPrevFocus = null;
+
+  if (typeof SongScrollsUI !== 'undefined' && SongScrollsUI.uiState) {
+    SongScrollsUI.uiState.includeLoveInOrderDm = false;
+    SongScrollsUI.uiState.currentProfile = null;
+    SongScrollsUI.uiState.initialFocusSnapshot = 'all';
+    SongScrollsUI.uiState.confirmedOrderFocus = 'all';
+    SongScrollsUI.uiState.activeScrollKey = '';
+    SongScrollsUI.uiState.switcherOpen = false;
+    SongScrollsUI.uiState.loveDrawerOpen = false;
+    SongScrollsUI.uiState.lastBundleByKey = {};
+  }
+  setChk('orderIncludeLoveChk', false);
+  setVal('orderModalMsgTxt', '');
+  const copySt = document.getElementById('orderCopyStatus');
+  if (copySt) copySt.textContent = '';
+
+  goRitualStep(1);
+}
+
 function goRitualStep(step) {
   const root = document.getElementById('ritualRoot');
   if (root) root.classList.toggle('is-step3', step === 3);
@@ -15053,10 +15214,7 @@ function pickRitualFocus(focusKey, btnEl) {
   document.querySelectorAll('.ritual-mood-card').forEach(c => c.classList.remove('selected'));
   if (btnEl) btnEl.classList.add('selected');
   if (document.getElementById('qFocus')) document.getElementById('qFocus').value = focusKey;
-  if (typeof SongScrollsUI !== 'undefined') SongScrollsUI.setConfirmedOrderFocus(focusKey);
-  // Explicit Crossroads mapping (personality & annual never misrouted as qFocus='career')
-  const crossMap = { love: 'love', career: 'career', wealth: 'invest', family: 'reset', personality: 'reset', annual: 'career', all: 'career' };
-  activeCrossroadsKey = crossMap[focusKey] || 'career';
+  // Strictly isolated: do NOT auto-assign activeCrossroadsKey, and do NOT mutate previous person's confirmedOrderFocus before submit!
   syncProToRitualForm();
   goRitualStep(2);
 }
@@ -15322,7 +15480,7 @@ function renderRitualOverview() {
       <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false, 'easyDetailsAnchor')">展開完整圖表總覽＋免費 4 頁 PDF</button>
       <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">預約個人完整典藏命書 PDF（HK$128）</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="openDirectCompatEntry()">免費試玩雙人合盤</button>
-      <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="goRitualStep(1)">幫親友再起一盤</button>
+      <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="startNewFriendRitual()">幫親友再起一盤</button>
     </div>
   `;
   if (currentCultPickedOptIdx.some(x => x >= 0)) syncCultivationQuizDom();
