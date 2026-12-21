@@ -4369,12 +4369,12 @@ const PUBLIC_SHOP_CONFIG = {
   fbInboxUrl: 'https://m.me/songyundestiny',
   email: 'songyundestiny@gmail.com',
   payMethods: 'PayMe ／ 轉數快 FPS ／ AlipayHK',
-  deliveryHours: '核實付款後 24 小時內經 IG DM／FB Inbox／電郵發送全彩高清 A4 PDF',
+  deliveryHours: '核實付款後 24 小時內經 IG DM／FB Inbox 發送專屬互動解鎖通行碼（網站即時全開互動・永久有效・並可匯出全彩 A4 PDF）',
   prices: {
-    personal: { key:'personal', name:'📜 個人典藏命書 PDF（按所選重點深化）', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
-    compat:   { key:'compat',   name:'💞 雙人全方位合盤典藏命書 PDF', price:'HK$188', orig:'原價 HK$288', badge:'💍 情侶／已婚必睇' },
-    family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' },
-    zeday:    { key:'zeday',    name:'🗓️ 正統通勝擇日／起名方向精批', price:'HK$88',  orig:'原價 HK$138', badge:'✨ 實戰工具' }
+    personal: { key:'personal', name:'📜 個人典藏互動命書＋A4 PDF（按所選重點深化）', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
+    compat:   { key:'compat',   name:'💞 雙人全方位合盤互動典藏版＋PDF', price:'HK$188', orig:'原價 HK$288', badge:'💍 情侶／已婚必睇' },
+    family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一互動套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' },
+    zeday:    { key:'zeday',    name:'🗓️ 正統通勝擇日／起名互動精批', price:'HK$88',  orig:'原價 HK$138', badge:'✨ 實戰工具' }
   }
 };
 
@@ -4427,10 +4427,10 @@ captureReferralFromUrl();
 function buildPricingTabHtml() {
   const pr = PUBLIC_SHOP_CONFIG.prices;
   return `
-    <h3>💎 完整典藏命書價目與預約下單（100% 匿名保密・核實付款後 24 小時內交付）</h3>
+    <h3>💎 完整互動命書價目與預約解鎖（100% 匿名保密・專屬通行碼永久有效）</h3>
     <div class="quote-box" style="margin-bottom:14px;">
       <b>🆓 網站免費體驗已包含：</b>專屬宋代青綠水墨人物畫（含 PNG／9:16 IG 分享海報／手機開運鎖屏）、<b>六卷人生每卷首問免費完整解答</b>、<b>4 頁免費精簡圖解 PDF</b>、20 秒修煉量表與 3D 閃卡、以及雙人合盤國畫與六維分數速覽。<br>
-      <b>🔒 付費完整典藏 PDF 升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 港台三合飛星紫微斗數深度合參生成，<b>全彩 A4 個人典藏命書 PDF，篇幅按所選重點及內容調整</b>，一次付費永久收藏（純數碼命書，不含真人諮詢）。
+      <b>🔓 付費專屬通行碼升級重點：</b>由正統子平八字（《子平真詮》《窮通寶鑑》《滴天髓》）× 港台三合飛星紫微斗數深度合參生成，<b>一碼解鎖網站全套互動詳批（可即時切換感情現況、展開生活場景與八步大運）＋ 隨時匯出全彩 A4 個人典藏命書 PDF</b>，一次付費永久有效（專屬鎖定單一生辰・支援最多 3 部個人裝置；純數碼互動命書，不含真人諮詢）。
       <div style="margin-top:8px;">
         <button type="button" class="btn btn-sub" style="padding:7px 13px;font-size:0.82rem;" onclick="SongScrollsUI.openSampleBookPreviewModal()">📄 免費試閱一頁（虛構個案真實版面）</button>
       </div>
@@ -4527,9 +4527,9 @@ function buildPublicLockCardHtml({ title, subtitle, pkgKey = 'personal', items =
         ${items.map(it => `<div class="lock-feature-item">${it}</div>`).join('')}
       </div>
       <div class="lock-cta-row">
-        <button type="button" class="btn btn-gold" style="width:auto;padding:10px 18px;font-size:0.88rem;" onclick="openOrderModal('${pkgKey}')">🔓 立即預約解鎖高清 PDF（${pkg.price}）→</button>
+        <button type="button" class="btn btn-gold" style="width:auto;padding:10px 18px;font-size:0.88rem;" onclick="openOrderModal('${pkgKey}')">🔓 立即解鎖專屬互動命書＋PDF（${pkg.price}）→</button>
         <button type="button" class="btn btn-sub" style="padding:9px 14px;font-size:0.82rem;" onclick="enterProMode('t-ai', false)">💎 查看全部套餐價目</button>
-        <span style="font-size:0.76rem;color:var(--muted);">支援 ${PUBLIC_SHOP_CONFIG.payMethods}・24 小時內交付</span>
+        <span style="font-size:0.76rem;color:var(--muted);">支援 ${PUBLIC_SHOP_CONFIG.payMethods}・核實付款後發送專屬解鎖碼（永久有效）</span>
       </div>
     </div>
   `;
@@ -4662,8 +4662,8 @@ function openOrderModal(pkgKey = 'personal') {
     : '';
 
   body.innerHTML = `
-    <div style="font-size:0.76rem;font-weight:700;color:#9a6e14;letter-spacing:1px;">🏛️ ${PUBLIC_SHOP_CONFIG.brandName}・典藏命書預約</div>
-    <h3 style="margin:4px 0 6px;font-family:'Noto Serif TC','Songti TC',serif;font-size:1.18rem;color:#221b11;">預約全彩 A4 個人典藏命書 PDF</h3>
+    <div style="font-size:0.76rem;font-weight:700;color:#9a6e14;letter-spacing:1px;">🏛️ ${PUBLIC_SHOP_CONFIG.brandName}・專屬通行碼預約</div>
+    <h3 style="margin:4px 0 6px;font-family:'Noto Serif TC','Songti TC',serif;font-size:1.18rem;color:#221b11;">預約啟封專屬互動命書＋全彩 A4 PDF</h3>
     <div class="small-note" style="margin-bottom:10px;">
       💳 支援 <b>${PUBLIC_SHOP_CONFIG.payMethods}</b>　｜　⏱️ ${PUBLIC_SHOP_CONFIG.deliveryHours}（純數碼命書，不含真人諮詢；篇幅按所選重點及內容調整）
     </div>
