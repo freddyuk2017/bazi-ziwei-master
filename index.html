@@ -3448,6 +3448,24 @@
     scroll-margin-top: 20px;
   }
 
+  /* Marriage & Children Special Module CSS (used when Personal/Family pass unlocks full ZiWei tab & PDF) */
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 780px) { .mc-grid { grid-template-columns: 1fr; } }
+  .mc-card { background: #fffdf9; border: 1.5px solid #e2d5bc; border-radius: 11px; padding: 12px 14px; font-size: 0.84rem; line-height: 1.62; }
+  .mc-card h4 { margin: 0 0 7px; font-size: 0.94rem; color: #8c5c12; border-bottom: 1px dashed #e5dac3; padding-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .mc-win-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .mc-win-item { background: #faf5ea; border: 1px solid #e3d6bc; border-left: 3.5px solid #9a6e14; border-radius: 8px; padding: 6px 9px; font-size: 0.8rem; line-height: 1.48; }
+  .mc-win-item.mc-love { border-left-color: #b83a4b; background: #fdf6f6; border-color: #ebd3d6; }
+  .mc-win-item.mc-baby { border-left-color: #1c7c54; background: #f4faf7; border-color: #c9e4d7; }
+  .mc-win-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+  .mc-baby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 10px; }
+  @media (max-width: 760px) { .mc-baby-grid { grid-template-columns: 1fr; } }
+  .mc-baby-box { background: linear-gradient(135deg, #fffdf9 0%, #f9f4e8 100%); border: 1.5px solid #dccba9; border-radius: 11px; padding: 11px 13px; font-size: 0.82rem; line-height: 1.58; }
+  .mc-baby-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+  .mc-boy { background: #e8f1fb; color: #1b5299; border: 1px solid #bcd4f0; }
+  .mc-girl { background: #fdeef2; color: #a82952; border: 1px solid #f0c2d0; }
+  .mc-mix { background: #f6efe0; color: #8c5c12; border: 1px solid #dec99c; }
+  .mc-note-bar { margin-top: 10px; padding: 8px 11px; border-radius: 8px; background: #f7f3ea; border: 1px dashed #d6c8ad; font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
   @media print {
     @page {
       size: A4 portrait;
@@ -3465,7 +3483,7 @@
         vertical-align: bottom;
       }
       @top-right {
-        content: "精簡水墨圖解命書";
+        content: "宋韻個人典藏命書";
         font-family: 'Noto Serif HK', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
         font-size: 8.2pt;
         color: #385F56;
@@ -3505,6 +3523,27 @@
       @bottom-left { content: none; border: none; }
       @bottom-right { content: none; border: none; }
     }
+    @page chapter-easy-compact {
+      @top-right { content: "精簡水墨圖解命書"; }
+    }
+    @page chapter-book {
+      @top-right { content: "卷壹深研　·　專卷詳解"; }
+    }
+    @page chapter-easy {
+      @top-right { content: "命格總覽　·　八字 × 紫微"; }
+    }
+    @page chapter-bazi {
+      @top-right { content: "正統子平八字命盤與大運"; }
+    }
+    @page chapter-ziwei {
+      @top-right { content: "紫微斗數全盤與婚期子女"; }
+    }
+    @page chapter-flow {
+      @top-right { content: "流年六大範疇與十二流月"; }
+    }
+    @page chapter-compat {
+      @top-right { content: "雙人全方位合盤典藏命書"; }
+    }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     html, body {
       background: #FAF6EC !important;
@@ -3528,6 +3567,8 @@
     button { display: none !important; }
     .print-only { display: block !important; }
     body.ritual-active > header, body.ritual-active > .container { display: block !important; }
+    body.print-mode-full > header { display: none !important; }
+    body.print-mode-full .print-cover-full-only { display: block !important; }
     header { padding: 4pt 0 7pt !important; margin-bottom: 8pt !important; border-bottom: 1.2pt solid #AB8952; background: #FAF6EC !important; box-shadow: none !important; }
     header h1 { font-family: 'Noto Serif HK', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif; font-size: 14pt !important; color: #1E3F3B !important; margin: 0 !important; }
     header .sub, header p { font-size: 8.8pt !important; color: #5C5546 !important; margin-top: 2pt !important; }
@@ -3564,6 +3605,8 @@
     .alert-card { padding: 8pt 11pt !important; margin-bottom: 7pt !important; font-size: 10.2pt !important; line-height: 1.58 !important; border-radius: 2pt !important; background: #FCF9F2 !important; border: 0.5pt solid rgba(162, 127, 65, 0.34) !important; border-left: 2.6pt solid #AB8952 !important; }
     .alert-card.good { border-left-color: #206342 !important; }
     .alert-card.danger { border-left-color: #8D3028 !important; background: #FDF6F4 !important; }
+    .alert-card.warn { border-left-color: #A06A18 !important; }
+    .quote-box { background: #F4EDE0 !important; border: 0.5pt solid rgba(162, 127, 65, 0.36) !important; border-left: 2.5pt solid #385F56 !important; border-radius: 0 !important; padding: 8pt 11pt !important; font-size: 10pt !important; line-height: 1.6 !important; }
     .ink-frame { padding: 6pt !important; margin: 0 auto 8pt !important; background: #FCF9F2 !important; border: 0.7pt solid rgba(162, 127, 65, 0.45) !important; border-radius: 2pt !important; }
     .ink-caption { margin-top: 5pt !important; font-size: 8.3pt !important; line-height: 1.42 !important; color: #5C5546 !important; text-align: center; }
     .ez-hero { padding: 11pt 13pt !important; margin-bottom: 10pt !important; background: #FCF9F2 !important; border: 0.6pt solid rgba(162, 127, 65, 0.38) !important; border-top: 2pt solid #385F56 !important; border-radius: 0 !important; }
@@ -3627,10 +3670,56 @@
     .dayun-section .dy-head-title { font-size: 10.6pt !important; }
     .dayun-section .pill { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 8.5pt !important; padding: 1pt 6pt !important; }
     .zw-diag-section { break-before: page; page-break-before: always; break-inside: auto; }
+    .marriage-child-section { break-before: page; page-break-before: always; break-inside: auto; padding: 10pt 0 !important; }
+    .marriage-child-section .mc-grid { grid-template-columns: 1fr 1fr !important; gap: 8pt !important; margin-bottom: 8pt !important; }
+    .marriage-child-section .mc-card { padding: 8pt 10pt !important; font-size: 9.4pt !important; line-height: 1.52 !important; background: #FCF9F2 !important; break-inside: avoid; }
+    .marriage-child-section .mc-card h4 { font-size: 10.4pt !important; margin-bottom: 5pt !important; padding-bottom: 3pt !important; }
+    .marriage-child-section .mc-win-list { gap: 4pt !important; margin-top: 5pt !important; }
+    .marriage-child-section .mc-win-item { padding: 4.5pt 7pt !important; font-size: 8.8pt !important; line-height: 1.45 !important; }
+    .marriage-child-section .mc-baby-grid { grid-template-columns: 1fr 1fr !important; gap: 8pt !important; margin-top: 7pt !important; }
+    .marriage-child-section .mc-baby-box { padding: 8pt 10pt !important; font-size: 9.2pt !important; line-height: 1.5 !important; background: #FAF6EC !important; }
+    .marriage-child-section .mc-note-bar { margin-top: 7pt !important; padding: 6pt 9pt !important; font-size: 8.4pt !important; line-height: 1.44 !important; }
+
+    /* Annual Flow 12 Months: Hide cramped table in full-book print, show Full-Width Monthly Cards (exact VIP parity) */
     .flow-months-section { break-before: page; page-break-before: always; padding: 6pt 0 !important; }
-    .flow-months-section .small-note { font-size: 9.2pt !important; line-height: 1.48 !important; margin: 0 0 7pt !important; }
+    .flow-months-section .small-note { font-size: 9.2pt !important; line-height: 1.48 !important; margin: 0 0 7pt !important; color: #5C5546 !important; }
     .flow-months-section .season-quad-strip { margin: 5pt 0 8pt !important; }
     .flow-months-section .season-quad-item img { height: 50px !important; }
+    body.print-mode-full .flow-months-table-wrap { display: none !important; }
+    body.print-mode-full .flow-months-print-cards { display: block !important; margin-top: 6pt !important; }
+    .flow-mcard {
+      display: block;
+      background: #FCF9F2;
+      border: 0.55pt solid rgba(162, 127, 65, 0.36);
+      border-left: 2.8pt solid #AB8952;
+      padding: 8pt 11pt;
+      margin-bottom: 7.5pt;
+      font-size: 10.2pt;
+      line-height: 1.58;
+      color: #24221D;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .flow-mcard.is-good { border-left-color: #206342; }
+    .flow-mcard.is-danger { border-left-color: #8D3028; background: #FDF7F5; }
+    .flow-mcard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4pt 10pt;
+      padding-bottom: 4.5pt;
+      margin-bottom: 5pt;
+      border-bottom: 0.5pt solid rgba(162, 127, 65, 0.32);
+    }
+    .flow-mcard-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6pt; }
+    .flow-mcard-title strong { font-family: 'Noto Serif HK', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif; font-size: 11.4pt; color: #1E3F3B; }
+    .flow-mcard-dt { font-size: 9.6pt; color: #5C5546; font-weight: 600; }
+    .flow-mcard-astro { font-size: 9.3pt; line-height: 1.52; color: #4E473A; margin-bottom: 5pt; padding-bottom: 4.5pt; border-bottom: 0.4pt dashed rgba(162, 127, 65, 0.30); }
+    .flow-mcard-warn { color: #8D3028; font-weight: 700; font-size: 9.8pt; background: #FCF0EE; border-left: 2.5pt solid #8D3028; padding: 3.5pt 8pt; margin-bottom: 5pt; }
+    .flow-mcard-tips { display: block; font-size: 10.2pt; line-height: 1.6; }
+    .flow-mcard-tip { margin-bottom: 3.5pt; break-inside: avoid; page-break-inside: avoid; }
+    .flow-mcard-tip:last-child { margin-bottom: 0; }
     .flow-months-section table th, .flow-months-section table td { padding: 5pt 6pt !important; font-size: 9pt !important; line-height: 1.42 !important; }
     .season-quad-strip { grid-template-columns: repeat(4, 1fr) !important; gap: 6pt !important; margin: 6pt 0 8pt !important; }
     .season-quad-item img { height: 60px !important; }
@@ -3654,8 +3743,10 @@
     h3, h4 { break-after: avoid; page-break-after: avoid; }
     p, li { orphans: 3; widows: 3; }
     thead { display: table-header-group; }
+    body.print-mode-easy { page: chapter-easy-compact; }
     body.print-mode-easy .tab-content { display: none !important; }
     body.print-mode-easy #t-easy { display: block !important; }
+    body.print-mode-compat { page: chapter-compat; }
     body.print-mode-compat .tab-content { display: none !important; }
     body.print-mode-compat #t-compat { display: block !important; }
     body.print-mode-compat #t-compat > .section { border: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
@@ -3666,9 +3757,10 @@
     body.print-mode-full #t-bazi,
     body.print-mode-full #t-ziwei,
     body.print-mode-full #t-flow { display: block !important; }
-    body.print-mode-full #t-bazi,
-    body.print-mode-full #t-ziwei,
-    body.print-mode-full #t-flow { break-before: page; page-break-before: always; }
+    body.print-mode-full #t-bazi { break-before: page; page-break-before: always; page: chapter-bazi; }
+    body.print-mode-full #t-ziwei { break-before: page; page-break-before: always; page: chapter-ziwei; }
+    body.print-mode-full #t-flow { break-before: page; page-break-before: always; page: chapter-flow; }
+    body.print-mode-full .site-disclaimer-footer { page: chapter-flow; }
     .zw-grid { grid-template-columns: repeat(4, 1fr) !important; grid-template-rows: repeat(4, minmax(126px, auto)) !important; gap: 5px !important; }
     .zw-center { grid-column: 2 / 4 !important; grid-row: 2 / 4 !important; padding: 9px !important; font-size: 0.76rem !important; background: #F4EDE0 !important; }
     .zw-cell { padding: 6px !important; font-size: 0.72rem !important; background: #FCF9F2 !important; }
@@ -4207,7 +4299,7 @@
                     <div class="field" style="margin-bottom:0;"><label>性別</label><select id="cmpDirGenA"><option value="M">乾造（男）</option><option value="F">坤造（女）</option></select></div>
                   </div>
                   <div class="row2" style="gap:8px;">
-                    <div class="field" style="margin-bottom:0;"><label>陽曆生日</label><input id="cmpDirDateA" type="date" value="1992-05-18"></div>
+                    <div class="field" style="margin-bottom:0;"><label>陽曆生日</label><input id="cmpDirDateA" type="date" value=""></div>
                     <div class="field" style="margin-bottom:0;"><label>出生時辰（未知可留午時）</label>
                       <select id="cmpDirTimeA">
                         <option value="00:30">早子時 (00:00-01:00)</option><option value="02:00">丑時 (01:00-03:00)</option><option value="04:00">寅時 (03:00-05:00)</option>
@@ -4226,7 +4318,7 @@
                     <div class="field" style="margin-bottom:0;"><label>性別</label><select id="cmpDirGenB"><option value="F" selected>坤造（女）</option><option value="M">乾造（男）</option></select></div>
                   </div>
                   <div class="row2" style="gap:8px;">
-                    <div class="field" style="margin-bottom:0;"><label>陽曆生日</label><input id="cmpDirDateB" type="date" value="1994-11-08"></div>
+                    <div class="field" style="margin-bottom:0;"><label>陽曆生日</label><input id="cmpDirDateB" type="date" value=""></div>
                     <div class="field" style="margin-bottom:0;"><label>出生時辰（未知可留午時）</label>
                       <select id="cmpDirTimeB">
                         <option value="00:30">早子時 (00:00-01:00)</option><option value="02:00">丑時 (01:00-03:00)</option><option value="04:00">寅時 (03:00-05:00)</option>
@@ -4535,6 +4627,26 @@ function buildPublicLockCardHtml({ title, subtitle, pkgKey = 'personal', items =
   `;
 }
 
+function isValidOrderChartForDm(c) {
+  if (!c || typeof c !== 'object') return false;
+  const name = String(c.name || '').trim();
+  const gender = c.gender === 'M' || c.gender === 'F';
+  const y = Number(c.y), m = Number(c.m), d = Number(c.d), hr = Number(c.hr), mn = Number(c.mn || 0);
+  if (!name || !gender) return false;
+  if (!Number.isInteger(y) || y < 1920 || y > 2035 || !Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(d) || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== (m - 1) || dt.getUTCDate() !== d) return false;
+  if (!Number.isInteger(hr) || hr < 0 || hr > 23 || !Number.isInteger(mn) || mn < 0 || mn > 59) return false;
+  return true;
+}
+
+function getFreshCompatDataForOrder() {
+  if (!lastCompatReportData || lastCompatReportData._stale) return null;
+  const { pA, pB } = lastCompatReportData;
+  if (!isValidOrderChartForDm(pA) || !isValidOrderChartForDm(pB)) return null;
+  return lastCompatReportData;
+}
+
 function buildOrderDmMessage(pkgKey) {
   const pkg = PUBLIC_SHOP_CONFIG.prices[pkgKey] || PUBLIC_SHOP_CONFIG.prices.personal;
   const focusKey = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (currentResult?.p?.intake?.qFocus || 'all');
@@ -4548,20 +4660,43 @@ function buildOrderDmMessage(pkgKey) {
     `你好！我想預約【${pkg.name}】（${pkg.price}）🙏`,
     ``
   ];
-  if ((pkgKey === 'compat' || pkgKey === 'family') && lastCompatReportData) {
-    const { pA, pB, relLabel, flowYear } = lastCompatReportData;
-    lines.push(`【雙人合盤資料】`);
-    lines.push(`• 甲方：${pA.name}（${pA.gender==='M'?'男':'女'}）｜ 陽曆 ${pA.y}-${String(pA.m).padStart(2,'0')}-${String(pA.d).padStart(2,'0')} ${String(pA.hr).padStart(2,'0')}:${String(pA.mn).padStart(2,'0')}`);
-    lines.push(`• 乙方：${pB.name}（${pB.gender==='M'?'男':'女'}）｜ 陽曆 ${pB.y}-${String(pB.m).padStart(2,'0')}-${String(pB.d).padStart(2,'0')} ${String(pB.hr).padStart(2,'0')}:${String(pB.mn).padStart(2,'0')}`);
-    lines.push(`• 關係場景：${relLabel} ｜ 指定流年：${flowYear}`);
-    if (pkgKey === 'family') lines.push(`• 我想重點睇：${focusLabel}`);
-    if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
+  if (pkgKey === 'compat' || pkgKey === 'family') {
+    const freshCompat = getFreshCompatDataForOrder();
+    if (freshCompat) {
+      const { pA, pB, relLabel, flowYear } = freshCompat;
+      const fmtTzTag = (p) => (p.tz && (p.tz !== 'Asia/Hong_Kong' || (Number.isFinite(Number(p.lon)) && Number(p.lon) !== 114.17)))
+        ? ` ｜ ${p.tz}（${Number.isFinite(Number(p.lon)) ? p.lon : 114.17}°）` : '';
+      lines.push(`【雙人合盤資料】`);
+      lines.push(`• 甲方：${pA.name}（${pA.gender==='M'?'男':'女'}）｜ 陽曆 ${pA.y}-${String(pA.m).padStart(2,'0')}-${String(pA.d).padStart(2,'0')} ${String(pA.hr).padStart(2,'0')}:${String(pA.mn||0).padStart(2,'0')}${fmtTzTag(pA)}`);
+      lines.push(`• 乙方：${pB.name}（${pB.gender==='M'?'男':'女'}）｜ 陽曆 ${pB.y}-${String(pB.m).padStart(2,'0')}-${String(pB.d).padStart(2,'0')} ${String(pB.hr).padStart(2,'0')}:${String(pB.mn||0).padStart(2,'0')}${fmtTzTag(pB)}`);
+      lines.push(`• 關係場景：${relLabel || '曖昧／拍拖評估'} ｜ 指定流年：${flowYear || pA.flowYear || 2027}`);
+      if (pkgKey === 'family') {
+        lines.push(`• 我想重點睇：${focusLabel}`);
+        const stInfoFam = (currentResult?.p && typeof SongLoveEngine !== 'undefined') ? SongLoveEngine.normalizeLoveStatus(currentResult.p.intake) : null;
+        if (allowLoveSummary && stInfoFam && stInfoFam.isUserStated) {
+          const subParts = [stInfoFam.sub1Txt, stInfoFam.sub2Txt].filter(Boolean);
+          lines.push(`• 感情現況：${stInfoFam.label}${subParts.length ? '（' + subParts.join('；') + '）' : ''}`);
+        }
+      }
+      if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
+    } else {
+      const pCur = (currentResult && isValidOrderChartForDm(currentResult.p)) ? currentResult.p : null;
+      lines.push(`【雙人合盤資料尚未齊全 — 必須同時提供甲方與乙方生辰】`);
+      if (pCur) {
+        lines.push(`• 甲方：${pCur.name}（${pCur.gender==='M'?'男':'女'}）｜ 陽曆 ${pCur.y}-${String(pCur.m).padStart(2,'0')}-${String(pCur.d).padStart(2,'0')} ${String(pCur.hr).padStart(2,'0')}:${String(pCur.mn||0).padStart(2,'0')}`);
+      } else {
+        lines.push(`• 甲方：（未填寫）`);
+      }
+      lines.push(`• 乙方：（未填寫 — 請先按上方「前往雙人合盤填妥甲乙方生辰」，系統不會虛構乙方資料）`);
+    }
   } else if (currentResult && currentResult.p) {
     const p = currentResult.p;
     lines.push(`【個人生辰資料】`);
     lines.push(`• 稱呼：${p.name}（${p.gender==='M'?'男':'女'}）`);
     lines.push(`• 陽曆生日：${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')} ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')}${p.timeMode==='shichen'?'（時辰）':''}`);
-    if (p.tz && p.tz !== 'Asia/Hong_Kong') lines.push(`• 出生地時區／經度：${p.tz}（${p.lon}°）`);
+    if (p.tz && (p.tz !== 'Asia/Hong_Kong' || (Number.isFinite(Number(p.lon)) && Number(p.lon) !== 114.17))) {
+      lines.push(`• 出生地時區／經度：${p.tz}（${Number.isFinite(Number(p.lon)) ? p.lon : 114.17}°）`);
+    }
     lines.push(`• 想睇流年：${p.flowYear} 年`);
     if (asOfYmd) lines.push(`• 報告參考日：${asOfYmd}`);
     lines.push(`• 我想重點睇：${focusLabel}`);
@@ -4690,12 +4825,13 @@ function openOrderModal(pkgKey = 'personal') {
       <label>選擇套餐方案</label>
       <select id="orderModalPkgSel" onchange="refreshOrderModalMsg(this.value)">${pkgOpts}</select>
     </div>
+    <div id="orderCompatGuardBox" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:9px;background:#fff4f2;border:1.2px solid #dfa29a;color:#8c2318;font-size:0.82rem;line-height:1.58;"></div>
     <div class="field" style="margin-bottom:8px;">
       <label>已為你預填下單訊息（完全可自由編輯，不會自動發送；複製貼去 IG DM 或 Facebook Inbox 即可）</label>
       <textarea id="orderModalMsgTxt" class="order-msg-box"></textarea>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
-      <button type="button" class="btn btn-gold" style="width:auto;padding:9px 16px;font-size:0.85rem;" onclick="copyOrderDmText()">📋 一鍵複製下單資料</button>
+      <button type="button" id="orderCopyDmBtn" class="btn btn-gold" style="width:auto;padding:9px 16px;font-size:0.85rem;" onclick="copyOrderDmText()">📋 一鍵複製下單資料</button>
       ${igBtn}
       ${fbBtn}
     </div>
@@ -4704,12 +4840,30 @@ function openOrderModal(pkgKey = 'personal') {
     <div class="small-note" style="margin-top:6px;color:#554832;">📩 官方 IG：<b>@${PUBLIC_SHOP_CONFIG.igHandle}</b>　｜　📧 電郵下單／收件：<b>${PUBLIC_SHOP_CONFIG.email}</b>　｜　🔑 <a href="javascript:void(0)" onclick="closeOrderModal(); SongPassClient.openPassModal()" style="color:#8b5e14;font-weight:700;">已有通行碼？按此啟封互動命書</a></div>
     <div class="small-note" style="margin-top:6px;color:#6c5c3d;">🔒 私隱保證與免責：全程線上無須露面，所有生辰資料交付 PDF 後絕不公開留底。本服務屬傳統文化研究參考（非投資或醫療建議），一對一數碼定制 PDF 交付後恕不退換。</div>
   `;
-  const ta = document.getElementById('orderModalMsgTxt');
-  if (ta) ta.value = buildOrderDmMessage(pkgKey);
+  refreshOrderModalMsg(pkgKey);
   root.classList.add('open');
 }
 
 function refreshOrderModalMsg(pkgKey) {
+  const needsDual = pkgKey === 'compat' || pkgKey === 'family';
+  const missingDual = needsDual && !getFreshCompatDataForOrder();
+  const guard = document.getElementById('orderCompatGuardBox');
+  const copyBtn = document.getElementById('orderCopyDmBtn');
+  if (guard) {
+    if (missingDual) {
+      guard.style.display = 'block';
+      guard.innerHTML = `
+        <div style="font-weight:800;margin-bottom:5px;">⚠️ 尚未填入有效【甲方與乙方】雙人生辰</div>
+        <div>預約雙人合盤（HK$188）或情侶／家庭尊尚三合一（HK$268）必須同時提供甲、乙雙方完整陽曆生辰，不可只以單人生辰提交，亦不會虛構或沿用舊合盤資料。</div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-gold" style="width:auto;padding:7px 13px;font-size:0.8rem;" onclick="closeOrderModal(); openDirectCompatEntry();">💞 前往雙人合盤填妥甲乙方生辰 →</button>
+        </div>`;
+    } else {
+      guard.style.display = 'none';
+      guard.innerHTML = '';
+    }
+  }
+  if (copyBtn) copyBtn.disabled = missingDual;
   const ta = document.getElementById('orderModalMsgTxt');
   if (ta) ta.value = buildOrderDmMessage(pkgKey);
 }
@@ -4723,8 +4877,14 @@ function closeOrderModal() {
 }
 
 function copyOrderDmText() {
-  const ta = document.getElementById('orderModalMsgTxt');
+  const pkgKey = document.getElementById('orderModalPkgSel')?.value || 'personal';
   const st = document.getElementById('orderCopyStatus');
+  if ((pkgKey === 'compat' || pkgKey === 'family') && !getFreshCompatDataForOrder()) {
+    if (st) { st.style.color = 'var(--red)'; st.textContent = '⚠️ 請先於「雙人合盤」填妥有效甲乙雙方生辰，再複製預約訊息。'; }
+    return;
+  }
+  if (st) st.style.color = 'var(--green)';
+  const ta = document.getElementById('orderModalMsgTxt');
   if (!ta) return;
   const txt = ta.value;
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -9298,7 +9458,8 @@ function renderCultivationResult(shouldSave = true) {
   const hosts = Array.from(document.querySelectorAll('[data-cult-result="1"]'));
   const quizBox = document.querySelector('[data-cult-quiz="1"]');
   if (!hosts.length || !currentSoulData) return;
-  const isPublicFree = quizBox && quizBox.getAttribute('data-public-free') === '1';
+  const isPersonalUnlocked = typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal');
+  const isPublicFree = (quizBox && quizBox.getAttribute('data-public-free') === '1') && !isPersonalUnlocked;
   const res = computeCultivationResult(currentCultAnswers, currentCultHonestyChoice || 'honest');
   const todayStr = getLocalDateStr();
 
@@ -10441,6 +10602,14 @@ function runAnalysis(customPayload = null) {
   if (typeof _lastCrossroadsChartKey !== 'undefined' && _lastCrossroadsChartKey && _lastCrossroadsChartKey !== nextChartKey) {
     activeCrossroadsKey = '';
   }
+  // P0-02: Invalidate stale compat data whenever switching to an unrelated personal chart
+  if (typeof lastCompatReportData !== 'undefined' && lastCompatReportData && lastCompatReportData.pA && lastCompatReportData.pB) {
+    const kA = buildChartIdentityKey(lastCompatReportData.pA);
+    const kB = buildChartIdentityKey(lastCompatReportData.pB);
+    if (nextChartKey !== kA && nextChartKey !== kB) {
+      lastCompatReportData = null;
+    }
+  }
   _lastCrossroadsChartKey = nextChartKey;
   currentResult = { p, bz, zw, thesis };
   if (typeof SongScrollsUI !== 'undefined' && typeof SongScrollsUI.initForAnalysis === 'function') {
@@ -10900,9 +11069,9 @@ function switchCompatSourceMode(mode) {
 function openDirectCompatEntry() {
   enterProMode('t-compat', false);
   switchCompatSourceMode('direct');
-  const nameInput = document.getElementById('cmpDirNameA');
-  if (nameInput && !nameInput.value && currentResult?.p?.name) {
-    nameInput.value = currentResult.p.name;
+  if (currentResult?.p && isValidOrderChartForDm(currentResult.p)) {
+    const nameInput = document.getElementById('cmpDirNameA');
+    if (nameInput) nameInput.value = currentResult.p.name || '';
     const gA = document.getElementById('cmpDirGenA');
     if (gA) gA.value = currentResult.p.gender || 'M';
     const dA = document.getElementById('cmpDirDateA');
@@ -10912,13 +11081,24 @@ function openDirectCompatEntry() {
 
 function parseDirectCompatPerson(suffix, fallbackName) {
   const name = (document.getElementById('cmpDirName' + suffix)?.value || '').trim() || fallbackName;
-  const gender = document.getElementById('cmpDirGen' + suffix)?.value || (suffix === 'A' ? 'M' : 'F');
-  const dateStr = document.getElementById('cmpDirDate' + suffix)?.value || (suffix === 'A' ? '1992-05-18' : '1994-11-08');
-  const timeStr = document.getElementById('cmpDirTime' + suffix)?.value || '12:00';
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const [hr, mn] = timeStr.split(':').map(Number);
-  if (!y || !m || !d) return null;
-  return { name, calType: 'solar', y, m, d, hr: isNaN(hr) ? 12 : hr, mn: isNaN(mn) ? 0 : mn, lon: 114.17, useTrueSolar: false, timeMode: 'shichen', gender, flowYear: parseInt(document.getElementById('cmpYear')?.value) || 2027, intake: {} };
+  const gender = document.getElementById('cmpDirGen' + suffix)?.value || '';
+  const dateStr = (document.getElementById('cmpDirDate' + suffix)?.value || '').trim();
+  const timeStr = (document.getElementById('cmpDirTime' + suffix)?.value || '').trim();
+  const dm = dateStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const tm = timeStr.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (!dm || !tm || (gender !== 'M' && gender !== 'F')) return null;
+  const y = Number(dm[1]), m = Number(dm[2]), d = Number(dm[3]);
+  const hr = Number(tm[1]), mn = Number(tm[2]);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== (m - 1) || dt.getUTCDate() !== d) return null;
+  if (!Number.isInteger(hr) || hr < 0 || hr > 23 || !Number.isInteger(mn) || mn < 0 || mn > 59) return null;
+  let lon = 114.17, tz = 'Asia/Hong_Kong', useTrueSolar = false;
+  if (suffix === 'A' && currentResult?.p && currentResult.p.y === y && currentResult.p.m === m && currentResult.p.d === d) {
+    lon = Number.isFinite(Number(currentResult.p.lon)) ? Number(currentResult.p.lon) : 114.17;
+    tz = currentResult.p.tz || 'Asia/Hong_Kong';
+    useTrueSolar = currentResult.p.useTrueSolar !== false;
+  }
+  return { name, calType: 'solar', y, m, d, hr, mn, lon, tz, useTrueSolar, timeMode: 'shichen', gender, flowYear: parseInt(document.getElementById('cmpYear')?.value) || 2027, intake: {} };
 }
 
 function runCompat() {
@@ -13076,11 +13256,12 @@ function buildLuckWallpaperCardHtml(p, bz) {
   const recWx = bz.primaryWx;
   const selWx = (activeWallpaperWx !== null && activeWallpaperWx >= 0 && activeWallpaperWx <= 4) ? activeWallpaperWx : recWx;
   const wp = WX_WALLPAPERS[selWx];
-  const isLockedWx = selWx !== recWx;
+  const canAllWp = typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('allWallpapers', p);
+  const isLockedWx = !canAllWp && selWx !== recWx;
   const pills = WX_WALLPAPERS.map(item => {
     const isRec = item.wx === recWx;
     const isAct = item.wx === selWx;
-    return `<button type="button" class="wp-wx-pill ${isAct ? 'active' : ''}" onclick="selectLuckWallpaper(${item.wx})">補${item.name}${isRec ? ' 🆓免費' : ' 🔒'}</button>`;
+    return `<button type="button" class="wp-wx-pill ${isAct ? 'active' : ''}" onclick="selectLuckWallpaper(${item.wx})">補${item.name}${isRec ? ' 🆓免費' : (canAllWp ? ' 🔓' : ' 🔒')}</button>`;
   }).join('');
   return `
     <div class="wp-showcase-card no-print" id="wpShowcaseCard">
@@ -13929,11 +14110,16 @@ function toggleAction90Check(cardId) {
   try { localStorage.setItem(ACTION90_KEY, JSON.stringify(st)); } catch (_) {}
   if (!lastEasyReportData) return;
   const { p, bz, zw, months } = lastEasyReportData;
-  const html = build90DayCardsHtml(p, bz, zw, months);
   const a1 = document.getElementById('easyAction90Host');
   const a2 = document.getElementById('ritualAction90Host');
-  if (a1) a1.innerHTML = html;
-  if (a2) a2.innerHTML = html;
+  if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) {
+    if (a1) SongPassClient.syncAction90UnlockedCheckmarks(a1);
+    if (a2) SongPassClient.syncAction90UnlockedCheckmarks(a2);
+  } else {
+    const html = build90DayCardsHtml(p, bz, zw, months);
+    if (a1) a1.innerHTML = html;
+    if (a2) a2.innerHTML = html;
+  }
   // Sync「破局」朱砂閒章 when checking off any 90-day action card!
   if (currentSoulData && currentCultAnswers.every(x => x > 0)) {
     const allV = loadAllCardVaults();
@@ -14101,18 +14287,68 @@ async function waitForPrintImages(tabIds, timeoutMs = 2500) {
   await new Promise(r => setTimeout(r, 80));
 }
 
+let _songFullPdfInFlight = false;
+
+function showPrintStatusAlert(message, isError = true) {
+  let el = document.getElementById('songPrintAlertBanner');
+  if (!message) {
+    if (el) el.style.display = 'none';
+    return;
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'songPrintAlertBanner';
+    el.className = 'no-print';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border-radius:10px;box-shadow:0 8px 28px rgba(30,22,10,0.22);font-size:0.88rem;font-weight:700;display:flex;align-items:center;gap:10px;';
+    document.body.appendChild(el);
+  }
+  el.style.background = isError ? '#fff3f2' : '#eef8f2';
+  el.style.border = isError ? '1.5px solid #d96b63' : '1.5px solid #4d9a6d';
+  el.style.color = isError ? '#8c1d18' : '#165a36';
+  el.style.display = 'flex';
+  el.innerHTML = `<span style="flex:1;">${escapeHtmlSafe(message)}</span><button type="button" onclick="this.parentElement.style.display='none'" style="background:transparent;border:none;color:inherit;font-size:1rem;cursor:pointer;padding:2px 6px;" aria-label="關閉提示">✕</button>`;
+  if (typeof setExportFeedback === 'function') setExportFeedback(message);
+}
+
+function captureUnlockedBookDetailsState(host) {
+  const out = {};
+  if (!host) return out;
+  host.querySelectorAll('section.vip-l8-card[data-l8-q]').forEach(sec => {
+    const q = sec.getAttribute('data-l8-q');
+    if (!q) return;
+    const b = sec.querySelector('details.vip-l8-body-details');
+    const bs = sec.querySelector('details.vip-l8-basis');
+    out[q] = { bodyOpen: !!(b && b.open), basisOpen: !!(bs && bs.open) };
+  });
+  return out;
+}
+
+function restoreUnlockedBookDetailsState(host, map) {
+  if (!host || !map) return;
+  host.querySelectorAll('section.vip-l8-card[data-l8-q]').forEach(sec => {
+    const q = sec.getAttribute('data-l8-q');
+    const st = q ? map[q] : null;
+    if (!st) return;
+    const b = sec.querySelector('details.vip-l8-body-details');
+    const bs = sec.querySelector('details.vip-l8-basis');
+    if (b) b.open = !!st.bodyOpen;
+    if (bs) bs.open = !!st.basisOpen;
+  });
+}
+
 async function downloadPdfReport(mode = 'easy') {
   const unlockedFull = mode === 'full' && typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal');
   const unlockedCompat = mode === 'compat' && typeof SongPassClient !== 'undefined' && SongPassClient.hasCapability('compat');
   if (typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE && mode !== 'easy' && !unlockedFull && !unlockedCompat) {
     openOrderModal(mode === 'compat' ? 'compat' : 'personal');
-    return;
+    return false;
   }
   const savedScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
   if (mode === 'compat') {
     if (!lastCompatReportData) {
       alert('請先執行「雙人合盤直斷」再匯出雙人 PDF！');
-      return;
+      return false;
     }
     const origTitle = document.title;
     const { pA, pB, flowYear } = lastCompatReportData;
@@ -14133,54 +14369,157 @@ async function downloadPdfReport(mode = 'easy') {
     window.addEventListener('afterprint', cleanup);
     window.print();
     setTimeout(cleanup, 1500);
-    return;
+    return true;
   }
   if (!currentResult) {
     alert('請先喺左邊按「立即排盤」！');
-    return;
+    return false;
   }
+
   const origTitle = document.title;
+  const activeTabEl = document.querySelector('.tab-content.active');
+  const savedTabId = activeTabEl ? activeTabEl.id : 't-easy';
+  const savedReadingMode = (typeof SongScrollsUI !== 'undefined' && typeof SongScrollsUI.getReadingMode === 'function') ? SongScrollsUI.getReadingMode() : 'life';
   const nm = (currentResult.p.name || '命盤').replace(/[\\/:*?"<>|]/g, '_');
-  let screenBookHtmlBackup = null;
-  let bookTitleTag = mode === 'full' ? '完整專業命書' : '精簡水墨圖解命書';
-  const bookHost = document.getElementById('songUnlockedBookHost');
-  if (mode === 'full' && typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal')) {
+
+  if (mode === 'full') {
+    if (_songFullPdfInFlight) return false;
+    _songFullPdfInFlight = true;
+    showPrintStatusAlert('', false);
+
+    const bookHost = document.getElementById('songUnlockedBookHost');
+    const a90Host = document.getElementById('easyAction90Host');
+    const baziHost = document.getElementById('t-bazi');
+    const ziweiHost = document.getElementById('t-ziwei');
+    const flowHost = document.getElementById('t-flow');
+    const detailsSnap = captureUnlockedBookDetailsState(bookHost);
+    const pdfBtns = Array.from(document.querySelectorAll('[data-unlocked-full-pdf-btn="1"]'));
+    const btnSnapshots = pdfBtns.map(b => ({ el: b, disabled: b.disabled, text: b.textContent }));
+    const restoreButtons = () => {
+      btnSnapshots.forEach(({ el, disabled, text }) => {
+        if (el && el.isConnected) { el.disabled = disabled; el.textContent = text; }
+      });
+    };
+    const restoreScreenContext = () => {
+      document.body.classList.remove('print-mode-easy', 'print-mode-full', 'print-mode-compat');
+      document.title = origTitle;
+      if (savedTabId && typeof switchTab === 'function') {
+        const cur = document.querySelector('.tab-content.active');
+        if (!cur || cur.id !== savedTabId) switchTab(savedTabId);
+      }
+      if (typeof SongScrollsUI !== 'undefined' && SongScrollsUI.getReadingMode() !== savedReadingMode) {
+        SongScrollsUI.setReadingMode(savedReadingMode, 'restore');
+      }
+      if (typeof window.scrollTo === 'function') window.scrollTo(0, savedScrollY);
+      restoreButtons();
+    };
+
+    pdfBtns.forEach(b => { b.disabled = true; b.textContent = '⏳ 正在載入完整命書…'; });
+
+    let pf = null;
     try {
       const p = currentResult.p;
-      const pf = await SongPassClient.fetchPrintFullHtml(
+      const expectedFocus = (typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (p.intake?.qFocus || 'all'));
+      pf = await SongPassClient.fetchPrintFullHtml(
         p.intake?.loveStatus || '', p.intake?.loveSub1 || '', p.intake?.loveSub2 || '',
-        typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (p.intake?.qFocus || 'all')
+        expectedFocus
       );
-      if (pf && pf.vipFocusBookHtml && bookHost) {
-        screenBookHtmlBackup = bookHost.innerHTML;
-        bookHost.innerHTML = pf.vipFocusBookHtml;
+      const check = SongPassClient.validatePrintFullPayload(pf, {
+        personFp: SongPassClient.getActiveChartFingerprint(),
+        focusKey: expectedFocus
+      });
+      if (!check.ok) {
+        const incompleteErr = new Error('PRINT_PAYLOAD_INCOMPLETE:' + check.reason);
+        incompleteErr.code = 'PRINT_PAYLOAD_INCOMPLETE';
+        incompleteErr.transient = true;
+        throw incompleteErr;
       }
-      if (pf && pf.coverMeta && pf.coverMeta.title) bookTitleTag = pf.coverMeta.title;
     } catch (e) {
-      console.warn('Print-full refresh fallback:', e.message);
+      // P0-03: ZERO window.print() calls on ANY error or incomplete payload!
+      _songFullPdfInFlight = false;
+      restoreScreenContext();
+      const isHardAuth = e && ['PASS_REVOKED', 'PASS_NOT_FOUND', 'DEVICE_LIMIT_REACHED', 'PACKAGE_NOT_AUTHORIZED', 'NOT_UNLOCKED'].includes(e.code);
+      const userMsg = isHardAuth
+        ? (e.message || '此通行碼已無權限，請核對後再試。')
+        : '完整命書暫時未載入，請檢查網絡後重試。毋須重新付款。';
+      showPrintStatusAlert(userMsg, true);
+      return false;
     }
+
+    // Payload verified 100% structurally complete -> prepare print DOM and print ONCE!
+    const backups = {
+      book: bookHost ? bookHost.innerHTML : null,
+      a90: a90Host ? a90Host.innerHTML : null,
+      bazi: baziHost ? baziHost.innerHTML : null,
+      ziwei: ziweiHost ? ziweiHost.innerHTML : null,
+      flow: flowHost ? flowHost.innerHTML : null,
+      coverTitle: document.querySelector('#t-easy .print-cover-title')?.textContent || '',
+      coverSub: document.querySelector('#t-easy .print-cover-sub')?.textContent || '',
+      coverVer: document.getElementById('pubPrintCoverVer')?.textContent || '',
+      coverAsOf: document.getElementById('pubPrintCoverAsOf')?.textContent || ''
+    };
+
+    const coverMeta = (pf && pf.coverMeta && pf.coverMeta.title) ? pf.coverMeta : { title: '個人典藏命書', subtitle: '正統子平八字 × 紫微斗數' };
+    if (bookHost) { bookHost.innerHTML = pf.vipFocusBookHtml; bookHost.style.display = 'block'; bookHost.classList.remove('is-mode-hidden'); }
+    if (a90Host) a90Host.innerHTML = pf.action90Html;
+    if (baziHost) baziHost.innerHTML = pf.baziHtml;
+    if (ziweiHost) ziweiHost.innerHTML = pf.ziweiHtml;
+    if (flowHost) flowHost.innerHTML = pf.flowHtml;
+    const ct = document.querySelector('#t-easy .print-cover-title'); if (ct) ct.textContent = coverMeta.title;
+    const cs = document.querySelector('#t-easy .print-cover-sub'); if (cs) cs.textContent = coverMeta.subtitle;
+    const cv = document.getElementById('pubPrintCoverVer'); if (cv) cv.textContent = coverMeta.title;
+    const cAsOf = document.getElementById('pubPrintCoverAsOf'); if (cAsOf && pf.asOfYmd) cAsOf.textContent = pf.asOfYmd;
+
+    document.title = `${nm}_${coverMeta.title}_${currentResult.p.flowYear}`;
+    document.body.classList.remove('print-mode-easy', 'print-mode-full', 'print-mode-compat');
+    document.body.classList.add('print-mode-full');
+
+    await waitForPrintImages(['t-easy', 't-bazi', 't-ziwei', 't-flow']);
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      _songFullPdfInFlight = false;
+      if (backups.book !== null && bookHost) {
+        bookHost.innerHTML = backups.book;
+        restoreUnlockedBookDetailsState(bookHost, detailsSnap);
+      }
+      if (backups.a90 !== null && a90Host) a90Host.innerHTML = backups.a90;
+      if (backups.bazi !== null && baziHost) baziHost.innerHTML = backups.bazi;
+      if (backups.ziwei !== null && ziweiHost) ziweiHost.innerHTML = backups.ziwei;
+      if (backups.flow !== null && flowHost) flowHost.innerHTML = backups.flow;
+      if (ct) ct.textContent = backups.coverTitle;
+      if (cs) cs.textContent = backups.coverSub;
+      if (cv) cv.textContent = backups.coverVer;
+      if (cAsOf) cAsOf.textContent = backups.coverAsOf;
+      window.removeEventListener('afterprint', cleanup);
+      restoreScreenContext();
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+    setTimeout(cleanup, 1500);
+    return true;
   }
-  document.title = `${nm}_${bookTitleTag}_${currentResult.p.flowYear}`;
+
+  // Free compact easy PDF (unchanged behavior: 4p, zero full cover)
+  document.title = `${nm}_精簡水墨圖解命書_${currentResult.p.flowYear}`;
   document.body.classList.remove('print-mode-easy', 'print-mode-full', 'print-mode-compat');
-  document.body.classList.add(mode === 'full' ? 'print-mode-full' : 'print-mode-easy');
-
-  const targetTabs = mode === 'full' ? ['t-easy', 't-bazi', 't-ziwei', 't-flow'] : ['t-easy'];
-  await waitForPrintImages(targetTabs);
-
+  document.body.classList.add('print-mode-easy');
+  await waitForPrintImages(['t-easy']);
   let cleaned = false;
   const cleanup = () => {
     if (cleaned) return;
     cleaned = true;
     document.body.classList.remove('print-mode-easy', 'print-mode-full', 'print-mode-compat');
-    if (screenBookHtmlBackup !== null && bookHost) bookHost.innerHTML = screenBookHtmlBackup;
     document.title = origTitle;
     window.removeEventListener('afterprint', cleanup);
     if (typeof window.scrollTo === 'function') window.scrollTo(0, savedScrollY);
   };
   window.addEventListener('afterprint', cleanup);
   window.print();
-  // Fallback cleanup for mobile browsers that don't fire afterprint
   setTimeout(cleanup, 1500);
+  return true;
 }
 
 function buildRadarSvg(dims) {
@@ -14509,10 +14848,11 @@ function renderBeginnerTab(p, bz, zw, thesis) {
   const easyLoveModel = (typeof SongLoveEngine !== 'undefined')
     ? (ensureLoveEngineHost(), SongLoveEngine.analyzeLove(p, bz, zw, { asOf: typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getAsOfYmd(p) : undefined, thesis }))
     : null;
+  const isPersonalUnlocked = typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p);
   const easySixDomains = typeof buildAnnualSixDomains === 'function' ? buildAnnualSixDomains(p, bz, zw) : [];
   const modeBarHtml = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.buildModeSwitchBarHtml() : '';
   const sixScrollsHtml = (typeof SongScrollsUI !== 'undefined' && easyLoveModel)
-    ? SongScrollsUI.buildSixScrollsSectionHtml({ p, bz, zw, thesis, loveModel: easyLoveModel, top3M, low3M, sixDomains: easySixDomains, isPublic: true })
+    ? SongScrollsUI.buildSixScrollsSectionHtml({ p, bz, zw, thesis, loveModel: easyLoveModel, top3M, low3M, sixDomains: easySixDomains, isPublic: true, isPersonalUnlocked })
     : '';
   const isProHidden = typeof SongScrollsUI !== 'undefined' && SongScrollsUI.getReadingMode() !== 'pro';
 
@@ -14536,7 +14876,7 @@ function renderBeginnerTab(p, bz, zw, thesis) {
       <div class="print-cover-owner">${safeNamePro}　｜　${escapeHtmlSafe(thesis.styleTitle)}</div>
       <div class="print-cover-meta-grid">
         <div><b>生辰資料：</b>陽曆 <span class="p-date">${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}</span> ${String(p.hr).padStart(2,'0')}:${String(p.mn).padStart(2,'0')} ｜ 農曆 ${bz.lunar.lYear}年${bz.lunar.isLeap?'閏':''}${bz.lunar.lMonth}月${bz.lunar.lDay}日 ${ZHI[bz.hz]}時（${p.gender==='M'?'乾造男命':'坤造女命'}）</div>
-        <div><b>指定流年：</b>${p.flowYear} 年　｜　<b>報告參考基準日：</b><span class="p-date">${escapeHtmlSafe(pubCoverAsOf)}</span>　｜　<b>版本：</b><span id="pubPrintCoverVer">個人典藏命書</span></div>
+        <div><b>指定流年：</b>${p.flowYear} 年　｜　<b>報告參考基準日：</b><span id="pubPrintCoverAsOf" class="p-date">${escapeHtmlSafe(pubCoverAsOf)}</span>　｜　<b>版本：</b><span id="pubPrintCoverVer">個人典藏命書</span></div>
       </div>
     </div>
 
@@ -14550,7 +14890,8 @@ function renderBeginnerTab(p, bz, zw, thesis) {
     <!-- 📜 3秒靈魂雙面反差鉤子 × 20秒宋韻修行境階量表 -->
     ${soulScrollHtml}
 
-    <div id="songUnlockedBookHost" data-reading-pane="pro" class="${isProHidden ? 'is-mode-hidden' : ''}" style="display:none;"></div>
+    <div id="songUnlockedBookBanner" class="no-print" style="display:none;"></div>
+    <div id="songUnlockedBookHost" data-unlocked-book-host="1" style="display:none;"></div>
 
     <div data-reading-pane="pro" class="${isProHidden ? 'is-mode-hidden' : ''}">
     <div class="ez-hero">
@@ -14661,10 +15002,10 @@ function renderBeginnerTab(p, bz, zw, thesis) {
           </div>
         `).join('')}
       </div>
-      <div class="small-note no-print" style="margin-top:12px;text-align:center;">
+      ${!isPersonalUnlocked ? `<div class="small-note no-print" style="margin-top:12px;text-align:center;">
         想預約 <b>全彩 A4 個人典藏命書 PDF（篇幅按所選重點及內容調整）</b>（完整姻緣八問、八字 8 步大運、紫微 12 宮全盤、全年 12 節氣月詳表）？
         <a href="javascript:void(0)" onclick="openOrderModal('personal')" style="color:var(--gold);font-weight:800;text-decoration:underline;margin-left:4px;">按此查看價目及預約下單 →</a>
-      </div>
+      </div>` : ''}
     </div>
     </div>
   `;
@@ -14780,6 +15121,7 @@ function startNewFriendRitual() {
   if (typeof currentCultHonestyChoice !== 'undefined') currentCultHonestyChoice = null;
 
   currentResult = null;
+  if (typeof lastCompatReportData !== 'undefined') lastCompatReportData = null;
   if (typeof lastEasyReportData !== 'undefined') lastEasyReportData = null;
   if (typeof currentSoulData !== 'undefined') currentSoulData = null;
   if (typeof activeCrossroadsKey !== 'undefined') activeCrossroadsKey = '';
@@ -15007,9 +15349,11 @@ function buildSixScrollsHostHtmlForCurrent() {
   ensureLoveEngineHost();
   const lm = SongLoveEngine.analyzeLove(p, bz, zw, { asOf: SongScrollsUI.getAsOfYmd(p), thesis });
   const sixDomains = typeof buildAnnualSixDomains === 'function' ? buildAnnualSixDomains(p, bz, zw) : [];
+  const isPersonalUnlocked = typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p);
   return SongScrollsUI.buildSixScrollsSectionHtml({
     p, bz, zw, thesis, loveModel: lm, top3M, low3M, sixDomains,
-    isPublic: typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE
+    isPublic: typeof PUBLIC_EDITION_MODE !== 'undefined' && PUBLIC_EDITION_MODE,
+    isPersonalUnlocked
   });
 }
 
@@ -15027,13 +15371,13 @@ function refreshLoveDependentViewsOnly() {
   const { p, bz, zw, thesis, months, top3M, low3M } = lastEasyReportData;
   refreshSixScrollsHostsOnly();
   const crHtml = buildCrossroadsHtml(p, bz, zw, months, top3M, low3M, activeCrossroadsKey);
-  const a90Html = build90DayCardsHtml(p, bz, zw, months);
   ['ritualCrossroadsHost', 'easyCrossroadsHost'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = crHtml; });
-  ['ritualAction90Host', 'easyAction90Host'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = a90Html; });
   if (typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) {
     const fKey = typeof SongScrollsUI !== 'undefined' ? SongScrollsUI.getConfirmedOrderFocus() : (p.intake?.qFocus || 'all');
     SongPassClient.refreshLoveInteractive(p.intake?.loveStatus || '', p.intake?.loveSub1 || '', p.intake?.loveSub2 || '', fKey);
   } else {
+    const a90Html = build90DayCardsHtml(p, bz, zw, months);
+    ['ritualAction90Host', 'easyAction90Host'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = a90Html; });
     if (typeof renderBaZiTab === 'function') renderBaZiTab(p, bz, zw, thesis);
     if (typeof renderFlowTab === 'function') renderFlowTab(p, bz, zw);
   }
@@ -15095,8 +15439,10 @@ function renderRitualOverview() {
     <div id="ritualAction90Host">${a90Html}</div>
 
     <div class="ritual-portal-bar no-print">
-      <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false, 'easyDetailsAnchor')">展開完整圖表總覽＋免費 4 頁 PDF</button>
-      <button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">預約個人完整典藏命書 PDF（HK$128）</button>
+      <button type="button" class="btn-vermilion" onclick="enterProMode('t-easy', false, 'easyDetailsAnchor')">${(typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p)) ? '展開已解鎖完整互動命書' : '展開完整圖表總覽＋免費 4 頁 PDF'}</button>
+      ${(typeof SongPassClient !== 'undefined' && SongPassClient.isUnlockedForCurrentChart('personal', p))
+        ? `<button type="button" class="btn btn-gold" data-unlocked-full-pdf-btn="1" style="width:auto;padding:12px 20px;" onclick="downloadPdfReport('full')">📄 下載完整 A4 典藏命書 PDF</button>`
+        : `<button type="button" class="btn btn-gold" style="width:auto;padding:12px 20px;" onclick="openOrderModal('personal')">預約個人完整典藏命書 PDF（HK$128）</button>`}
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="openDirectCompatEntry()">免費試玩雙人合盤</button>
       <button type="button" class="btn btn-sub" style="padding:11px 16px;" onclick="startNewFriendRitual()">幫親友再起一盤</button>
     </div>

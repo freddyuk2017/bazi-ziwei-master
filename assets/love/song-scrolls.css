@@ -2655,6 +2655,12 @@
     page-break-before: always;
     page: chapter-easy;
   }
+  .print-cover-full-only,
+  body.print-mode-easy .print-cover-full-only,
+  body.print-mode-compat .print-cover-full-only { display: none !important; }
+  .flow-months-print-cards,
+  body.print-mode-easy .flow-months-print-cards,
+  body.print-mode-compat .flow-months-print-cards { display: none !important; }
   body.print-mode-full .print-cover-full-only { display: block !important; }
   body.print-mode-full .flow-months-print-cards { display: block !important; }
   .print-cover-head {

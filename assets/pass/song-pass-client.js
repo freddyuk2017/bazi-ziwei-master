@@ -12,7 +12,25 @@
     zeday: '正統通勝擇日／起名精批'
   };
 
-  let _activePass = null; // { code, passMeta, sections }
+  const LOVE_LEGACY_KEY = {
+    single: 'single',
+    ambiguous: 'dating',
+    dating: 'dating',
+    considering_marriage: 'dating',
+    married: 'married',
+    reconciling: 'stuck',
+    self_focus: 'career_first'
+  };
+
+  const AUTH_HARD_ERRORS = new Set([
+    'PASS_REVOKED',
+    'PASS_NOT_FOUND',
+    'DEVICE_LIMIT_REACHED',
+    'PACKAGE_NOT_AUTHORIZED',
+    'INVALID_CODE_FORMAT'
+  ]);
+
+  let _activePass = null; // { code, passMeta, sections, liveLoveState }
   let _inMemoryDeviceId = '';
   let _busy = false;
   let _loveReqSeq = 0;
@@ -100,22 +118,41 @@
     return _activePass && _activePass.sections ? _activePass.sections[key] : null;
   }
 
-  async function callUnlockApi(payload) {
+  async function callUnlockApi(payload, opts = {}) {
     const base = getApiBase();
-    const res = await fetch(`${base}/api/unlock`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      cache: 'no-store',
-      body: JSON.stringify({
-        ...payload,
-        deviceId: getOrCreateDeviceId()
-      })
-    });
+    const timeoutMs = Number(opts.timeoutMs || (typeof window !== 'undefined' && window.__SONG_UNLOCK_TIMEOUT_MS) || 18000);
+    const hasAbort = typeof AbortController !== 'undefined';
+    const ctrl = hasAbort ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+
+    let res;
+    try {
+      res = await fetch(`${base}/api/unlock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined,
+        body: JSON.stringify({
+          ...payload,
+          deviceId: getOrCreateDeviceId()
+        })
+      });
+    } catch (netErr) {
+      const err = new Error(netErr && netErr.name === 'AbortError' ? '請求逾時' : '網絡連線中斷');
+      err.code = netErr && netErr.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
+      err.transient = true;
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+
     const data = await res.json().catch(() => ({ ok: false, error: 'BAD_RESPONSE', message: '伺服器回應格式異常' }));
     if (!res.ok || !data.ok) {
-      const err = new Error(data.message || data.error || '驗證失敗');
-      err.code = data.error || `HTTP_${res.status}`;
+      const code = data.error || `HTTP_${res.status}`;
+      const err = new Error(data.message || code || '驗證失敗');
+      err.code = code;
       err.status = res.status;
+      err.transient = !AUTH_HARD_ERRORS.has(code) && (res.status >= 500 || res.status === 0 || code === 'BAD_RESPONSE');
       throw err;
     }
     return data;
@@ -148,13 +185,18 @@
     if (tst) tst.checked = chart.useTrueSolar !== false;
     setVal('inFlowYear', chart.flowYear || 2027);
     if (focusKey && document.getElementById('qFocus')) setVal('qFocus', focusKey);
-    if (chart.loveStatus) {
-      if (document.getElementById('inLoveStatus')) setVal('inLoveStatus', chart.loveStatus);
-      if (typeof ritualState !== 'undefined' && ritualState) {
-        ritualState.loveStatus = chart.loveStatus;
-        ritualState.loveSub1 = chart.loveSub1 || '';
-        ritualState.loveSub2 = chart.loveSub2 || '';
-      }
+
+    const ls = chart.loveStatus || '';
+    const s1 = ls ? (chart.loveSub1 || '') : '';
+    const s2 = ls ? (chart.loveSub2 || '') : '';
+    const qLove = LOVE_LEGACY_KEY[ls] || '';
+    if (document.getElementById('inLoveStatus')) setVal('inLoveStatus', ls);
+    if (document.getElementById('qLove')) setVal('qLove', qLove);
+    if (typeof ritualState !== 'undefined' && ritualState) {
+      ritualState.loveStatus = ls;
+      ritualState.loveSub1 = s1;
+      ritualState.loveSub2 = s2;
+      ritualState.qLove = qLove;
     }
     if (typeof syncProToRitualForm === 'function') syncProToRitualForm();
 
@@ -170,13 +212,13 @@
       tz: chart.tz || 'Asia/Hong_Kong',
       useTrueSolar: chart.useTrueSolar !== false,
       flowYear: Number(chart.flowYear) || 2027,
-      asOf: chart.asOf || undefined,
+      asOf: (typeof chart.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(chart.asOf)) ? chart.asOf : undefined,
       intake: {
         qFocus: focusKey || 'all',
-        loveStatus: chart.loveStatus || '',
-        loveSub1: chart.loveSub1 || '',
-        loveSub2: chart.loveSub2 || '',
-        qLove: chart.loveStatus || ''
+        loveStatus: ls,
+        loveSub1: s1,
+        loveSub2: s2,
+        qLove
       }
     };
 
@@ -226,14 +268,47 @@
     });
   }
 
+  function syncAction90UnlockedCheckmarks(containerEl) {
+    if (!containerEl || typeof loadAction90State !== 'function') return;
+    const st = loadAction90State();
+    let done = 0;
+    const cards = containerEl.querySelectorAll('.a90-card');
+    cards.forEach(card => {
+      const btn = card.querySelector('.a90-check-btn');
+      if (!btn) return;
+      const m = (btn.getAttribute('onclick') || '').match(/toggleAction90Check\('([^']+)'\)/);
+      const cid = m ? m[1] : '';
+      const checked = !!(cid && st[cid]);
+      card.classList.toggle('checked', checked);
+      btn.textContent = checked ? '✅ 已完成本月打卡（再撳可取消）' : '⬜ 標記本月破局行動已打卡';
+      if (checked) done++;
+    });
+    const pill = containerEl.querySelector('.a90-section > div:first-child .pill');
+    if (pill && cards.length === 3) {
+      pill.textContent = `進度：已完成 ${done} / 3 個月`;
+      pill.classList.toggle('p-gg', done === 3);
+      pill.classList.toggle('p-y', done !== 3);
+    }
+  }
+
   function applyUnlockedDomNow() {
     renderStatusBar();
     syncLockedTabIcons();
+
+    const vb = document.getElementById('songUnlockedBookHost');
+    const vbBanner = document.getElementById('songUnlockedBookBanner');
+    const personalUnlocked = isUnlockedForCurrentChart('personal');
+
+    if (!personalUnlocked) {
+      if (vb) { vb.innerHTML = ''; vb.style.display = 'none'; }
+      if (vbBanner) { vbBanner.innerHTML = ''; vbBanner.style.display = 'none'; }
+    }
+
     if (!_activePass || !_activePass.passMeta) return;
     const pm = _activePass.passMeta;
     const sec = _activePass.sections || {};
 
-    if (isUnlockedForCurrentChart('personal') && sec.personal) {
+    if (personalUnlocked && sec.personal) {
       const pSec = sec.personal;
       const tb = document.getElementById('t-bazi');
       if (tb && pSec.baziHtml) tb.innerHTML = pSec.baziHtml;
@@ -241,19 +316,49 @@
       if (tz && pSec.ziweiHtml) tz.innerHTML = pSec.ziweiHtml;
       const tf = document.getElementById('t-flow');
       if (tf && pSec.flowHtml) tf.innerHTML = pSec.flowHtml;
-      const vb = document.getElementById('songUnlockedBookHost');
-      if (vb && pSec.vipFocusBookHtml) {
-        vb.innerHTML = pSec.vipFocusBookHtml;
-        vb.style.display = '';
+
+      // P1-03: Inject server-rendered full 3-stage 90-day cards into both easy & ritual hosts
+      if (pSec.action90Html) {
+        ['easyAction90Host', 'ritualAction90Host'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.innerHTML = pSec.action90Html;
+            syncAction90UnlockedCheckmarks(el);
+          }
+        });
       }
-      // Update Song-Book A4 cover metadata if present
+
+      // P1-01: Keep unlocked focus book directly visible in BOTH life and pro reading modes!
       const coverMeta = pSec.coverMeta || { title: '個人典藏命書', subtitle: '正統子平八字 × 紫微斗數' };
+      if (vb && pSec.vipFocusBookHtml) {
+        vb.classList.remove('is-mode-hidden');
+        vb.innerHTML = pSec.vipFocusBookHtml;
+        vb.style.display = 'block';
+      }
+      if (vbBanner) {
+        vbBanner.style.display = 'block';
+        vbBanner.innerHTML = `
+          <div style="margin:14px 0 10px;padding:12px 15px;background:linear-gradient(135deg,#fcf7ea,#f3e7cb);border:1.5px solid #c9a864;border-radius:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="font-size:0.86rem;color:#2c2214;line-height:1.55;">
+              <div style="font-weight:800;color:#1e3f3b;font-size:0.95rem;">🔓 已啟封專屬完整互動命書 · ${escapeHtml(coverMeta.title)}</div>
+              <div style="font-size:0.8rem;color:#5d4f39;">已直接展開你所購完整深度專卷（毋須切換模式）；亦可隨時點擊頂部頁籤檢視八字大運、紫微十二宮及十二流月。</div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-gold" data-unlocked-full-pdf-btn="1" style="width:auto;padding:7px 14px;font-size:0.82rem;" onclick="downloadPdfReport('full')">📄 下載完整 A4 典藏命書 PDF</button>
+              <button type="button" class="btn btn-sub" style="padding:6px 11px;font-size:0.8rem;" onclick="enterProMode('t-bazi', false)">📜 八字・紫微・流月詳盤</button>
+            </div>
+          </div>`;
+      }
+
+      // Update Song-Book A4 cover metadata
       const ct = document.querySelector('#t-easy .print-cover-title');
       if (ct) ct.textContent = coverMeta.title;
       const cs = document.querySelector('#t-easy .print-cover-sub');
       if (cs) cs.textContent = coverMeta.subtitle;
       const cv = document.getElementById('pubPrintCoverVer');
       if (cv) cv.textContent = coverMeta.title;
+      const cAsOf = document.getElementById('pubPrintCoverAsOf');
+      if (cAsOf && pSec.asOfYmd) cAsOf.textContent = pSec.asOfYmd;
     }
 
     if (hasCapability('compat') && sec.compat && pm.chartA && pm.chartB) {
@@ -276,7 +381,7 @@
           </div>`;
         co.innerHTML = switcher + sec.compat.compatHtml;
         if (typeof lastCompatReportData !== 'undefined') {
-          lastCompatReportData = { pA: pm.chartA, pB: pm.chartB, relLabel: rel, flowYear: sec.compat.flowYear || pm.chartA.flowYear };
+          lastCompatReportData = { pA: pm.chartA, pB: pm.chartB, relType: rel, relLabel: rel, flowYear: sec.compat.flowYear || pm.chartA.flowYear };
         }
       }
     }
@@ -322,7 +427,7 @@
           <button type="button" class="btn ${pm.personSlot==='B'?'btn-gold':'btn-sub'}" style="width:auto;padding:4px 10px;font-size:0.76rem;" onclick="SongPassClient.switchFamilyPerson('B')">乙方：${escapeHtml(pm.chartB.name)}</button>
         </span>` : '';
       const quickPdf = hasCapability('personal')
-        ? `<button type="button" class="btn btn-gold" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="downloadPdfReport('full')">📄 下載完整 A4 PDF</button>`
+        ? `<button type="button" class="btn btn-gold" data-unlocked-full-pdf-btn="1" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="downloadPdfReport('full')">📄 下載完整 A4 PDF</button>`
         : (hasCapability('compat')
           ? `<button type="button" class="btn btn-gold" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="enterProMode('t-compat', false)">💞 查看已啟封合盤</button>`
           : `<button type="button" class="btn btn-gold" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="enterProMode('t-zeday', false)">🗓️ 查看已啟封擇日／起名</button>`);
@@ -368,10 +473,17 @@
         personSlot: opts.personSlot || 'A',
         focusKey: opts.focusKey || undefined
       });
+      const activeChart = (data.passMeta.personSlot === 'B' && data.passMeta.chartB) ? data.passMeta.chartB : data.passMeta.chartA;
       _activePass = {
         code: data.passMeta.code,
         passMeta: data.passMeta,
-        sections: data.sections || {}
+        sections: data.sections || {},
+        liveLoveState: {
+          loveUpdated: false,
+          loveStatus: (activeChart && activeChart.loveStatus) || '',
+          loveSub1: (activeChart && activeChart.loveSub1) || '',
+          loveSub2: (activeChart && activeChart.loveSub2) || ''
+        }
       };
       try {
         localStorage.setItem(PASS_STORAGE_KEY, JSON.stringify({ code: data.passMeta.code }));
@@ -391,12 +503,26 @@
 
   function returnToLockedChart() {
     if (!_activePass) return;
-    populateFormAndRunLockedChart(getActiveChartMeta(), _activePass.passMeta.focusKey);
+    const chart = getActiveChartMeta();
+    const live = _activePass.liveLoveState;
+    const effectiveChart = (live && live.loveUpdated)
+      ? { ...chart, loveStatus: live.loveStatus, loveSub1: live.loveSub1, loveSub2: live.loveSub2 }
+      : chart;
+    populateFormAndRunLockedChart(effectiveChart, _activePass.passMeta.focusKey);
   }
 
   async function refreshLoveInteractive(loveStatus, loveSub1, loveSub2, focusKey) {
     if (!isUnlockedForCurrentChart('personal')) return;
     const seq = ++_loveReqSeq;
+    const nextLs = loveStatus || '';
+    const nextS1 = nextLs ? (loveSub1 || '') : '';
+    const nextS2 = nextLs ? (loveSub2 || '') : '';
+    _activePass.liveLoveState = {
+      loveUpdated: true,
+      loveStatus: nextLs,
+      loveSub1: nextS1,
+      loveSub2: nextS2
+    };
     const vb = document.getElementById('songUnlockedBookHost');
     if (vb) vb.style.opacity = '0.65';
     try {
@@ -405,9 +531,10 @@
         action: 'love_refresh',
         personSlot: _activePass.passMeta.personSlot || 'A',
         focusKey: focusKey || _activePass.passMeta.focusKey || 'all',
-        loveStatus: loveStatus || '',
-        loveSub1: loveSub1 || '',
-        loveSub2: loveSub2 || ''
+        loveUpdated: true,
+        loveStatus: nextLs,
+        loveSub1: nextS1,
+        loveSub2: nextS2
       });
       if (seq !== _loveReqSeq) return;
       _activePass.sections.personal = {
@@ -416,6 +543,15 @@
       };
       if (vb && data.sections.personal?.vipFocusBookHtml) {
         vb.innerHTML = data.sections.personal.vipFocusBookHtml;
+      }
+      if (data.sections.personal?.action90Html) {
+        ['easyAction90Host', 'ritualAction90Host'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.innerHTML = data.sections.personal.action90Html;
+            syncAction90UnlockedCheckmarks(el);
+          }
+        });
       }
       const tb = document.getElementById('t-bazi');
       if (tb && data.sections.personal?.baziHtml) tb.innerHTML = data.sections.personal.baziHtml;
@@ -428,17 +564,123 @@
     }
   }
 
+  // P0-03: Strict structural completeness validator for full paid A4 print payload
+  function validatePrintFullPayload(pf, expected = {}) {
+    if (!pf || typeof pf !== 'object') {
+      return { ok: false, reason: 'EMPTY_PAYLOAD' };
+    }
+    if (expected.personFp && pf.chartFingerprint && pf.chartFingerprint !== expected.personFp) {
+      return { ok: false, reason: 'CHART_MISMATCH' };
+    }
+    const rawFocus = String(expected.focusKey || pf.focusKey || 'all').trim();
+    const mappedFocus = rawFocus === 'health' ? 'personality' : (['love', 'career', 'wealth', 'family', 'personality', 'annual', 'all'].includes(rawFocus) ? rawFocus : 'all');
+
+    const parseDom = (html) => {
+      if (typeof html !== 'string' || html.trim().length < 200) return null;
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      return d;
+    };
+
+    const hasForbiddenLock = (html) => {
+      if (!html) return true;
+      return html.includes('lock-gate-card') || html.includes('24 小時內交付') || html.includes('openOrderModal');
+    };
+
+    // 1. Dynamic Focus Book & Expanded Love 8Q + Basis check
+    const bookDom = parseDom(pf.vipFocusBookHtml);
+    if (!bookDom || hasForbiddenLock(pf.vipFocusBookHtml)) {
+      return { ok: false, reason: 'BOOK_MISSING_OR_LOCKED' };
+    }
+    if (!bookDom.querySelector('[data-dynamic-book="1"]') || !bookDom.querySelector('.vip-book-banner')) {
+      return { ok: false, reason: 'BOOK_WRAPPER_MISSING' };
+    }
+    const loveWrap = bookDom.querySelector('[data-vip-love8="1"]');
+    if (!loveWrap) {
+      return { ok: false, reason: 'LOVE8_MISSING' };
+    }
+    const qCards = Array.from(loveWrap.querySelectorAll('section.vip-l8-card[data-l8-q]'));
+    const qNums = new Set(qCards.map(el => el.getAttribute('data-l8-q')));
+    for (let q = 1; q <= 8; q++) {
+      if (!qNums.has(String(q))) return { ok: false, reason: `LOVE_Q${q}_MISSING` };
+    }
+    const printBasisCount = loveWrap.querySelectorAll('.vip-l8-basis.is-print-basis .vip-l8-basis-box').length;
+    if (printBasisCount < 8) {
+      return { ok: false, reason: `LOVE_BASIS_INCOMPLETE_${printBasisCount}` };
+    }
+    if (loveWrap.querySelectorAll('details.vip-l8-body-details').length > 0) {
+      return { ok: false, reason: 'LOVE_NOT_PRINT_EXPANDED' };
+    }
+    if (loveWrap.querySelectorAll('.vip-l8-year-card').length < 5) {
+      return { ok: false, reason: 'LOVE_5YR_INCOMPLETE' };
+    }
+    if (loveWrap.querySelectorAll('.vip-l8-mcards .vip-l8-mcard').length < 12) {
+      return { ok: false, reason: 'LOVE_12M_INCOMPLETE' };
+    }
+    if (loveWrap.querySelectorAll('.vip-l8-90d-card').length < 3) {
+      return { ok: false, reason: 'LOVE_90D_INCOMPLETE' };
+    }
+    if (!bookDom.querySelector('.vip-other-scrolls-sec')) {
+      return { ok: false, reason: 'OTHER_SCROLLS_MISSING' };
+    }
+    if (mappedFocus !== 'love' && mappedFocus !== 'all') {
+      const deepSec = bookDom.querySelector(`[data-focus-deep="${mappedFocus}"]`);
+      if (!deepSec || deepSec.querySelectorAll('.vip-fd-card').length < 1) {
+        return { ok: false, reason: `FOCUS_DEEP_${mappedFocus}_MISSING` };
+      }
+    }
+
+    // 2. General 90-Day Action Cards (3 real unlocked stages, zero paid lock)
+    const a90Dom = parseDom(pf.action90Html);
+    if (!a90Dom || hasForbiddenLock(pf.action90Html) || pf.action90Html.includes('🔒')) {
+      return { ok: false, reason: 'ACTION90_MISSING_OR_LOCKED' };
+    }
+    if (a90Dom.querySelectorAll('.a90-card').length !== 3) {
+      return { ok: false, reason: 'ACTION90_STAGE_COUNT_INVALID' };
+    }
+
+    // 3. BaZi + DaYun chapter
+    const baziDom = parseDom(pf.baziHtml);
+    if (!baziDom || hasForbiddenLock(pf.baziHtml) || !baziDom.querySelector('.pillars-grid') || !baziDom.querySelector('.dayun-section')) {
+      return { ok: false, reason: 'BAZI_CHAPTER_INCOMPLETE' };
+    }
+
+    // 4. ZiWei 12 Palaces chapter
+    const ziweiDom = parseDom(pf.ziweiHtml);
+    if (!ziweiDom || hasForbiddenLock(pf.ziweiHtml) || !ziweiDom.querySelector('.zw-grid')) {
+      return { ok: false, reason: 'ZIWEI_CHAPTER_INCOMPLETE' };
+    }
+
+    // 5. Annual Flow + 12 Solar Months print cards
+    const flowDom = parseDom(pf.flowHtml);
+    if (!flowDom || hasForbiddenLock(pf.flowHtml) || flowDom.querySelectorAll('.flow-months-print-cards .flow-mcard').length !== 12) {
+      return { ok: false, reason: 'FLOW_12M_INCOMPLETE' };
+    }
+
+    return { ok: true, reason: 'READY' };
+  }
+
   async function fetchPrintFullHtml(loveStatus, loveSub1, loveSub2, focusKey) {
-    if (!isUnlockedForCurrentChart('personal')) return null;
-    const data = await callUnlockApi({
+    if (!isUnlockedForCurrentChart('personal')) {
+      const err = new Error('此命盤尚未解鎖個人完整典藏命書。');
+      err.code = 'NOT_UNLOCKED';
+      err.transient = false;
+      throw err;
+    }
+    const live = _activePass.liveLoveState || { loveUpdated: false };
+    const reqPayload = {
       code: _activePass.code,
       action: 'print_full',
       personSlot: _activePass.passMeta.personSlot || 'A',
-      focusKey: focusKey || _activePass.passMeta.focusKey || 'all',
-      loveStatus: loveStatus || '',
-      loveSub1: loveSub1 || '',
-      loveSub2: loveSub2 || ''
-    });
+      focusKey: focusKey || _activePass.passMeta.focusKey || 'all'
+    };
+    if (live.loveUpdated) {
+      reqPayload.loveUpdated = true;
+      reqPayload.loveStatus = live.loveStatus || '';
+      reqPayload.loveSub1 = live.loveSub1 || '';
+      reqPayload.loveSub2 = live.loveSub2 || '';
+    }
+    const data = await callUnlockApi(reqPayload);
     return data.sections?.personal || null;
   }
 
@@ -652,6 +894,8 @@
     returnToLockedChart,
     refreshLoveInteractive,
     fetchPrintFullHtml,
+    validatePrintFullPayload,
+    syncAction90UnlockedCheckmarks,
     switchCompatRelType,
     refreshZeDayScan,
     refreshNamingGuide,
@@ -666,6 +910,7 @@
     hasCapability,
     isViewingLockedChart,
     isUnlockedForCurrentChart,
+    getActiveChartFingerprint,
     chartFingerprint,
     bootstrapOnLoad
   };

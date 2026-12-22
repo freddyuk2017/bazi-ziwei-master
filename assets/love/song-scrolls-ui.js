@@ -615,6 +615,18 @@
         const deepNode = tmp.querySelector(`[data-focus-deep="${m.key}"]`);
         if (deepNode) html += deepNode.outerHTML;
       }
+    } else if (ctx && ctx.isPersonalUnlocked) {
+      html += `
+        <div class="sr18-unlocked-strip no-print" data-unlocked-scroll-strip="1" style="margin-top:14px;padding:12px 14px;background:linear-gradient(135deg,#fcf7ea,#f4ead1);border:1px solid #c9a864;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:0.86rem;color:#2c2214;line-height:1.55;">
+            <b>🔓 已啟封專屬個人完整互動命書</b>（深化重點：${esc(orderFocusShort)}）· 下方已直接展開你所購完整深度專卷，隨時可互動切換現況或匯出全彩 A4 典藏 PDF。
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-sub" style="padding:7px 12px;font-size:0.82rem;" onclick="document.getElementById('songUnlockedBookHost')?.scrollIntoView({behavior:'smooth',block:'start'})">📖 直達完整專卷 ↓</button>
+            <button type="button" class="btn btn-gold" data-unlocked-full-pdf-btn="1" style="width:auto;padding:7px 14px;font-size:0.82rem;" onclick="if(typeof downloadPdfReport==='function') downloadPdfReport('full')">📄 下載完整 A4 PDF</button>
+          </div>
+        </div>
+      `;
     } else {
       const toc = LOCKED_TOC_BY_SCROLL[m.key] || [];
       html += `
