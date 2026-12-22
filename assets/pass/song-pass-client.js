@@ -9,7 +9,7 @@
     personal: '個人典藏互動命書',
     compat: '雙人全方位合盤典藏版',
     family: '情侶／家庭尊尚三合一套裝',
-    zeday: '正統通勝擇日／起名精批'
+    zeday: '日常避沖與花名靈感（舊版單項）'
   };
 
   const LOVE_LEGACY_KEY = {
@@ -260,7 +260,7 @@
       't-bazi':  personalUnlocked ? '📜 八字 🔓' : '📜 八字 🔒',
       't-ziwei': personalUnlocked ? '🌟 紫微斗數 🔓' : '🌟 紫微斗數 🔒',
       't-flow':  personalUnlocked ? '📅 流年流月 🔓' : '📅 流年流月 🔒',
-      't-zeday': zedayUnlocked ? '🗓️ 擇日・太歲・改名 🔓' : '🗓️ 擇日・太歲・改名 🔒'
+      't-zeday': zedayUnlocked ? '🗓️ 日常避沖・花名靈感 🔓' : '🗓️ 日常避沖・花名靈感 🔒'
     };
     Object.entries(subMap).forEach(([k, txt]) => {
       const btn = document.querySelector(`#lockedSubBar .locked-subpill[data-subtab="${k}"]`);
@@ -430,7 +430,7 @@
         ? `<button type="button" class="btn btn-gold" data-unlocked-full-pdf-btn="1" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="downloadPdfReport('full')">📄 下載完整 A4 PDF</button>`
         : (hasCapability('compat')
           ? `<button type="button" class="btn btn-gold" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="enterProMode('t-compat', false)">💞 查看已啟封合盤</button>`
-          : `<button type="button" class="btn btn-gold" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="enterProMode('t-zeday', false)">🗓️ 查看已啟封擇日／起名</button>`);
+          : `<button type="button" class="btn btn-gold" style="width:auto;padding:5px 11px;font-size:0.76rem;" onclick="enterProMode('t-zeday', false)">🗓️ 查看附贈日常避沖／花名靈感</button>`);
 
       bar.style.display = 'block';
       bar.innerHTML = `
@@ -720,7 +720,7 @@
       if (_activePass.sections.zeday) _activePass.sections.zeday.zeScanHtml = data.sections.zeday.zeScanHtml;
       if (out && data.sections.zeday?.zeScanHtml) out.innerHTML = data.sections.zeday.zeScanHtml;
     } catch (e) {
-      if (out) out.innerHTML = `<div class="alert-card warn">⚠️ 掃描擇日失敗：${escapeHtml(e.message)}</div>`;
+      if (out) out.innerHTML = `<div class="alert-card warn">⚠️ 速查失敗：${escapeHtml(e.message)}</div>`;
     } finally {
       if (out) out.style.opacity = '1';
     }
@@ -731,23 +731,15 @@
     const host = document.getElementById('nmGuideDynamicHost');
     if (host) host.style.opacity = '0.6';
     try {
-      const mode = typeof activeNamingTargetMode !== 'undefined' ? activeNamingTargetMode : 'adult';
       const data = await callUnlockApi({
         code: _activePass.code,
         action: 'naming_refresh',
         personSlot: _activePass.passMeta.personSlot || 'A',
-        namingMode: mode,
-        babyStatus: document.getElementById('nmBabyStatus')?.value || 'born',
-        dueYear: Number(document.getElementById('nmDueYear')?.value || 2027),
-        dueMonth: Number(document.getElementById('nmDueMonth')?.value || 1),
-        dadSel: document.getElementById('nmDadSel')?.value || '',
-        momSel: document.getElementById('nmMomSel')?.value || ''
+        namingMode: 'adult'
       });
       if (host && data.sections.zeday?.namingHtml) host.innerHTML = data.sections.zeday.namingHtml;
-      const ph = document.getElementById('nmParentsHarmonyOut');
-      if (ph && data.sections.zeday?.parentsHarmonyHtml !== undefined) ph.innerHTML = data.sections.zeday.parentsHarmonyHtml;
     } catch (e) {
-      if (host) host.innerHTML = `<div class="alert-card warn">⚠️ 載入起名指南失敗：${escapeHtml(e.message)}</div>`;
+      if (host) host.innerHTML = `<div class="alert-card warn">⚠️ 載入靈感指南失敗：${escapeHtml(e.message)}</div>`;
     } finally {
       if (host) host.style.opacity = '1';
     }

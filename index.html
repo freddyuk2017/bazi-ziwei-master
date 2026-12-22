@@ -1314,7 +1314,11 @@
   .pricing-grid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 14px 0;
   }
-  @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .price-card.bundle-wide { grid-column: 1 / -1; }
+  @media (max-width: 720px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+    .price-card.bundle-wide { grid-column: auto; }
+  }
   .price-card {
     background: #ffffff; border: 1.5px solid #dfd3b8; border-radius: 14px; padding: 16px;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -3855,7 +3859,7 @@
         <button type="button" class="ritual-mood-card compat-featured" onclick="openDirectCompatEntry()">
           <span class="rm-icon">💞</span>
           <span class="rm-title">雙人合盤專區・情侶／夫妻／家人／合夥（30 秒免存檔直測！）</span>
-          <span class="rm-desc">唔使逐個存檔——直接輸入兩人生辰，即出專屬宋代雙人國畫、9:16 分享海報、雙方 12 個月升溫 vs 吵架預警紅綠燈、俾另一半睇嘅高情商摘要，兼一鍵直達雙人擇日同 BB 改名！</span>
+          <span class="rm-desc">唔使逐個存檔——直接輸入兩人生辰，即出專屬宋代雙人國畫、9:16 分享海報、雙方 12 個月升溫 vs 吵架預警紅綠燈，以及俾另一半睇嘅高情商相處摘要！</span>
         </button>
       </div>
       <div id="ritualSavedStrip" class="ritual-saved-strip" style="display:none;">
@@ -4255,7 +4259,7 @@
         <button type="button" class="locked-subpill active" data-subtab="t-bazi" onclick="switchTab('t-bazi')">📜 八字 🔒</button>
         <button type="button" class="locked-subpill" data-subtab="t-ziwei" onclick="switchTab('t-ziwei')">🌟 紫微斗數 🔒</button>
         <button type="button" class="locked-subpill" data-subtab="t-flow" onclick="switchTab('t-flow')">📅 流年流月 🔒</button>
-        <button type="button" class="locked-subpill" data-subtab="t-zeday" onclick="switchTab('t-zeday')">🗓️ 擇日・太歲・改名 🔒</button>
+        <button type="button" class="locked-subpill" data-subtab="t-zeday" onclick="switchTab('t-zeday')">🗓️ 日常避沖・花名靈感 🔒</button>
       </div>
 
       <!-- Placed first in DOM so Beginner Free PDF Page 1 opens directly with Ink Painting + Overview Cover -->
@@ -4275,15 +4279,15 @@
       <div id="t-flow" class="tab-content"></div>
       <div id="t-zeday" class="tab-content">
         <div class="section">
-          <h3>🗓️ 正統擇日・攝太歲／還神・改名測算</h3>
-          <p class="small-note">請先喺左邊輸入出生資料並按「立即排盤」，系統會即時結合香港正統通勝（《協紀辨方書》《玉匣記》建除十二神＋十二黃道）與你個人八字喜忌沖煞，自動算出最適合你嘅還神／攝太歲／開市吉日，同埋正統五行起名方向指南！</p>
+          <h3>🗓️ 日常行程避沖速查・太歲提醒・英文名／花名靈感（附贈參考彩蛋）</h3>
+          <p class="small-note">請先喺左邊輸入出生資料並按「立即排盤」，即可免費速查今年犯太歲情況；解鎖個人典藏命書或家庭套裝即免費附贈日常行程避沖速查與英文名／花名五行靈感參考（純日常輕鬆參考，不涉嫁娶擇日或 BB 正式起名）。</p>
         </div>
       </div>
       <div id="t-compat" class="tab-content">
         <div class="section">
           <div id="compatInputShell" class="no-print">
             <h3>⚖️ 雙人全方位深度合盤（八字喜用調候 × 紫微飛星四化 × 12 個月同步紅綠燈）</h3>
-            <p class="small-note" style="margin-bottom:10px;">支援<strong>免存檔 30 秒直接輸入兩人生辰</strong>，亦保留從本機資料庫快選！一次睇晒雙人宋代國畫、六維評分、12 個月升溫 vs 吵架高危月、一鍵雙人 PDF、及直通擇日／BB 改名。</p>
+            <p class="small-note" style="margin-bottom:10px;">支援<strong>免存檔 30 秒直接輸入兩人生辰</strong>，亦保留從本機資料庫快選！一次睇晒雙人宋代國畫、六維評分、12 個月升溫 vs 吵架高危月及一鍵雙人 PDF。</p>
             <div class="sub-seg-bar" style="margin-bottom:12px;">
               <button type="button" id="cmpSrcDirectBtn" class="sub-seg-btn active" onclick="switchCompatSourceMode('direct')">⚡ 直接輸入兩人（免存檔・最方便）</button>
               <button type="button" id="cmpSrcDbBtn" class="sub-seg-btn" onclick="switchCompatSourceMode('db')">📂 從本機已存資料庫揀選</button>
@@ -4332,7 +4336,7 @@
                 </div>
               </div>
               <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
-                <input id="cmpDirSaveDb" type="checkbox" style="width:auto;"> 順便把甲方、乙方存入本機資料庫（方便日後重溫或一鍵幫 BB 改名）
+                <input id="cmpDirSaveDb" type="checkbox" style="width:auto;"> 順便把甲方、乙方存入本機資料庫（方便日後快速重溫合盤）
               </label>
             </div>
 
@@ -4374,7 +4378,7 @@
     <div class="disc-web-full">
       <div class="disc-title">📜 免責聲明、私隱承諾與版權條款</div>
       <ul>
-        <li><b>文化研究性質：</b>本網站及所提供之八字、紫微斗數、雙人合盤、擇日與起名報告，均屬傳統中華術數文化研究與個人自我探索參考，<b>絕不構成任何形式之投資理財建議、醫療診斷、心理治療或法律意見</b>；任何重大人生、財務、婚姻或健康決定，請務必自行審慎評估或諮詢相關註冊專業人士。</li>
+        <li><b>文化研究性質：</b>本網站及所提供之八字、紫微斗數、雙人合盤，以及附贈之日常行程避沖與英文名／花名五行靈感工具，均屬傳統中華術數文化研究與個人日常輕鬆參考，<b>絕不構成任何形式之專業嫁娶擇日、正式嬰兒起名、投資理財建議、醫療診斷、心理治療或法律意見</b>；任何重大人生、婚嫁、財務、命名或健康決定，請務必自行審慎評估或諮詢相關註冊專業人士。</li>
         <li><b>私隱保護承諾：</b>本網站所有免費排盤與圖表均於閣下瀏覽器本地運算，絕不上傳伺服器；付費客製化命書所收集之生辰資料僅作生成專屬 PDF 之用，交付後絕不公開或作第三方用途。</li>
         <li><b>數碼商品條款：</b>付費完整版 PDF 屬一對一客製化數碼內容，經確認付款並完成交付後，恕不接受退款或更換。</li>
         <li><b>版權聲明：</b>© 2026 玄機合參・宋韻命格館（songyundestiny.com）。報告文字與原創宋韻水墨畫作僅供個人收藏，未經授權請勿作商業轉售。</li>
@@ -4465,8 +4469,7 @@ const PUBLIC_SHOP_CONFIG = {
   prices: {
     personal: { key:'personal', name:'📜 個人典藏互動命書＋A4 PDF（按所選重點深化）', price:'HK$128', orig:'原價 HK$198', badge:'🔥 最受歡迎' },
     compat:   { key:'compat',   name:'💞 雙人全方位合盤互動典藏版＋PDF', price:'HK$188', orig:'原價 HK$288', badge:'💍 情侶／已婚必睇' },
-    family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一互動套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' },
-    zeday:    { key:'zeday',    name:'🗓️ 正統通勝擇日／起名互動精批', price:'HK$88',  orig:'原價 HK$138', badge:'✨ 實戰工具' }
+    family:   { key:'family',   name:'👑 情侶／家庭尊尚三合一互動套裝', price:'HK$268', orig:'原價 HK$444', badge:'🏆 最抵・省 HK$176' }
   }
 };
 
@@ -4542,6 +4545,7 @@ function buildPricingTabHtml() {
             <li>✅ <b>完整姻緣八問 × 未來五年大勢 × 十二節氣月 × 九十日行動計劃</b></li>
             <li>✅ <b>八字三層用神＋藥神五行實戰全書＋一生 8 步十年大運逐一詳批</b></li>
             <li>✅ <b>紫微斗數 12 宮全盤＋空劫煞星掃描＋婚期子女與指定流年十二節氣月詳表</b></li>
+            <li>🎁 <b>免費附贈參考彩蛋：</b>日常行程避沖速查 × 英文名／花名五行靈感指南（純日常輕鬆參考，不另收費）</li>
           </ul>
         </div>
         <button type="button" class="btn btn-gold" onclick="openOrderModal('personal')">📩 立即預約個人完整典藏命書（${pr.personal.price}）</button>
@@ -4565,9 +4569,9 @@ function buildPricingTabHtml() {
         <button type="button" class="btn btn-gold" onclick="openOrderModal('compat')">📩 立即預約雙人合盤典藏版（${pr.compat.price}）</button>
       </div>
 
-      <div class="price-card">
+      <div class="price-card bundle-wide">
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong style="font-size:1.02rem;color:#1e170e;">${pr.family.name}</strong>
             <span class="pill p-y">${pr.family.badge}</span>
           </div>
@@ -4575,26 +4579,10 @@ function buildPricingTabHtml() {
           <ul class="price-bullets">
             <li>✅ <b>兩人各一份個人完整典藏命書 PDF</b>（全彩 A4 動態篇幅，可各自指定不同重點卷）</li>
             <li>✅ <b>一份雙人全方位合盤典藏 PDF</b>（含通關藥方＋12 個月紅綠燈）</li>
-            <li>✅ <b>免費附送 1 項：</b>雙方雙重避沖擇日（嫁娶／搬屋／還神）或 BB 合參父母起名方向指南！</li>
+            <li>🎁 <b>免費附贈參考彩蛋：</b>雙方日常行程避沖速查（見工／出行／還神）× 英文名／花名五行靈感（純日常輕鬆參考，非嫁娶擇日或 BB 正式起名服務）</li>
           </ul>
         </div>
         <button type="button" class="btn btn-sub" style="width:100%;font-weight:700;border-color:#b88b2e;color:#6e4a0d;" onclick="openOrderModal('family')">👑 預約情侶／家庭尊尚套裝（${pr.family.price}）</button>
-      </div>
-
-      <div class="price-card">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <strong style="font-size:1.02rem;color:#1e170e;">${pr.zeday.name}</strong>
-            <span class="pill p-g">${pr.zeday.badge}</span>
-          </div>
-          <div class="price-tag">${pr.zeday.price} <span style="font-size:0.78rem;color:var(--muted);text-decoration:line-through;font-weight:500;">${pr.zeday.orig}</span></div>
-          <ul class="price-bullets">
-            <li>✅ <b>香港正統通勝個人擇日</b>（《協紀辨方書》《真步堂通勝》建除十二神＋十二黃道）</li>
-            <li>✅ 支援 9 大場景（還神／攝太歲／嫁娶／開市／搬屋／簽約／見工），自動雙重避沖同行伴侶生肖</li>
-            <li>✅ 或揀 <b>正統五行起名方向指南</b>（成人改名／英文名・或 BB 合參父母生肖避沖＋三口共贏五行）</li>
-          </ul>
-        </div>
-        <button type="button" class="btn btn-sub" style="width:100%;font-weight:700;" onclick="openOrderModal('zeday')">🗓️ 預約正統擇日／起名精批（${pr.zeday.price}）</button>
       </div>
     </div>
 
@@ -13696,13 +13684,12 @@ function buildCompatSync12Html(syncData, pA, pB, flowYear, relType) {
 }
 
 function buildCompatFamilyBridgesHtml(pA, bzA, pB, bzB, relType) {
-  const zeLabel = relType === 'love' ? '嫁娶／搬屋／還神' : relType === 'married' ? '搬屋／還神／祈福出行' : relType === 'biz' ? '開市／簽約／還神' : '還神／搬屋／家庭出行';
+  const zeLabel = relType === 'biz' ? '日常開工／一般約談' : '日常出行／還神';
   return `
     <div class="compat-bridge-bar no-print">
-      <div style="font-size:0.92rem;font-weight:800;color:#6b4b0d;margin-bottom:6px;">🔗 家庭／情侶一站式直達工具（自動帶入 ${pA.name} 屬${SHENGXIAO[bzA.yz]} ＋ ${pB.name} 屬${SHENGXIAO[bzB.yz]}，唔使再重填！）</div>
+      <div style="font-size:0.9rem;font-weight:800;color:#6b4b0d;margin-bottom:6px;">🎁 附贈日常參考彩蛋（自動帶入 ${pA.name} 屬${SHENGXIAO[bzA.yz]} ＋ ${pB.name} 屬${SHENGXIAO[bzB.yz]}・純日常生活避沖參考）</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="btn btn-gold" style="width:auto;padding:8px 14px;font-size:0.82rem;" onclick="bridgeCompatToZeDay()">🗓️ 用我哋兩人生肖，即搵「${zeLabel}」雙重避沖吉日 →</button>
-        <button type="button" class="btn btn-sub" style="padding:8px 14px;font-size:0.82rem;border-color:#b89242;color:#6e4a0d;font-weight:700;" onclick="bridgeCompatToBabyNaming()">👶 帶入我哋兩人做爸爸媽媽，直去 BB 改名三口合參 →</button>
+        <button type="button" class="btn btn-sub" style="padding:8px 14px;font-size:0.82rem;border-color:#b89242;color:#6e4a0d;font-weight:700;" onclick="bridgeCompatToZeDay()">🗓️ 順便查吓「${zeLabel}」雙方生肖避沖參考 →</button>
       </div>
     </div>
   `;
@@ -13715,7 +13702,7 @@ function bridgeCompatToZeDay() {
   activeZeDaySub = 'zeday';
   renderZeDayNamingTab(pA, bzA, zwA);
   enterProMode('t-zeday', false);
-  const evMap = { love: 'marry', married: 'move', biz: 'open', family: 'huanshen', friend: 'huanshen' };
+  const evMap = { love: 'travel', married: 'travel', biz: 'open', family: 'huanshen', friend: 'huanshen' };
   const evEl = document.getElementById('zeEventSel');
   const compEl = document.getElementById('zeCompZhi');
   if (evEl) evEl.value = evMap[relType] || 'huanshen';
@@ -13725,20 +13712,12 @@ function bridgeCompatToZeDay() {
 
 function bridgeCompatToBabyNaming() {
   if (!lastCompatReportData) return;
-  const { pA, bzA, zwA, pB, bzB } = lastCompatReportData;
+  const { pA, bzA, zwA } = lastCompatReportData;
   currentResult = { p: pA, bz: bzA, zw: zwA, thesis: buildMasterThesis(bzA, zwA, pA) };
   activeZeDaySub = 'naming';
-  activeNamingTargetMode = 'baby';
+  activeNamingTargetMode = 'adult';
   renderZeDayNamingTab(pA, bzA, zwA);
   enterProMode('t-zeday', false);
-  const dadZ = pA.gender === 'M' ? bzA.yz : (pB.gender === 'M' ? bzB.yz : bzA.yz);
-  const momZ = pA.gender === 'F' ? bzA.yz : (pB.gender === 'F' ? bzB.yz : bzB.yz);
-  const statusEl = document.getElementById('nmBabyStatus');
-  const dadEl = document.getElementById('nmDadSel');
-  const momEl = document.getElementById('nmMomSel');
-  if (statusEl) statusEl.value = 'unborn';
-  if (dadEl) dadEl.value = 'z:' + dadZ;
-  if (momEl) momEl.value = 'z:' + momZ;
   refreshNamingGuideArea();
 }
 
@@ -15663,7 +15642,7 @@ function buildWxMasterGuideHtml(p, bz, targetWx) {
           <h4>⚠️ 有一說一：防走火入魔提醒</h4>
           <div style="margin-bottom:8px;">${g.caution}</div>
           <div style="font-size:0.8rem;color:#5a4a2c;">
-            ${isAvoid ? `❗ <b>注意：</b>【${g.name}】係你命盤忌神，上面描述嘅氣場與行為傾向正正係你容易「越撞越內耗」嘅盲區——見招拆招、點到即止即可！` : `💡 <b>落地第一步：</b>想將【${g.name}】運氣鎖落日常？去 <b>Tab 7「正統擇日・改名」</b> 揀啱旺【${g.name}】嘅吉日啟動大事，或者幫自己配個補【${g.name}】嘅花名／英文名／公司名！`}
+            ${isAvoid ? `❗ <b>注意：</b>【${g.name}】係你命盤忌神，上面描述嘅氣場與行為傾向正正係你容易「越撞越內耗」嘅盲區——見招拆招、點到即止即可！` : `💡 <b>落地第一步：</b>想將【${g.name}】氣場融入日常？可參考附贈彩蛋 <b>「日常避沖・花名靈感」</b>，輕鬆睇吓旺【${g.name}】嘅日常參考日子，或者搵個補【${g.name}】嘅英文名／工作花名靈感！`}
           </div>
         </div>
       </div>
@@ -15779,15 +15758,15 @@ function renderZeDayNamingTab(p, bz, zw) {
         <div class="small-note">依據《協紀辨方書》《玉匣記》及香港《真步堂通勝》傳統：<strong>${tsInfo.year} 年立春為 ${tsInfo.lichunStr}</strong>（攝太歲起點），<strong>冬至為 ${tsInfo.dongzhiStr}</strong>（年底還神正統死線）。</div>
         <div class="taisui-grid">${taisuiCardsHtml}</div>
         ${buildPublicLockCardHtml({
-          title: '解鎖香港正統通勝個人擇日掃描器 × 正統五行起名方向指南',
-          subtitle: '系統已按你屬' + SHENGXIAO[bz.yz] + '（日支' + ZHI[bz.dz] + '・第一藥神【' + WX_NAME[bz.primaryWx] + '】）準備好雙重避沖擇日與起名方向精批服務！',
-          pkgKey: 'zeday',
-          teaserNote: `可按你同同行伴侶／家人生肖自動踢走歲破、月破、受死、楊公忌及正沖日，精選 Top 3 燙金上吉日；亦可為成人改英文名／花名或 BB 合參父母生肖避沖起名！`,
+          title: '隨個人命書／家庭套裝免費附贈：日常行程避沖速查 × 英文名／花名五行靈感',
+          subtitle: '本功能不單獨收費——解鎖個人典藏命書（HK$128）或情侶／家庭套裝（HK$268）即免費附送！系統會按你屬' + SHENGXIAO[bz.yz] + '（日支' + ZHI[bz.dz] + '・第一藥神【' + WX_NAME[bz.primaryWx] + '】）提供日常生活輕鬆參考。',
+          pkgKey: 'personal',
+          teaserNote: `可按你同同行伴侶／家人生肖快速避開正沖日，供見工、日常開工、出行、常規體檢、還神／攝太歲等日常安排參考；並按個人五行列出英文名、工作花名與網名靈感方向。註：純屬附贈日常參考彩蛋，凡涉及嫁娶婚期、大型開張、置業動土或 BB 正式起名等重大人生決定，請另覓真人師傅個別覆核。`,
           items: [
-            '🗓️ <b>香港正統通勝 9 大場景個人擇日</b>（還神／攝太歲／嫁娶／開市／搬屋／簽約／見工／置業／祈福）',
-            '💑 <b>同行家人／伴侶生肖雙重避沖</b>（確保當日唔沖自己亦唔沖另一半）',
-            '🧑 <b>成人補運改名／花名・英文名・品牌名指南</b>（正統五行部首、精選雅字庫、英文名與品牌方向）',
-            '👶 <b>BB 合參父母八字起名方向</b>（支援未出世按預產月調候＋避沖父母生肖字根＋三口共贏五行）'
+            '🗓️ <b>日常行程避沖速查（6 大生活場景）</b>（還神／攝太歲／求職見工／日常開工約談／旅遊出行／常規體檢）',
+            '💑 <b>同行家人／伴侶生肖避沖</b>（快速避開當日正沖自己或同行者生肖嘅日子）',
+            '🔤 <b>英文名・工作花名・網名五行靈感</b>（按個人喜用五行整理英文名清單、發音風格、字義靈感與避忌部首）',
+            '⚖️ <b>清晰責任邊界・輕鬆零包袱</b>（純作生活輕鬆靈感彩蛋，不作嫁娶擇日、大型開市或 BB 正式改名用途）'
           ]
         })}
       </div>
